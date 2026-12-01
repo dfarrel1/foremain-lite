@@ -1,0 +1,11 @@
+{
+  "name": "foremain-lite",
+  "owner": { "name": "dfarrel1" },
+  "plugins": [
+    {
+      "name": "foremain-lite",
+      "source": "./",
+      "description": "Skills for clear, professional documents, one-pagers, slide decks, planning timelines and illustrations in one consistent house style."
+    }
+  ]
+}

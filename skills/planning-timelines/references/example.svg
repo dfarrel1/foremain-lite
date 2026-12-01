@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 430" width="1000" height="430" role="img" aria-label="Garden plan, January to June: the permit arrives in February, beds are built in March, planting starts in April, and the garden opens on 2 May." font-family="Arial, Helvetica, sans-serif">
+<rect x="0.0" y="0.0" width="1000.0" height="430.0" rx="0" fill="#FFFFFF"/>
+<text x="24.0" y="38.0" font-size="22" font-weight="700" fill="#191C22" text-anchor="start">Planting starts as soon as the beds are built</text>
+<text x="24.0" y="62.0" font-size="14" fill="#555C68" text-anchor="start">Elm Street community garden, plan for January to June</text>
+<rect x="190.0" y="120.0" width="133.6" height="224.0" rx="0" fill="#F5F6F8"/>
+<text x="256.8" y="366.0" font-size="14" fill="#555C68" text-anchor="middle">Jan</text>
+<text x="383.9" y="366.0" font-size="14" fill="#555C68" text-anchor="middle">Feb</text>
+<rect x="444.3" y="120.0" width="133.6" height="224.0" rx="0" fill="#F5F6F8"/>
+<text x="511.0" y="366.0" font-size="14" fill="#555C68" text-anchor="middle">Mar</text>
+<text x="642.5" y="366.0" font-size="14" fill="#555C68" text-anchor="middle">Apr</text>
+<rect x="707.1" y="120.0" width="133.6" height="224.0" rx="0" fill="#F5F6F8"/>
+<text x="773.9" y="366.0" font-size="14" fill="#555C68" text-anchor="middle">May</text>
+<text x="905.4" y="366.0" font-size="14" fill="#555C68" text-anchor="middle">Jun</text>
+<text x="24.0" y="153.0" font-size="15" font-weight="700" fill="#191C22" text-anchor="start">Permits</text>
+<line x1="24.0" y1="176.0" x2="970.0" y2="176.0" stroke="#DDE1E6" stroke-width="1"/>
+<text x="24.0" y="209.0" font-size="15" font-weight="700" fill="#191C22" text-anchor="start">Build</text>
+<line x1="24.0" y1="232.0" x2="970.0" y2="232.0" stroke="#DDE1E6" stroke-width="1"/>
+<text x="24.0" y="265.0" font-size="15" font-weight="700" fill="#191C22" text-anchor="start">Planting</text>
+<line x1="24.0" y1="288.0" x2="970.0" y2="288.0" stroke="#DDE1E6" stroke-width="1"/>
+<text x="24.0" y="321.0" font-size="15" font-weight="700" fill="#191C22" text-anchor="start">Volunteers</text>
+<line x1="24.0" y1="344.0" x2="970.0" y2="344.0" stroke="#DDE1E6" stroke-width="1"/>
+<line x1="24.0" y1="120.0" x2="970.0" y2="120.0" stroke="#DDE1E6" stroke-width="1"/>
+<line x1="629.6" y1="116.0" x2="629.6" y2="344.0" stroke="#0B5A72" stroke-width="2"/>
+<line x1="711.4" y1="116.0" x2="711.4" y2="344.0" stroke="#0B5A72" stroke-width="1.5" stroke-dasharray="3 3"/>
+<text x="621.6" y="108.0" font-size="14" font-weight="700" fill="#0B5A72" text-anchor="end">Today, 13 April</text>
+<text x="725.4" y="108.0" font-size="14" font-weight="700" fill="#0B5A72" text-anchor="start">Opens 2 May</text>
+<path d="M711.4,111.0 l8,8 l-8,8 l-8,-8 Z" fill="#0B5A72"/>
+<rect x="237.4" y="135.0" width="168.1" height="26.0" rx="4" fill="#E4F3E6" stroke="#2A6A35" stroke-width="1.5"/>
+<path d="M247.4,148.0 L250.7,151.5 L257.4,144.5" fill="none" stroke="#2A6A35" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="265.4" y="153.0" font-size="14" font-weight="700" fill="#2A6A35" text-anchor="start">Water permit</text>
+<rect x="418.4" y="191.0" width="137.9" height="26.0" rx="4" fill="#E4F3E6" stroke="#2A6A35" stroke-width="1.5"/>
+<path d="M428.4,204.0 L431.7,207.5 L438.4,200.5" fill="none" stroke="#2A6A35" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="446.4" y="209.0" font-size="14" font-weight="700" fill="#2A6A35" text-anchor="start">Build beds</text>
+<rect x="569.2" y="191.0" width="107.7" height="26.0" rx="4" fill="#E2F0F4" stroke="#0B5A72" stroke-width="2"/>
+<text x="579.2" y="209.0" font-size="14" font-weight="700" fill="#0B5A72" text-anchor="start">Tool shed</text>
+<rect x="599.4" y="247.0" width="168.1" height="26.0" rx="4" fill="#E2F0F4" stroke="#0B5A72" stroke-width="2"/>
+<text x="609.4" y="265.0" font-size="14" font-weight="700" fill="#0B5A72" text-anchor="start">Spring planting</text>
+<rect x="780.4" y="247.0" width="168.1" height="26.0" rx="4" fill="#FFFFFF" stroke="#878F9C" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="790.4" y="265.0" font-size="14" font-weight="700" fill="#191C22" text-anchor="start">Summer beds</text>
+<rect x="267.6" y="303.0" width="198.2" height="26.0" rx="4" fill="#E4F3E6" stroke="#2A6A35" stroke-width="1.5"/>
+<path d="M277.6,316.0 L280.9,319.5 L287.6,312.5" fill="none" stroke="#2A6A35" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="295.6" y="321.0" font-size="14" font-weight="700" fill="#2A6A35" text-anchor="start">Sign-up drive</text>
+<rect x="659.7" y="303.0" width="288.7" height="26.0" rx="4" fill="#FFFFFF" stroke="#878F9C" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="669.7" y="321.0" font-size="14" font-weight="700" fill="#191C22" text-anchor="start">Weekly rota</text>
+<path d="M556.3,217.0 L556.3,260.0 L590.4,260.0" fill="none" stroke="#878F9C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="589.4" y1="260.0" x2="590.4" y2="260.0" stroke="#878F9C" stroke-width="1.5"/>
+<path d="M599.4,260.0 L590.4,255.5 L590.4,264.5 Z" fill="#878F9C"/>
+<rect x="24.0" y="391.0" width="28.0" height="16.0" rx="3" fill="#E4F3E6" stroke="#2A6A35" stroke-width="1.5"/>
+<text x="60.0" y="404.0" font-size="14" fill="#555C68" text-anchor="start">Done</text>
+<rect x="120.8" y="391.0" width="28.0" height="16.0" rx="3" fill="#E2F0F4" stroke="#0B5A72" stroke-width="1.5"/>
+<text x="156.8" y="404.0" font-size="14" fill="#555C68" text-anchor="start">In progress</text>
+<rect x="271.5" y="391.0" width="28.0" height="16.0" rx="3" fill="#FFFFFF" stroke="#878F9C" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="307.5" y="404.0" font-size="14" fill="#555C68" text-anchor="start">Planned</text>
+<path d="M398.4,391.0 l7,7 l-7,7 l-7,-7 Z" fill="#0B5A72"/>
+<text x="413.4" y="404.0" font-size="14" fill="#555C68" text-anchor="start">Milestone</text>
+<text x="976.0" y="404.0" font-size="13" fill="#555C68" text-anchor="end">Example plan. Dates are illustrative.</text>
+</svg>

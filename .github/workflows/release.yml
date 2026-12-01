@@ -1,0 +1,44 @@
+name: Build skill zips and release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build one zip per skill, and one zip holding them all
+        run: |
+          set -eu
+          mkdir -p dist/each
+          cd skills
+          for d in */; do
+            name="${d%/}"
+            test -f "$name/SKILL.md"
+            zip -qr "../dist/each/$name.zip" "$name" -x '*/__pycache__/*' '*.DS_Store'
+          done
+          cd ../dist/each
+          printf 'foremAIn-lite: all skills\n\nEach .zip file here is one skill.\nIn the Claude app, upload them one at a time:\nSettings > Capabilities > Skills > Upload skill.\n' > READ-ME-FIRST.txt
+          zip -q ../foremain-lite-all-skills.zip *.zip READ-ME-FIRST.txt
+          cd ..
+          cp each/*.zip .
+          ls -la
+
+      - name: Publish a release with the zips
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          tag="v0.1.${{ github.run_number }}"
+          gh release create "$tag" dist/*.zip \
+            --title "foremAIn-lite $tag" \
+            --notes "Download foremain-lite-all-skills.zip for every skill, or one skill's zip. Install steps: https://dfarrel1.github.io/foremain-lite/" \
+            --latest

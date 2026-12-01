@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" role="img" aria-label="Slide: volunteer sign-ups doubled after the open day, from 11 in March to 24 in April, and reached 31 in June." font-family="Arial, Helvetica, sans-serif">
+<rect x="0.0" y="0.0" width="1600.0" height="900.0" rx="0" fill="#FFFFFF"/>
+<rect x="80.0" y="70.0" width="64.0" height="5.0" rx="0" fill="#0B5A72"/>
+<text x="80.0" y="140.0" font-size="48" font-weight="700" fill="#191C22" text-anchor="start">Sign-ups doubled after the open day</text>
+<text x="80.0" y="188.0" font-size="24" fill="#555C68" text-anchor="start">New volunteers per month, Elm Street community garden, 2026</text>
+<line x1="140.0" y1="760.0" x2="1480.0" y2="760.0" stroke="#878F9C" stroke-width="2"/>
+<text x="124.0" y="767.0" font-size="20" fill="#555C68" text-anchor="end">0</text>
+<line x1="140.0" y1="620.0" x2="1480.0" y2="620.0" stroke="#DDE1E6" stroke-width="1.5"/>
+<text x="124.0" y="627.0" font-size="20" fill="#555C68" text-anchor="end">10</text>
+<line x1="140.0" y1="480.0" x2="1480.0" y2="480.0" stroke="#DDE1E6" stroke-width="1.5"/>
+<text x="124.0" y="487.0" font-size="20" fill="#555C68" text-anchor="end">20</text>
+<line x1="140.0" y1="340.0" x2="1480.0" y2="340.0" stroke="#DDE1E6" stroke-width="1.5"/>
+<text x="124.0" y="347.0" font-size="20" fill="#555C68" text-anchor="end">30</text>
+<rect x="189.1" y="648.0" width="125.1" height="112.0" rx="0" fill="#B7BDC6"/>
+<text x="251.7" y="634.0" font-size="26" font-weight="700" fill="#555C68" text-anchor="middle">8</text>
+<text x="251.7" y="796.0" font-size="22" fill="#555C68" text-anchor="middle">Jan</text>
+<rect x="412.5" y="634.0" width="125.1" height="126.0" rx="0" fill="#B7BDC6"/>
+<text x="475.0" y="620.0" font-size="26" font-weight="700" fill="#555C68" text-anchor="middle">9</text>
+<text x="475.0" y="796.0" font-size="22" fill="#555C68" text-anchor="middle">Feb</text>
+<rect x="635.8" y="606.0" width="125.1" height="154.0" rx="0" fill="#B7BDC6"/>
+<text x="698.3" y="592.0" font-size="26" font-weight="700" fill="#555C68" text-anchor="middle">11</text>
+<text x="698.3" y="796.0" font-size="22" fill="#555C68" text-anchor="middle">Mar</text>
+<rect x="859.1" y="424.0" width="125.1" height="336.0" rx="0" fill="#0B5A72"/>
+<text x="921.7" y="410.0" font-size="26" font-weight="700" fill="#0B5A72" text-anchor="middle">24</text>
+<text x="921.7" y="796.0" font-size="22" fill="#555C68" text-anchor="middle">Apr</text>
+<rect x="1082.5" y="382.0" width="125.1" height="378.0" rx="0" fill="#0B5A72"/>
+<text x="1145.0" y="368.0" font-size="26" font-weight="700" fill="#0B5A72" text-anchor="middle">27</text>
+<text x="1145.0" y="796.0" font-size="22" fill="#555C68" text-anchor="middle">May</text>
+<rect x="1305.8" y="326.0" width="125.1" height="434.0" rx="0" fill="#0B5A72"/>
+<text x="1368.3" y="312.0" font-size="26" font-weight="700" fill="#0B5A72" text-anchor="middle">31</text>
+<text x="1368.3" y="796.0" font-size="22" fill="#555C68" text-anchor="middle">Jun</text>
+<line x1="810.0" y1="260.0" x2="810.0" y2="760.0" stroke="#191C22" stroke-width="1.5" stroke-dasharray="5 5"/>
+<text x="824.0" y="278.0" font-size="22" font-weight="700" fill="#191C22" text-anchor="start">Open day, 18 April</text>
+<text x="80.0" y="856.0" font-size="18" fill="#555C68" text-anchor="start">Source: volunteer sign-up sheets, January to June 2026 (example data).</text>
+<text x="1520.0" y="856.0" font-size="18" fill="#555C68" text-anchor="end">4</text>
+</svg>

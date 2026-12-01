@@ -1,0 +1,10 @@
+{
+  "name": "foremain-lite",
+  "version": "0.1.0",
+  "description": "Skills for clear, professional documents, one-pagers, slide decks, planning timelines and illustrations in one consistent house style.",
+  "author": { "name": "dfarrel1" },
+  "homepage": "https://dfarrel1.github.io/foremain-lite/",
+  "repository": "https://github.com/dfarrel1/foremain-lite",
+  "license": "MIT OR Apache-2.0",
+  "keywords": ["documents", "slides", "pdf", "timeline", "diagrams", "writing", "design-system"]
+}

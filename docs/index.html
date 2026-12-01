@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>foremAIn-lite</title>
+<meta name="description" content="Claude skills for clear, professional documents, slides, one-pagers, timelines and diagrams in one consistent style.">
+<style>
+:root {
+  --ink:#191C22; --quiet:#555C68; --rule:#DDE1E6; --paper:#FFFFFF; --panel:#F5F6F8;
+  --accent:#0B5A72; --accent-soft:#E2F0F4; --on-accent:#FFFFFF;
+  --font:"Helvetica Neue", Helvetica, Arial, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ink:#E7E9EC; --quiet:#A5ACB7; --rule:#30363E; --paper:#121417; --panel:#1A1D21;
+    --accent:#6CC3DA; --accent-soft:#14303A; --on-accent:#121417; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --ink:#E7E9EC; --quiet:#A5ACB7; --rule:#30363E; --paper:#121417; --panel:#1A1D21;
+  --accent:#6CC3DA; --accent-soft:#14303A; --on-accent:#121417; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin:0; background:var(--paper); color:var(--ink); font-family:var(--font); font-size:17px; line-height:1.5; }
+.wrap { max-width:1040px; margin:0 auto; padding:0 16px; }
+header { padding:56px 0 32px; }
+.bar { width:56px; height:4px; background:var(--accent); margin-bottom:20px; }
+h1 { font-size:44px; line-height:1.1; margin:0 0 12px; letter-spacing:-0.01em; }
+.lede { font-size:21px; color:var(--quiet); margin:0 0 28px; max-width:760px; }
+.download { display:inline-block; background:var(--accent); color:var(--on-accent); text-decoration:none;
+  font-weight:700; font-size:20px; padding:16px 28px; border-radius:8px; }
+.download:hover, .download:focus { filter:brightness(1.1); }
+.sub { color:var(--quiet); font-size:15px; margin-top:12px; }
+.sub a { color:var(--accent); }
+h2 { font-size:28px; margin:56px 0 8px; }
+.section-lede { color:var(--quiet); margin:0 0 24px; max-width:760px; }
+.grid { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:24px; }
+figure { min-width:0; }
+figure { margin:0; background:var(--panel); border:1px solid var(--rule); border-radius:10px; padding:16px; }
+figure a { display:block; background:#FFFFFF; border-radius:6px; overflow:hidden; }
+figure img { display:block; width:100%; height:auto; }
+figcaption { margin-top:12px; font-size:15px; color:var(--quiet); }
+figcaption b { color:var(--ink); display:block; font-size:16px; margin-bottom:2px; }
+.tall { grid-row: span 2; }
+ol.steps { list-style:none; counter-reset:s; padding:0; margin:0; display:grid; gap:14px; }
+ol.steps li { counter-increment:s; position:relative; padding:16px 18px 16px 64px; background:var(--panel);
+  border:1px solid var(--rule); border-radius:10px; }
+ol.steps li::before { content:counter(s); position:absolute; left:18px; top:14px; width:30px; height:30px;
+  border-radius:50%; background:var(--accent); color:var(--on-accent); font-weight:700; text-align:center; line-height:30px; }
+ol.steps b { display:block; }
+code { font-family:Menlo, Consolas, monospace; font-size:15px; background:var(--panel); border:1px solid var(--rule);
+  border-radius:4px; padding:1px 5px; }
+pre { background:var(--panel); border:1px solid var(--rule); border-radius:8px; padding:14px 16px; overflow-x:auto; }
+pre code { border:0; padding:0; background:none; }
+table { width:100%; border-collapse:collapse; font-size:16px; }
+th, td { text-align:left; padding:10px 8px; border-bottom:1px solid var(--rule); vertical-align:top; }
+th { background:var(--panel); }
+td:first-child { font-weight:700; white-space:nowrap; }
+footer { margin:64px 0 40px; padding-top:20px; border-top:1px solid var(--rule); color:var(--quiet); font-size:15px; }
+footer a { color:var(--accent); }
+@media (max-width:760px) {
+  h1 { font-size:34px; }
+  .lede { font-size:18px; }
+  .grid { grid-template-columns:minmax(0, 1fr); }
+  .tall { grid-row:auto; }
+  table, tbody, tr, td { display:block; }
+  thead { display:none; }
+  tr { padding:12px 0; border-bottom:1px solid var(--rule); }
+  td { border:0; padding:2px 0; }
+  td:last-child { color:var(--quiet); }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="bar"></div>
+  <h1>foremAIn-lite</h1>
+  <p class="lede">Skills that make Claude produce clear, professional documents, slides, one-pagers, timelines and diagrams, all in one consistent style.</p>
+  <a class="download" href="https://github.com/dfarrel1/foremain-lite/releases/latest/download/foremain-lite-all-skills.zip">Download all skills (.zip)</a>
+  <p class="sub">Free. Works in the Claude desktop app, at claude.ai, and in Claude Code. <a href="https://github.com/dfarrel1/foremain-lite">See the files on GitHub</a>.</p>
+</header>
+
+<h2>What it makes</h2>
+<p class="section-lede">Each example below was made by following the skills: the point of the page stated first, one accent color, every element placed on a grid, then rendered and checked by eye.</p>
+<div class="grid">
+  <figure class="tall">
+    <a href="assets/example-one-pager.pdf"><img src="assets/example-one-pager.png" alt="A one-page brief. Headline: the garden opens on 2 May if the shed roof is finished on 18 April. It has a summary box, a one-line ask for $350, four key numbers, five stages with four marked done, lists of done and next items, and a budget table." width="1632" height="2112" loading="lazy"></a>
+    <figcaption><b>One-page brief</b>The message as the headline, the ask in one line, then the facts. Click for the PDF.</figcaption>
+  </figure>
+  <figure>
+    <a href="assets/example-timeline.png"><img src="assets/example-timeline.png" alt="A plan from January to June in four lanes: permits, build, planting and volunteers. Done items are green with a check mark, items in progress are teal, planned items are dashed. A line marks today, 13 April, and a marker shows opening on 2 May." width="2000" height="860" loading="lazy"></a>
+    <figcaption><b>Planning timeline</b>Status shown by style and a key, with today and the milestone marked.</figcaption>
+  </figure>
+  <figure>
+    <a href="assets/example-diagram.png"><img src="assets/example-diagram.png" alt="A five-step process for a tool library: donation, clean and check, catalog, lend, return check. The two check steps are highlighted. A line from return check goes back to the shelf; a dotted line from the first check leads to repaired or recycled." width="2000" height="600" loading="lazy"></a>
+    <figcaption><b>Process diagram</b>Drawn at fixed positions, the title states what the reader should take away.</figcaption>
+  </figure>
+  <figure style="grid-column:1 / -1">
+    <a href="assets/example-slide.png"><img src="assets/example-slide.png" alt="A slide titled: sign-ups doubled after the open day. A bar chart of new volunteers per month: 8, 9 and 11 from January to March in grey, then 24, 27 and 31 from April to June in teal, with a dashed line at the open day on 18 April." width="3200" height="1800" loading="lazy"></a>
+    <figcaption><b>Slide</b>One message per slide, the title is that message, the bars that prove it are the only colored ones.</figcaption>
+  </figure>
+</div>
+
+<h2>Install in five steps</h2>
+<p class="section-lede">For the Claude desktop app or claude.ai. No programming needed.</p>
+<ol class="steps">
+  <li><b>Download the zip.</b>Click the Download button above. Double-click the file to unzip it. You get a folder with seven smaller zip files, one per skill.</li>
+  <li><b>Open Settings.</b>In Claude, click your name or initials in the lower-left corner, then click Settings.</li>
+  <li><b>Turn on code execution.</b>Click Capabilities. Make sure "Code execution and file creation" is switched on. Skills need it.</li>
+  <li><b>Upload the skills.</b>On the same page, in the Skills section, click "Upload skill" and choose one of the seven zip files. Repeat for each one. Check that each skill's switch is on.</li>
+  <li><b>Ask for a document.</b>Start a new chat and ask as you normally would, for example "Make a one-page brief about our spring fundraiser." Claude picks the right skill by itself.</li>
+</ol>
+<p class="sub">In Claude Code instead:</p>
+<pre><code>/plugin marketplace add dfarrel1/foremain-lite
+/plugin install foremain-lite@foremain-lite</code></pre>
+
+<h2>The seven skills</h2>
+<table>
+  <thead><tr><th>Skill</th><th>What it does</th><th>Try asking</th></tr></thead>
+  <tbody>
+    <tr><td>document-style</td><td>The design system, and Word, PDF and slide files in it</td><td>"Turn these notes into a two-page report as a Word document."</td></tr>
+    <tr><td>one-pager</td><td>One-page briefs a busy reader understands in a minute</td><td>"Summarize this report on one page for my manager."</td></tr>
+    <tr><td>planning-timelines</td><td>Timelines, roadmaps and simple Gantt charts</td><td>"Draw a timeline of our project from January to June."</td></tr>
+    <tr><td>illustrations</td><td>Diagrams drawn at exact positions and checked as images</td><td>"Draw how a library book goes from return to the shelf."</td></tr>
+    <tr><td>visualization</td><td>The right picture for the message, and honest charts</td><td>"What is the best way to show these numbers? Then make it."</td></tr>
+    <tr><td>write-for-the-reader</td><td>Plans a document so a newcomer can follow it</td><td>"Restructure this report for someone with five minutes."</td></tr>
+    <tr><td>unschmuckify</td><td>Removes filler, jargon and sales voice</td><td>"This sounds like AI wrote it. Make it plain."</td></tr>
+  </tbody>
+</table>
+
+<footer>
+  Shared as is. MIT or Apache-2.0. <a href="https://github.com/dfarrel1/foremain-lite">github.com/dfarrel1/foremain-lite</a>
+</footer>
+</div>
+</body>
+</html>
