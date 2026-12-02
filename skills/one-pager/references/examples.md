@@ -1,34 +1,19 @@
-# Good and bad one-pager blocks
+# Blocks: bad and good
 
-### Headline
-- Bad: "Community Garden Project Overview"
-- Good: "The garden can open in May if the water permit arrives by March"
+| Block | Bad | Good |
+|---|---|---|
+| Headline | Garden project update | The garden opens on 2 May if the shed roof is finished by 18 April |
+| Dek | This brief provides an overview of the progress made on the garden project. | Twenty-four beds are built and the permit is approved. One item is open: the shed roof, which needs $350. |
+| Ask | We would be very grateful for any support the council could offer. | **Ask:** approve $350 from the small-projects fund at the 15 April meeting. |
+| Stats | Lots of volunteers have joined! | `31 \| volunteers on the weekly rota` |
+| Done | Significant progress was made on the beds over several weekends. | 24 beds built over three Saturdays (March) |
+| If not | Without funding the project may face challenges. | The garden still opens on 2 May; tools stay in volunteers' cars until the roof is done. |
+| Figure title | Timeline | Planting starts as soon as the beds are built |
 
-### Summary
-- Bad: "We are excited to share an update on our journey toward creating a vibrant green space that will
-  bring our neighborhood together in so many wonderful ways."
-- Good: "Twenty-four raised beds on the Elm Street lot. Soil and lumber are bought. The city water permit
-  is the only open item."
+Shapes that work:
 
-### Key facts
-- Bad: a paragraph that mentions the budget, the number of beds and the volunteer count in passing.
-- Good:
-  - Beds: 24
-  - Budget: $4,200 (spent $3,100)
-  - Volunteers: 31 signed up
-  - Opening: May, if permit arrives
-
-### The ask
-- Bad: "Any help would be greatly appreciated!"
-- Good: "Ask: council members to support the water permit at the 12 February meeting."
-
-### Next steps
-- Bad: "Moving forward we will continue to work on various remaining tasks."
-- Good:
-  1. Submit permit form (done)
-  2. Council meeting (12 February)
-  3. Build beds (two Saturdays after the permit)
-
-### Risks
-- Bad: "There may potentially be some challenges."
-- Good: "If the permit is late, opening moves one month for each month of delay."
+- **Decision brief**: headline, dek, ask, stats, one timeline, Done/Next, If not, contact.
+- **Fact sheet**: headline, dek, stats, a 4-6 row table, columns of who/what/where, contact.
+- **Status page**: headline with the state, dek, a gantt with today marked, Done/Next, risks callout.
+- **Summary of a long report**: headline = the report's finding, dek, 3 numbers, three short sections of
+  two sentences each, where to read more.

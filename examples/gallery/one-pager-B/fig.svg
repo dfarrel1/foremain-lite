@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 504 131" width="504" height="131" role="img" aria-label="Milestones: lease signed 1 March, loan decision 25 March, fit-out from 1 April, ovens 20 April, opening 15 June.">
+<title>The shop opens 15 June if the loan is decided by 25 March</title>
+<rect x="0.00" y="0.00" width="504.00" height="131.00" fill="#FFFFFF"/>
+<text x="0.00" y="11.62" font-family="'Source Serif 4', Georgia, 'Times New Roman', serif" font-size="13" font-weight="600" text-anchor="start" fill="#141B2D">The shop opens 15 June if the loan is decided by 25 March</text>
+<path d="M0.00,72.48 L504.00,72.48" stroke-linejoin="round" stroke-linecap="round" fill="none" stroke="#141B2D" stroke-width="1.4"/>
+<path d="M45.05,63.48 L45.05,72.48" stroke-linejoin="round" stroke-linecap="round" fill="none" stroke="#DCE1E8" stroke-width="1"/>
+<text x="13.37" y="48.98" font-family="'IBM Plex Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="8.5" font-weight="400" text-anchor="start" fill="#566072">1 Mar</text>
+<text x="13.37" y="60.48" font-family="'IBM Plex Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="600" text-anchor="start" fill="#141B2D">Lease signed</text>
+<circle cx="45.05" cy="72.48" r="4.5" fill="#2348D0" stroke="#2348D0" stroke-width="1.4"/>
+<path d="M138.76,72.48 L138.76,86.48" stroke-linejoin="round" stroke-linecap="round" fill="none" stroke="#DCE1E8" stroke-width="1"/>
+<text x="105.14" y="94.48" font-family="'IBM Plex Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="600" text-anchor="start" fill="#141B2D">Loan decision</text>
+<text x="105.14" y="105.53" font-family="'IBM Plex Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="8.5" font-weight="400" text-anchor="start" fill="#566072">25 Mar</text>
+<circle cx="138.76" cy="72.48" r="4.5" fill="#FFFFFF" stroke="#2348D0" stroke-width="1.4"/>
+<path d="M166.10,63.48 L166.10,72.48" stroke-linejoin="round" stroke-linecap="round" fill="none" stroke="#DCE1E8" stroke-width="1"/>
+<text x="135.54" y="48.98" font-family="'IBM Plex Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="8.5" font-weight="400" text-anchor="start" fill="#566072">1 Apr</text>
+<text x="135.54" y="60.48" font-family="'IBM Plex Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="600" text-anchor="start" fill="#141B2D">Fit-out starts</text>
+<circle cx="166.10" cy="72.48" r="4.5" fill="#FFFFFF" stroke="#2348D0" stroke-width="1.4"/>
+<path d="M240.29,72.48 L240.29,86.48" stroke-linejoin="round" stroke-linecap="round" fill="none" stroke="#DCE1E8" stroke-width="1"/>
+<text x="225.00" y="94.48" font-family="'IBM Plex Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="600" text-anchor="start" fill="#141B2D">Ovens</text>
+<text x="225.00" y="105.53" font-family="'IBM Plex Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="8.5" font-weight="400" text-anchor="start" fill="#566072">20 Apr</text>
+<circle cx="240.29" cy="72.48" r="4.5" fill="#FFFFFF" stroke="#2348D0" stroke-width="1.4"/>
+<path d="M458.95,63.48 L458.95,72.48" stroke-linejoin="round" stroke-linecap="round" fill="none" stroke="#DCE1E8" stroke-width="1"/>
+<text x="438.67" y="48.98" font-family="'IBM Plex Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="8.5" font-weight="400" text-anchor="start" fill="#566072">15 Jun</text>
+<text x="438.67" y="60.48" font-family="'IBM Plex Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="600" text-anchor="start" fill="#141B2D">Opening</text>
+<circle cx="458.95" cy="72.48" r="4.5" fill="#FFFFFF" stroke="#2348D0" stroke-width="1.4"/>
+<circle cx="5.00" cy="121.48" r="4" fill="#2348D0" stroke="#2348D0" stroke-width="1.2"/>
+<text x="14.00" y="124.48" font-family="'IBM Plex Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="8.5" font-weight="400" text-anchor="start" fill="#566072">Done</text>
+<circle cx="55.00" cy="121.48" r="4" fill="#FFFFFF" stroke="#2348D0" stroke-width="1.2"/>
+<text x="64.00" y="124.48" font-family="'IBM Plex Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="8.5" font-weight="400" text-anchor="start" fill="#566072">Planned</text>
+</svg>

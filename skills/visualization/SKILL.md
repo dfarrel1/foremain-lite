@@ -1,48 +1,38 @@
 ---
 name: visualization
-description: Choose the right picture for a message and make honest, readable charts and figures in the house style. Use whenever someone asks for a chart, graph, plot, visual, infographic, comparison graphic, or "what is the best way to show this", or when a figure in a document looks wrong (overlaps, clipped or tiny text, a misleading scale, too many colors).
+description: Choose the right picture for a set of numbers and draw an honest, readable, checked chart - bar or line charts with the finding as the title, one highlight colour, direct labels instead of legends, and a source line. Use whenever someone asks for a chart, graph, plot, "visualize this data", "what is the best way to show these numbers", a chart for a slide or report, or says a chart is cluttered or misleading.
 ---
 
 # Visualization
 
-Choose the form from the question the reader is asking, state the finding as the title, draw it in the
-house style, then render it and look at it until nothing is wrong.
+Most charts fail in the same few ways: a label for a title, a rainbow of colours, a legend to decode,
+an axis that does not start at zero, numbers without units or source. The tool here draws bar and line
+charts that avoid all of them by construction and checks every label before writing the file.
 
-## 1. State the finding first
+## What excellent looks like (the bar)
 
-Before drawing, write two sentences:
-1. **The title, as the finding**: "Visits doubled after the newsletter started", never "Visits by month".
-2. **The alt text**: the whole message in one sentence with its key numbers.
+1. **The title states the finding**: "Sign-ups doubled after the open day", never "Sign-ups by month".
+2. **One highlight**: the bars or the line that prove the title are in the accent colour; the rest grey.
+3. **Direct labels**: values on the bars, series names at the line ends; no legend to decode.
+4. **Honest scales**: bars start at zero; ticks are round numbers; illustrative data says so.
+5. **A source line** under every chart that shows data, with its date.
 
-If you cannot write them, you do not yet know what the figure is for.
+## Steps
 
-## 2. Pick the form
+1. **Decide what the reader should see**, as one sentence: that becomes the title. If there is no
+   finding yet, look at the data first; if there is none, a table may serve better than a chart.
+2. **Pick the form** from the question (`references/choose.md`): comparison of categories -> bar (it
+   turns horizontal by itself for long labels); change over time -> line; two to four headline numbers
+   -> big numbers; parts of a whole -> a bar of shares (no pie charts beyond two parts).
+3. **Put the data in a CSV** (first column the categories or dates, one column per series) and run:
 
-| The reader asks | Use | Skill |
-|---|---|---|
-| How much? Which is bigger? | Bar chart, sorted, starting at zero | this one |
-| What is the trend? | Line chart, labeled directly at the line ends | this one |
-| How do several things compare over time? | Small multiples: several small charts on one shared scale | this one |
-| What share of the whole? | A single stacked bar or a simple table. Pie only for 2 or 3 parts | this one |
-| Which option, on what? | A table | `document-style` |
-| When? What happens next? | Timeline or plan | `planning-timelines` |
-| In what order? What is inside what? | Diagram | `illustrations` |
+   `python3 scripts/make_chart.py data.csv --kind bar --title "<finding>" --alt "<whole message with
+   numbers>" --highlight Apr,May,Jun --annotate "Apr=Open day" --source "Source: ... (date)" -o out/chart`
 
-More detail: `references/charts.md`.
+   For a line chart, mark a moment with `--event "Apr=New oven"`. It writes PNG, SVG, PDF and
+   `.scene.json` (documents and decks draw that as vectors).
+4. **Look at the PNG** against `references/critique.md`. Fix and run again.
 
-## 3. Draw it without distortion
-
-- Bars start at zero. Axes are labeled with units.
-- Label lines and bars directly; avoid legends.
-- Four series or fewer per chart. More becomes small multiples.
-- Numbers come from the data. Give the source and date in a quiet line under the chart.
-- One accent color for the series that carries the finding; the rest in grey.
-- No 3-D, no shadows, no double axes, no decoration.
-
-Charts may be drawn with a library (matplotlib in Python is fine) as long as the result follows the house
-colors and type in `references/style.md`. Diagrams are drawn by hand (`illustrations` skill).
-
-## 4. Look, fix, repeat
-
-Render the figure to PNG at the size it will be used and look at it. Go through
-`references/critique.md`, fix what is wrong, render again. Stop only when a full look finds nothing.
+For slides, the `decks` skill makes the same chart as a native PowerPoint chart. In Python:
+`from house import figures as F; F.bar_chart(...)`, `F.line_chart(...)`, `F.big_numbers(...)`
+(arguments in `references/charts.md`). If an import fails: `pip install reportlab pymupdf pillow`.

@@ -1,14 +1,9 @@
-# Timeline checklist
+# Timeline look-check
 
-Look at the rendered PNG at its real size.
-
-- [ ] The title states the finding, not the topic.
-- [ ] Every date comes from the person. No invented dates.
-- [ ] No label overlaps another label, a bar or a line. 8 units of space around text.
-- [ ] No text smaller than 13 units (at width 1000).
-- [ ] Bars and markers line up with the grid dates they represent.
-- [ ] Status shown by style and by word or key, never by color alone.
-- [ ] "Today" marked if the plan is in progress.
-- [ ] Five dependency arrows or fewer.
-- [ ] Items in the same order as in the text and tables beside it.
-- [ ] No large empty areas; no crowded corner.
+- [ ] The title says what the plan means, not that it is a plan.
+- [ ] Today is marked and labelled with its date if the figure shows status.
+- [ ] Every bar or milestone label is readable and belongs visibly to its bar.
+- [ ] Late items stand out by tone and their note says why ("Waiting on $350").
+- [ ] Planned items are dashed; the key names every status shown, and only those.
+- [ ] Month labels are on the axis; the window starts and ends close to the first and last item.
+- [ ] No date was guessed. Unknown dates are left out or the item moved to a roadmap.

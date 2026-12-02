@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 504 272" width="504" height="272" role="img" aria-label="Line chart of average weekly sales, January to August. Bread rises from 300 to 560 per week, with growth steepening after the April oven. Pastry stays near 400 then eases to 385. Cakes rise slowly from 120 to 180.">
+<title>Bread sales rose from 300 to 560 a week, overtaking pastry when the new oven arrived in April</title>
+<rect x="0.00" y="0.00" width="504.00" height="272.00" fill="#FFFFFF"/>
+<text x="0.00" y="11.62" font-family="'Source Serif 4', Georgia, 'Times New Roman', serif" font-size="13" font-weight="600" text-anchor="start" fill="#141B2D">Bread sales rose from 300 to 560 a week, overtaking</text>
+<text x="0.00" y="27.22" font-family="'Source Serif 4', Georgia, 'Times New Roman', serif" font-size="13" font-weight="600" text-anchor="start" fill="#141B2D">pastry when the new oven arrived in April</text>
+<path d="M23.30,234.00 L449.28,234.00" stroke-linejoin="round" stroke-linecap="round" fill="none" stroke="#DCE1E8" stroke-width="0.8"/>
+<text x="17.30" y="237.06" font-family="'IBM Plex Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="8.5" font-weight="400" text-anchor="end" fill="#566072">0</text>
+<path d="M23.30,178.69 L449.28,178.69" stroke-linejoin="round" stroke-linecap="round" fill="none" stroke="#DCE1E8" stroke-width="0.6"/>
+<text x="17.30" y="181.75" font-family="'IBM Plex Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="8.5" font-weight="400" text-anchor="end" fill="#566072">200</text>
+<path d="M23.30,123.39 L449.28,123.39" stroke-linejoin="round" stroke-linecap="round" fill="none" stroke="#DCE1E8" stroke-width="0.6"/>
+<text x="17.30" y="126.45" font-family="'IBM Plex Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="8.5" font-weight="400" text-anchor="end" fill="#566072">400</text>
+<path d="M23.30,68.08 L449.28,68.08" stroke-linejoin="round" stroke-linecap="round" fill="none" stroke="#DCE1E8" stroke-width="0.6"/>
+<text x="17.30" y="71.14" font-family="'IBM Plex Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="8.5" font-weight="400" text-anchor="end" fill="#566072">600</text>
+<text x="23.30" y="248.00" font-family="'IBM Plex Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="8.5" font-weight="400" text-anchor="middle" fill="#566072">Jan</text>
+<text x="84.15" y="248.00" font-family="'IBM Plex Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="8.5" font-weight="400" text-anchor="middle" fill="#566072">Feb</text>
+<text x="145.01" y="248.00" font-family="'IBM Plex Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="8.5" font-weight="400" text-anchor="middle" fill="#566072">Mar</text>
+<text x="205.86" y="248.00" font-family="'IBM Plex Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="8.5" font-weight="400" text-anchor="middle" fill="#566072">Apr</text>
+<text x="266.72" y="248.00" font-family="'IBM Plex Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="8.5" font-weight="400" text-anchor="middle" fill="#566072">May</text>
+<text x="327.57" y="248.00" font-family="'IBM Plex Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="8.5" font-weight="400" text-anchor="middle" fill="#566072">Jun</text>
+<text x="388.42" y="248.00" font-family="'IBM Plex Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="8.5" font-weight="400" text-anchor="middle" fill="#566072">Jul</text>
+<text x="449.28" y="248.00" font-family="'IBM Plex Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="8.5" font-weight="400" text-anchor="middle" fill="#566072">Aug</text>
+<path d="M205.86,64.08 L205.86,234.00" stroke-linejoin="round" stroke-linecap="round" fill="none" stroke="#8A93A3" stroke-width="1.1" stroke-dasharray="4 3"/>
+<text x="209.86" y="60.08" font-family="'IBM Plex Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="8.5" font-weight="600" text-anchor="start" fill="#141B2D">New oven</text>
+<path d="M23.30,123.39 L84.15,120.62 L145.01,122.00 L205.86,123.39 L266.72,124.77 L327.57,126.15 L388.42,128.92 L449.28,127.53" stroke-linejoin="round" stroke-linecap="round" fill="none" stroke="#8A93A3" stroke-width="1.1"/>
+<circle cx="449.28" cy="127.53" r="2.6" fill="#8A93A3"/>
+<path d="M23.30,200.82 L84.15,198.05 L145.01,192.52 L205.86,195.29 L266.72,189.75 L327.57,186.99 L388.42,188.37 L449.28,184.22" stroke-linejoin="round" stroke-linecap="round" fill="none" stroke="#8A93A3" stroke-width="1.1"/>
+<circle cx="449.28" cy="184.22" r="2.6" fill="#8A93A3"/>
+<path d="M23.30,151.04 L84.15,145.51 L145.01,134.45 L205.86,117.86 L266.72,101.26 L327.57,92.97 L388.42,87.44 L449.28,79.14" stroke-linejoin="round" stroke-linecap="round" fill="none" stroke="#2348D0" stroke-width="1.8"/>
+<circle cx="449.28" cy="79.14" r="2.6" fill="#2348D0"/>
+<text x="456.28" y="82.20" font-family="'IBM Plex Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="8.5" font-weight="600" text-anchor="start" fill="#2348D0">Bread 560</text>
+<text x="456.28" y="130.59" font-family="'IBM Plex Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="8.5" font-weight="400" text-anchor="start" fill="#566072">Pastry 385</text>
+<text x="456.28" y="187.28" font-family="'IBM Plex Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="8.5" font-weight="400" text-anchor="start" fill="#566072">Cakes 180</text>
+<text x="0.00" y="265.42" font-family="'IBM Plex Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="7.5" font-weight="400" text-anchor="start" fill="#566072">Source: Corner Bakery average weekly sales, loaves or items per week, Jan-Aug (example data).</text>
+</svg>

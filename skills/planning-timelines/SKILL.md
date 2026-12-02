@@ -1,40 +1,42 @@
 ---
 name: planning-timelines
-description: Draw clear schedule, timeline, roadmap and milestone figures (and simple Gantt-style plans) that read at a glance. Use whenever someone asks for a timeline, schedule, roadmap, project plan figure, milestone chart, Gantt chart, phases, "what happens when", or a picture of a plan for a document, one-pager or slide.
+description: Turn a plan, schedule or list of dates into a clean, checked timeline figure - Gantt chart, swimlane plan, milestone strip, or now/next/later roadmap - from a simple table, with labels that never collide and status shown by fill, line style and word. Use whenever someone asks for a timeline, schedule, roadmap, Gantt chart, project plan picture, milestones, phases, "what happens when", or a status view of workstreams.
 ---
 
 # Planning timelines
 
-A plan figure answers "what happens when, and what depends on what". It is drawn as an SVG at fixed
-coordinates in the house style, then rendered and checked by eye.
+A plan picture answers "when?" and "what is late?" at a glance. The tool here takes a table and draws it
+on a computed month grid; labels go inside a bar when they fit, beside it when they do not, onto a new
+row rather than collide; today and the milestones are marked; status is a fill, a line style and a word
+in the key. It refuses data that cannot make a readable figure and says what to do.
+
+## What excellent looks like (the bar)
+
+1. **The title states what the plan means**: "The shop opens in June if the fit-out catches up",
+   never "Project timeline".
+2. **Today is marked** on any plan that shows status, and every status claim is as of that date.
+3. **Status by more than colour**: done (green, tick), in progress (accent), planned (dashed), late
+   (amber), blocked (grey dotted), each named in the key.
+4. **The right form**: Gantt for up to about 12 tasks; swimlane when tasks belong to workstreams;
+   milestones when only dates matter; roadmap when dates are not promised.
+5. **Nothing invented**: dates and status come from the person. Unknown dates are left out or the
+   item goes in a roadmap column, never guessed.
 
 ## Steps
 
-1. **State the finding** as the figure's title: "Planting starts once the beds are built in April", not
-   "Project timeline". Write one sentence of alt text that carries the whole message.
-2. **Pick the form** (details in `references/forms.md`):
-   - a few dated events → **milestone line**;
-   - work that takes time, in parallel streams → **swimlane plan** (simple Gantt);
-   - stages without exact dates → **phase strip**;
-   - what is now, next and later → **now / next / later** columns.
-3. **Collect the facts**: every item, its start and end (or date), its owner if given, and its status.
-   Use only dates the person gave. Never invent a date. Undated items go in a phase or "later" column.
-4. **Lay it out on a grid** using the measurements in `references/layout.md`. Compute positions from dates.
-   Do not use an automatic layout tool or chart library that places things for you.
-5. **Draw the SVG** using the house colors (`document-style` skill) and the status styles below.
-6. **Render to PNG and look at it** at the size it will be used. Fix overlaps, clipped labels and crowding.
-   Repeat until clean. Checklist: `references/checklist.md`.
+1. **Write the table** as CSV with a header row. Status words: `done`, `active` (in progress),
+   `planned`, `late`, `blocked`; a milestone row has `milestone` = yes and only a start date. Columns: `label, start, end, status, lane, note,
+   milestone` (use the ones the form needs). Dates as `2026-03-15` or `2026-03`. Examples:
+   `references/example-gantt.csv`, `references/example-swimlane.csv`.
+2. **Pick the form** (`references/forms.md`) and run:
 
-## Status is shown the same way every time
+   `python3 scripts/make_timeline.py plan.csv --form gantt --title "<finding>" --alt "<whole message>"
+   --start 2026-01-01 --end 2026-07-01 --today 2026-04-13 -o out/plan`
 
-| Status | Bar or marker |
-|---|---|
-| Done | solid fill, Good green, with a check mark drawn as a path |
-| In progress | solid Accent fill, with a "today" line crossing it |
-| Planned | white fill, Line-grey solid outline |
-| At risk | Attention amber outline and the words "At risk" |
-| Not decided | dashed grey outline |
+   It writes `plan.png`, `.svg`, `.pdf` and `.scene.json` (which the `document-style`, `one-pager` and
+   `decks` builders draw as vectors). On FAIL it prints each problem with what to change.
+3. **Look at the PNG** against `references/checklist.md`; fix the table or the title, run again.
+4. Use `--width 840` for a slide. In Python: `from house import timeline as TL` and call
+   `TL.gantt / TL.swimlane / TL.milestones / TL.roadmap` with the same fields.
 
-Always write the status word somewhere visible, or add a small key. Color is never the only signal.
-
-A worked example with its full SVG source is in `references/example.svg`.
+If an import fails: `pip install reportlab pymupdf pillow`.

@@ -1,0 +1,33 @@
+{
+  "footer": "Corner Bakery - board meeting, 12 March 2026 - example figures",
+  "slides": [
+    {"layout": "title", "title": "A second shop by June", "eyebrow": "Board meeting",
+     "subtitle": "What it costs, what it earns, and the one decision we need today.", "date": "12 March 2026"},
+    {"layout": "statement", "eyebrow": "The answer",
+     "text": "We sell out by 11:00 every Saturday. One kitchen can bake for two shops.",
+     "sub": "The second shop needs no new kitchen: two more ovens and a night shift."},
+    {"layout": "chart", "eyebrow": "Demand", "headline": "Saturday sell-outs started when the market moved",
+     "labels": ["Oct", "Nov", "Dec", "Jan", "Feb", "Mar"], "series": {"Loaves sold": [410, 420, 455, 530, 590, 640]},
+     "highlight": [3, 4, 5], "source": "Source: till records, October to March (example data).",
+     "notes": "The market moved to Elm Street in the first week of January."},
+    {"layout": "figure", "eyebrow": "Plan", "headline": "The shop opens in June if the fit-out starts by 1 April",
+     "figure": {"pattern": "milestones", "items": [
+        {"date": "2026-03-19", "label": "Budget approved", "status": "planned"},
+        {"date": "2026-04-01", "label": "Fit-out starts", "status": "planned"},
+        {"date": "2026-04-20", "label": "Ovens delivered", "status": "planned"},
+        {"date": "2026-05-18", "label": "Night shift starts", "status": "planned"},
+        {"date": "2026-06-15", "label": "Doors open", "status": "planned"}]},
+     "caption": "All dates depend on the budget decision on 19 March."},
+    {"layout": "table", "eyebrow": "Money", "headline": "The budget is $84,000, paid back in 14 months",
+     "columns": ["Item", "Cost", "When"],
+     "rows": [["Fit-out", "$46,000", "April"], ["Two ovens", "$22,000", "April"], ["Opening stock", "$9,000", "May"],
+              ["Contingency", "$7,000", "Held"], ["Total", "$84,000", ""]],
+     "note": "Quotes received February 2026."},
+    {"layout": "numbers", "eyebrow": "Summary", "headline": "The case in three numbers",
+     "items": [["$84k", "fit-out, ovens and stock"], ["14 months", "to pay back from the second shop's margin"],
+               ["+60%", "loaves a week by September"]]},
+    {"layout": "decisions", "eyebrow": "For the board", "headline": "Two decisions today",
+     "items": ["Approve the $84,000 budget", "Name the shop lead for Market Square"],
+     "contact": "Questions: owner@bakery.example"}
+  ]
+}

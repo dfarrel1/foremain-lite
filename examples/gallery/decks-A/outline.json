@@ -1,0 +1,16 @@
+{"footer": "Tidewater launch, team meeting, 3 July. Example figures.",
+ "slides": [
+ {"layout":"title","title":"Tidewater launches 1 September","eyebrow":"Team meeting","subtitle":"Where pre-orders, production and the launch plan stand, and two decisions we need today.","date":"3 July","figure":{"scene":"title-art.scene.json"}},
+ {"layout":"statement","eyebrow":"The answer","text":"Pre-orders are growing fast and the plan holds, if we switch lid supplier today.","sub":"The backup supplier costs $0.40 more per lid and delivers in time."},
+ {"layout":"chart","eyebrow":"Demand","headline":"Monthly pre-orders more than doubled from June to July","labels":["May","June","July"],"series":{"Pre-orders":[120,310,640]},"highlight":[2],"source":"Source: pre-order records, May to July (example data).","notes":"Total pre-orders so far: 1,070."},
+ {"layout":"numbers","eyebrow":"Demand","headline":"1,070 pre-orders so far, against a run of 5,000 bottles","items":[["1,070","pre-orders, May to July"],["$34","price per bottle"],["5,000","bottles in the factory run"]]},
+ {"layout":"table","eyebrow":"Channels","headline":"Our website brings 60% of pre-orders","columns":["Channel","Share of pre-orders"],"rows":[["Our website","60%"],["Two outdoor shops","30%"],["Cycling club partnership","10%"]],"highlight_row":0,"note":"Shares of pre-orders to date (example figures)."},
+ {"layout":"figure","eyebrow":"Plan","headline":"The plan reaches launch on 1 September if the lids arrive","figure":{"pattern":"milestones","items":[
+   {"date":"2026-07-15","label":"Photo shoot","status":"done"},
+   {"date":"2026-08-01","label":"Shop page live","status":"planned"},
+   {"date":"2026-08-10","label":"5,000 bottles ready","status":"planned"},
+   {"date":"2026-09-01","label":"Launch event, river park","status":"planned"}]},
+  "caption":"Launch event at the river park on 1 September."},
+ {"layout":"cards","eyebrow":"Risk","headline":"The lid supplier is two weeks late; a backup can deliver in time","cards":[["Current supplier","Two weeks late. The 10 August factory run is at risk.","Late"],["Backup supplier","Delivers in time for launch. Costs $0.40 more per lid.","+$0.40 per lid"]]},
+ {"layout":"decisions","eyebrow":"For the team","headline":"Two decisions today","items":["Approve the backup lid supplier at $0.40 more per lid","Approve a $3,000 launch event budget"],"contact":"Tidewater launch, 1 September"}
+ ]}
