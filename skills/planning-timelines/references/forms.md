@@ -1,33 +1,32 @@
-# Timeline forms
+# Which form
 
-| Form | Use when | Avoid when |
-|---|---|---|
-| Milestone line | 3 to 9 dated events; the order and spacing matter | Events last weeks; use a swimlane plan |
-| Swimlane plan (simple Gantt) | Work items with start and end, in 2 to 6 parallel streams (teams, workstreams) | More than about 15 bars; split into two figures or use a table |
-| Phase strip | Stages in order, dates unknown or unimportant | The reader needs dates |
-| Now / next / later | A roadmap where order matters more than dates | The reader needs a schedule |
+| The reader asks | Form | Data | Limits |
+|---|---|---|---|
+| What happens when, and what is late? | `gantt` | one row per task: label, start, end, status, note (shown beside the bar) | 16 rows |
+| Who is doing what, when? | `swimlane` | lane, label, start, end, status; items in a lane that would collide drop to a new row | 8 lanes |
+| Which dates matter? | `milestones` | label, start (the date), status done / planned | 12 milestones |
+| What happens during one day? | `day` (Python: `TL.day`) | start, end as "09:00", label, tone; marks for single moments | 8 blocks |
+| What comes first, without promised dates? | `roadmap` | lane = Now / Next / Later, label, note | 4 columns, 6 per column |
 
-## Milestone line
-- One horizontal axis. Markers (circles, 10-12 units) on the axis at their dates.
-- Labels alternate above and below the axis so they never collide. Label: date in Quiet 13, name in Ink 14
-  bold, at most four words.
-- A "today" marker as a thin vertical Accent line labeled "Today".
+A row with `milestone` = yes in a gantt or swimlane table becomes a diamond with a dashed line and a
+label above the grid (it needs only a start date).
 
-## Swimlane plan
-- Lanes are rows, labeled on the left (lane label width 140-180 units).
-- Time runs left to right with light vertical grid lines at each month or week, labeled at the top.
-- Bars are rounded rectangles (radius 4), height 22-26, label inside if it fits with 8 units spare,
-  otherwise just right of the bar.
-- Dependencies as thin Line-grey arrows from the end of one bar to the start of another. Draw only those
-  that matter. More than five arrows means the figure is trying to do too much.
-- Milestones inside the plan as small diamonds on the lane.
+Python equivalents, for building figures inside a document or deck script:
 
-## Phase strip
-- Equal-width boxes in a row, joined by short arrows, each with a number disc, a two- to four-word name
-  and one quiet sub-line.
-- The current phase in Accent-soft fill with an Accent outline.
+```python
+from house import timeline as TL
+s = TL.gantt(title, alt, tasks=[{"label", "start", "end", "status", "note"}], start, end, today=None,
+             milestones=[{"date", "label"}], width=504)
+s = TL.swimlane(title, alt, items=[{"lane", "label", "start", "end", "status"}], start, end, today, milestones)
+s = TL.milestones(title, alt, items=[{"date", "label", "status"}], start=None, end=None, today=None)
+s = TL.roadmap(title, alt, columns={"Now": ["..."], "Next": [{"head": "...", "body": "..."}], "Later": [...]})
+s.save("out/plan")
+```
 
-## Now / next / later
-- Three columns of equal width headed "Now", "Next", "Later".
-- Each item a short card: name and one sub-line. Status by the status table in `SKILL.md`.
-- No dates unless given.
+Writing the labels: three or four words ("Tool shed roof", not "Complete the roof of the tool shed");
+the bar note says the state in a few words ("Waiting on $350"). Start and end set the visible window:
+pad by a few days so the first and last bars do not touch the edge.
+
+Dates without a year: the tools need a full date to place an item. When the person gave only day and
+month, use the current year in the data; the figures print day and month only, so no year is invented
+on the page. Never fill in a missing day or month.

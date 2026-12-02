@@ -1,11 +1,13 @@
 {
   "name": "foremain-lite",
-  "owner": { "name": "dfarrel1" },
+  "owner": {
+    "name": "dfarrel1"
+  },
   "plugins": [
     {
       "name": "foremain-lite",
       "source": "./",
-      "description": "Skills for clear, professional documents, one-pagers, slide decks, planning timelines and illustrations in one consistent house style."
+      "description": "Skills that make reports, one-page briefs, slide decks, timelines, charts and illustrations in one designed house style, built by a layout kit that checks every page before it is written."
     }
   ]
 }

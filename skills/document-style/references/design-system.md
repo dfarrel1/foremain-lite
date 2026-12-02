@@ -1,85 +1,94 @@
 # Design system
 
-All values in one place. Documents, PDFs, slides and figures use these and nothing else.
+One system for documents, slides and figures. The values live in `scripts/house/tokens.py`; this page
+explains them. Never type a colour or size by eye: use the role.
 
-## Colors
+## Colour roles
 
-Each color has one job. Do not add colors.
+Each colour has one job. A page uses ink and greys for almost everything and the accent for the one
+thing that matters.
 
-| Role | Light | Dark (screens only) | Use for |
-|---|---|---|---|
-| Ink | `#191C22` | `#E7E9EC` | All body text |
-| Quiet | `#555C68` | `#A5ACB7` | Captions, dates, page numbers, secondary labels |
-| Rule | `#DDE1E6` | `#30363E` | Thin lines, table borders |
-| Line | `#878F9C` | `#7B8592` | Arrows and connectors in figures |
-| Paper | `#FFFFFF` | `#121417` | Page background |
-| Panel | `#F5F6F8` | `#1A1D21` | Shaded boxes, table header rows, call-outs |
-| Accent | `#0B5A72` | `#6CC3DA` | Headings, the one highlighted thing, links |
-| Accent soft | `#E2F0F4` | `#14303A` | Fill behind the highlighted thing |
-| Good | `#2A6A35` on `#E4F3E6` | `#6FC480` on `#1B2E20` | Done, on track |
-| Attention | `#875200` on `#FCF0D7` | `#E2B04E` on `#32291A` | Needs attention, at risk, waiting |
-| Problem | `#B0261D` on `#FBEAE8` | `#F08B80` on `#3A1F1F` | Late, blocked, a real problem |
-| Inactive | `#5A606A` on `#EFEEEB` | `#9BA2AC` on `#24262B` | Not started, cancelled, out of scope |
+| Role | Hex | Job |
+|---|---|---|
+| `ink` | `#141B2D` | Body text, headlines |
+| `quiet` | `#566072` | Captions, dates, running heads, secondary labels (6.3:1 on white) |
+| `rule` | `#DCE1E8` | Hairlines, table rules, grid lines |
+| `line` | `#8A93A3` | Neutral connectors and outlines in figures |
+| `paper` / `panel` | `#FFFFFF` / `#F3F5F8` | Page / context fills, table header, figure frames |
+| `accent` | `#2348D0` | The highlighted bar, the subject box, eyebrows, links (7.2:1 on white) |
+| `accent-deep` | `#101C3D` | Dark slides, the highlighted layer |
+| `accent-soft` | `#E6ECFB` | Callouts, the highlighted box, the "after" panel |
+| `good` on `good-soft` | `#23663A` on `#E3F1E7` | Done, live, reached |
+| `warn` on `warn-soft` | `#8A5300` on `#FBEFD9` | Late, at risk, waiting |
+| `mute` / `mute-soft` | `#B9C0CB` / `#EEF0F3` | The grey bars, not built, inert |
 
 Rules:
-- At most one accent and two status colors in any one figure, slide or table.
-- Status is always written as a word as well ("On track", "At risk"). About one person in twelve cannot
-  tell red from green.
-- Print and PDF always use the light column.
-- Some audiences read red as danger or hostile and orange or yellow as special categories. If the reader's
-  field has color conventions, follow them, and show status with grey shades and line patterns instead.
+- One accent per page, slide or figure. At most two status colours besides it.
+- Status is always written as a word too ("Late", "Done"). Colour is never the only signal.
+- There is no red. Status is shown by the word, a fill and a line style (planned = dashed). Red,
+  orange, yellow and purple carry fixed meanings for many readers; the system avoids them.
+- Every text/background pair above passes WCAG AA (4.5:1). `tokens.TEXT_PAIRS` lists them and
+  `tokens.use_palette()` re-checks them when you adopt other colours.
 
 ## Type
 
-One family: **Arial** (Helvetica on a Mac). It is on every computer and embeds cleanly in PDFs.
-Never lead with a font the reader may not have.
+Three faces, bundled in `scripts/house/fonts/` and embedded in every PDF, so the document looks the same
+on every machine:
 
-| Style | Document (pt) | Slide (pt) | Weight | Color |
-|---|---|---|---|---|
-| Title | 24 | 40 | Bold | Ink |
-| Subtitle / date line | 11 | 20 | Regular | Quiet |
-| Heading 1 | 16 | 32 (slide title) | Bold | Accent |
-| Heading 2 | 12.5 | 24 | Bold | Ink |
-| Body | 11 | 20 minimum | Regular | Ink |
-| Table text | 10 | 16 minimum | Regular | Ink |
-| Caption, footnote | 9 | 14 | Regular | Quiet |
-
-- Line spacing 1.25 for body text, 1.1 for headings.
-- Left-aligned text. Never justified (it makes uneven gaps).
-- Bold for a few words at most. No underline except links. No italics for whole sentences.
-- Numbers in tables are right-aligned and use the same number of decimals.
-
-## Spacing
-
-Use multiples of 4 points.
-
-| Item | Value |
+| Face | Used for |
 |---|---|
-| Page margins | 2.5 cm (1 inch) all sides; 2 cm for a one-pager |
-| Space before Heading 1 / after | 18 pt / 6 pt |
-| Space before Heading 2 / after | 12 pt / 4 pt |
-| Space after a paragraph | 6 pt |
-| Table cell padding | 4 pt top and bottom, 6 pt left and right |
-| Gap between figure and caption | 4 pt |
-| Slide margins | 0.6 inch (5% of the width) on all sides |
+| Source Serif 4 (SemiBold) | The title, section headings, figure titles, big numbers |
+| IBM Plex Sans | Body, tables, labels, eyebrows |
+| IBM Plex Mono | Codes, file names, commands, identifiers |
 
-## Page layout
+PowerPoint and SVG name Georgia, Arial and Courier New as the fallback faces; every measurement takes
+the wider of the two faces, so text fits either way.
 
-- Paper: Letter in the US and Canada, A4 elsewhere. Ask if unsure.
-- Single column for reports and memos. Two columns only for a one-pager's lower half.
-- Header: nothing on page 1. From page 2, the short title on the left in Quiet 9 pt.
-- Footer: page number on the right in Quiet 9 pt ("2 of 5").
-- The top of page 1 carries: title, one date line (date, author or team), then a two- or three-sentence
-  summary in a Panel box. A reader who stops there knows the answer.
+| Style (document) | Size / leading (pt) | Face |
+|---|---|---|
+| Title | 26 / 29 | Serif SemiBold |
+| Dek (the summary under the title) | 11.5 / 16 | Sans, quiet |
+| Eyebrow (above the title) | 7.5, letter-spaced, capitals | Sans SemiBold, accent |
+| Heading 1 | 17 / 20 | Serif SemiBold |
+| Heading 2 | 12.5 / 16 | Sans SemiBold |
+| Body | 10 / 14.5 | Sans |
+| Table text, captions | 8.5 / 11.5 | Sans |
+| Stats numbers | 22 | Serif |
+| Running head | 7, letter-spaced capitals | Sans SemiBold, quiet |
+| Minimum anywhere in print | 7 | (the checker fails anything smaller) |
+
+Slides use their own steps (title 46, headline 30, body 17, minimum 10). Figures: title 13, box heading
+10.5, body 9.5, labels 8.5, minimum 7 at printed size.
+
+## Grid and spacing
+
+- Paper: US Letter (default) or A4 (`paper: a4`). Margins 0.75 in (54 pt). Text column 504 pt on Letter.
+- Running head on every page: `SHORT TITLE, PAGE n OF N, AS OF date`, with a hairline under it.
+- Footer line (optional): the source or a note such as "Example figures".
+- Space above a heading is about three times the space below it; headings keep with what follows.
+- Figures span the column inside a light rounded frame, the caption below in quiet 8.5 pt.
 
 ## Tables
 
-- Header row: Panel fill, bold, Ink text. No colored header bars.
-- Horizontal Rule lines between rows; no vertical lines.
-- Same order of items in a table, its figure and its text.
+- Header row on the panel fill, SemiBold; first column SemiBold; hairline rules between rows; no
+  vertical lines; no zebra stripes.
+- Number columns are right-aligned automatically; a last row that starts with "Total" is bold with an
+  ink rule above it.
+- A cell holds a phrase, not a paragraph. More than about 12 words in a cell: move it into the text.
 
 ## Figures
 
-- Drawn in the same colors and font; see the `illustrations` and `visualization` skills.
-- Title above (states the finding), caption below in Quiet 9 pt, source and date if it shows data.
-- Figure text never smaller than 9 pt once placed on the page.
+All figures come from the kit (see `figures.md`): fixed positions computed from the data, text measured
+before it is placed, checked for overlaps, clipping, tiny text and contrast before anything is written.
+No Graphviz, Mermaid or auto-layout tools for figures that are shared.
+
+## Adopting a provided brand
+
+If the reader has brand colours, map them onto the roles before building anything:
+
+```python
+from house import tokens
+tokens.use_palette({"accent": "#0B5A72", "accent-soft": "#E2F0F4", "accent-deep": "#0A2A35"})
+```
+
+It raises if any text pair falls below 4.5:1. Adopt for the whole document or not at all.

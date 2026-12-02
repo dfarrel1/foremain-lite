@@ -1,6 +1,7 @@
-name: Build skill zips and release
+name: Check and release
 
 on:
+  pull_request:
   push:
     branches: [main]
   workflow_dispatch:
@@ -9,7 +10,31 @@ permissions:
   contents: write
 
 jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install the libraries the skills use
+        run: pip install reportlab python-pptx pymupdf pillow
+
+      - name: Every skill carries the current kit
+        run: python3 tools/sync_kit.py --check
+
+      - name: Rebuild every gallery example from its source
+        run: python3 examples/build_gallery.py
+
+      - name: Landing page numbers match the tree
+        run: python3 docs/build.py
+
   release:
+    needs: check
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -32,13 +57,18 @@ jobs:
           cp each/*.zip .
           ls -la
 
-      - name: Publish a release with the zips
+      - name: Publish a release for the version in plugin.json (once per version)
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -eu
-          tag="v0.1.${{ github.run_number }}"
+          version=$(python3 -c 'import json; print(json.load(open(".claude-plugin/plugin.json"))["version"])')
+          tag="v$version"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "Release $tag exists; bump the version in .claude-plugin/plugin.json to publish a new one."
+            exit 0
+          fi
           gh release create "$tag" dist/*.zip \
             --title "foremAIn-lite $tag" \
-            --notes "Download foremain-lite-all-skills.zip for every skill, or one skill's zip. Install steps: https://dfarrel1.github.io/foremain-lite/" \
+            --notes "Download foremain-lite-all-skills.zip for every skill, or one skill's zip. Install steps and a gallery of outputs: https://dfarrel1.github.io/foremain-lite/" \
             --latest

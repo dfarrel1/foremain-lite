@@ -25,6 +25,13 @@ fails, the answer is "no change".
    left inside the text.
 9. **One spelling system.** American spelling unless the reader uses another.
 
+## When most lines fail
+
+Rewrite the whole text from its facts: list the facts in the draft (who, what, where, how much, by when),
+drop every claim that cannot be checked ("revolutionary", "meticulous"), and write those facts plainly,
+answer first. Never add a fact that was not there. If the reader will need a fact the draft lacks (an
+opening date, opening hours, a size), say so in your reply to the person, not in the text.
+
 ## Scan (optional)
 
 If code can run, `scripts/scan <file>` lists phrases from `references/words.tsv` with their plain

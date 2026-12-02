@@ -44,4 +44,24 @@ say so. At hand-over, say how the document meets the request and what was left o
 - **No performance.** Cut `to be clear`, `honestly`, closing slogans, and anything that adds tone
   rather than information.
 
+## 5. Documents other people will read
+
+- **Germane truth only.** Every sentence is something the reader needs. Cut caveats, disclaimers,
+  "balance", lists of limitations and self-description ("this careful review") unless the reader must act
+  on them. They read as cover, not care.
+- **No meta.** Not "This document summarizes..." or "In this section we will...". Say the thing.
+- **Nothing addressed to the requester inside the deliverable.** "Here is your brief", "I assumed",
+  "Let me know if" go in the chat message, never in the file someone will forward.
+- **Describe what exists now, with its status.** Built is "built", planned is "planned", proposed is
+  "proposed". Never present a proposal as a decision someone made.
+- **No invented dates or numbers.** A date appears only if the person gave it or it is a fact; example
+  figures are labelled as examples.
+- **Quote, do not paraphrase,** when a person's instruction becomes a rule or a requirement in the text.
+- **The title is the answer**, not a list of topics: "Decide on the greenhouse grant by 28 February",
+  not "Greenhouse, compost, treasurer". The ask appears once.
+- **Add nothing.** An open question is stated as open; a gap is left out or named in your reply,
+  never filled with a guess written as fact.
+- **The cold-read test.** Before handing over, read it as someone who was not in the conversation.
+  Any name, code or step they could not look up gets explained or removed.
+
 Full guide with examples: `references/guide.md`. For the final word-level pass, use the `unschmuckify` skill.

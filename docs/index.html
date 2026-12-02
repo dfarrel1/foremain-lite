@@ -2,138 +2,326 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>foremAIn-lite</title>
-<meta name="description" content="Claude skills for clear, professional documents, slides, one-pagers, timelines and diagrams in one consistent style.">
+<meta name="description" content="Claude skills that make reports, one-page briefs, slide decks, timelines and illustrations in one designed house style, and check every page before you see it.">
 <style>
-:root {
-  --ink:#191C22; --quiet:#555C68; --rule:#DDE1E6; --paper:#FFFFFF; --panel:#F5F6F8;
-  --accent:#0B5A72; --accent-soft:#E2F0F4; --on-accent:#FFFFFF;
-  --font:"Helvetica Neue", Helvetica, Arial, sans-serif;
-  color-scheme: light;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --ink:#E7E9EC; --quiet:#A5ACB7; --rule:#30363E; --paper:#121417; --panel:#1A1D21;
-    --accent:#6CC3DA; --accent-soft:#14303A; --on-accent:#121417; color-scheme: dark;
-  }
-}
-:root[data-theme="dark"] {
-  --ink:#E7E9EC; --quiet:#A5ACB7; --rule:#30363E; --paper:#121417; --panel:#1A1D21;
-  --accent:#6CC3DA; --accent-soft:#14303A; --on-accent:#121417; color-scheme: dark;
-}
-* { box-sizing: border-box; }
-body { margin:0; background:var(--paper); color:var(--ink); font-family:var(--font); font-size:17px; line-height:1.5; }
-.wrap { max-width:1040px; margin:0 auto; padding:0 16px; }
-header { padding:56px 0 32px; }
-.bar { width:56px; height:4px; background:var(--accent); margin-bottom:20px; }
-h1 { font-size:44px; line-height:1.1; margin:0 0 12px; letter-spacing:-0.01em; }
-.lede { font-size:21px; color:var(--quiet); margin:0 0 28px; max-width:760px; }
-.download { display:inline-block; background:var(--accent); color:var(--on-accent); text-decoration:none;
-  font-weight:700; font-size:20px; padding:16px 28px; border-radius:8px; }
-.download:hover, .download:focus { filter:brightness(1.1); }
-.sub { color:var(--quiet); font-size:15px; margin-top:12px; }
-.sub a { color:var(--accent); }
-h2 { font-size:28px; margin:56px 0 8px; }
-.section-lede { color:var(--quiet); margin:0 0 24px; max-width:760px; }
-.grid { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:24px; }
-figure { min-width:0; }
-figure { margin:0; background:var(--panel); border:1px solid var(--rule); border-radius:10px; padding:16px; }
-figure a { display:block; background:#FFFFFF; border-radius:6px; overflow:hidden; }
-figure img { display:block; width:100%; height:auto; }
-figcaption { margin-top:12px; font-size:15px; color:var(--quiet); }
-figcaption b { color:var(--ink); display:block; font-size:16px; margin-bottom:2px; }
-.tall { grid-row: span 2; }
-ol.steps { list-style:none; counter-reset:s; padding:0; margin:0; display:grid; gap:14px; }
-ol.steps li { counter-increment:s; position:relative; padding:16px 18px 16px 64px; background:var(--panel);
-  border:1px solid var(--rule); border-radius:10px; }
-ol.steps li::before { content:counter(s); position:absolute; left:18px; top:14px; width:30px; height:30px;
-  border-radius:50%; background:var(--accent); color:var(--on-accent); font-weight:700; text-align:center; line-height:30px; }
-ol.steps b { display:block; }
-code { font-family:Menlo, Consolas, monospace; font-size:15px; background:var(--panel); border:1px solid var(--rule);
-  border-radius:4px; padding:1px 5px; }
-pre { background:var(--panel); border:1px solid var(--rule); border-radius:8px; padding:14px 16px; overflow-x:auto; }
-pre code { border:0; padding:0; background:none; }
-table { width:100%; border-collapse:collapse; font-size:16px; }
-th, td { text-align:left; padding:10px 8px; border-bottom:1px solid var(--rule); vertical-align:top; }
-th { background:var(--panel); }
-td:first-child { font-weight:700; white-space:nowrap; }
-footer { margin:64px 0 40px; padding-top:20px; border-top:1px solid var(--rule); color:var(--quiet); font-size:15px; }
-footer a { color:var(--accent); }
-@media (max-width:760px) {
-  h1 { font-size:34px; }
-  .lede { font-size:18px; }
-  .grid { grid-template-columns:minmax(0, 1fr); }
-  .tall { grid-row:auto; }
-  table, tbody, tr, td { display:block; }
-  thead { display:none; }
-  tr { padding:12px 0; border-bottom:1px solid var(--rule); }
-  td { border:0; padding:2px 0; }
-  td:last-child { color:var(--quiet); }
-}
+/* Metaphor: the proof table. Finished pages laid out under a lamp before they go to the reader.
+   VOICE occasion (a landing page), calm and exact
+   IDEA the printer's proof table: real pages and slides, laid out large, checked
+   PICTURE genuine outputs (a deck slide, a brief, an isometric figure, a timeline) overlapping on the table
+   COLOUR the house system itself: deep navy table, white paper, one blue accent
+   TYPE Source Serif 4 display + IBM Plex Sans text + Plex Mono for commands (the faces the skills embed)
+   LAYOUT laptop: words left, the table right, numbers along the foot; phone: words, table, buttons */
+@font-face{font-family:"Source Serif 4";src:url(assets/fonts/SourceSerif4-Semibold.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"IBM Plex Sans";src:url(assets/fonts/IBMPlexSans-Regular.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"IBM Plex Sans";src:url(assets/fonts/IBMPlexSans-SemiBold.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"IBM Plex Mono";src:url(assets/fonts/IBMPlexMono-Regular.woff2) format("woff2");font-weight:400;font-display:swap}
+:root{color-scheme:light dark;
+--table:#101c3d;--table2:#17285a;--on:#ffffff;--on2:#c9d3f2;
+--bg:light-dark(#ffffff,#0b1022);--ink:light-dark(#141b2d,#e8ecf6);--quiet:light-dark(#566072,#a7b0c4);
+--rule:light-dark(#dce1e8,#273150);--panel:light-dark(#f3f5f8,#121a33);--accent:light-dark(#2348d0,#8fa8ff);
+--accent-soft:light-dark(#e6ecfb,#18244a);--paper:#ffffff}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "IBM Plex Sans","Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+a{color:var(--accent)}
+img{max-width:100%;height:auto;display:block}
+.band{padding-block:clamp(40px,6vw,88px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-family:"Source Serif 4",Georgia,serif;font-weight:600;letter-spacing:-.015em;line-height:1.1;margin:0}
+h2{font-size:clamp(28px,3.4vw,42px);max-width:26ch;text-wrap:balance}
+h3{font-size:21px}
+p{margin:0}
+code,pre,.mono{font-family:"IBM Plex Mono",Menlo,Consolas,monospace}
+/* ---- hero: the table */
+.hero{background:var(--table);color:var(--on);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + clamp(28px,4vw,56px));padding-bottom:0;position:relative;overflow:hidden}
+.bgcode{position:absolute;inset:0;margin:0;padding:24px;font:12px/1.5 "IBM Plex Mono",monospace;color:#ffffff;opacity:.03;white-space:pre;overflow:hidden;pointer-events:none}
+.top{display:grid;gap:clamp(24px,4vw,56px);grid-template-columns:minmax(0,1fr)}
+@media(min-width:980px){.top{grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:center}}
+@media(max-width:979px){.words{display:contents}.prompt{order:1}.mark{order:2}.tag{order:3}.stage{order:4;margin-bottom:8px}.lede{order:5}.btns{order:6}.cmd{order:7}.cmdnote{order:8}.top{gap:0}.prompt{font-size:13px}}
+.prompt{font:15px/1.4 "IBM Plex Mono",monospace;color:var(--on2);margin-bottom:18px}
+.prompt b{color:#fff;font-weight:400}
+.cur{display:inline-block;width:.6em;height:1.1em;background:#8fa8ff;vertical-align:-3px;margin-left:2px;animation:blink 1.1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.mark{font:700 clamp(34px,4.3vw,58px)/1 "IBM Plex Mono",monospace;letter-spacing:-.045em;margin:0 0 14px;white-space:nowrap}
+.mark span{color:#8fa8ff}
+.tag{font:600 clamp(19px,2vw,23px)/1.35 "IBM Plex Sans",sans-serif;color:#b9c8ff;margin-bottom:16px;max-width:30ch}
+.lede{color:var(--on2);max-width:46ch;margin-bottom:26px}
+.btns{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:22px}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 20px;border-radius:8px;font-weight:600;text-decoration:none;font-size:16px}
+.btn.big{background:#ffffff;color:var(--table);font-size:18px;min-height:56px;padding:0 26px}
+.btn.big:hover{background:#dfe6ff}
+.btn.line{color:#fff;border:1px solid #42528a}
+.btn.line:hover{border-color:#8fa8ff}
+.btn svg{width:18px;height:18px}
+.cmd{display:flex;align-items:stretch;border:1px solid #33427a;border-radius:8px;background:#0a1430;max-width:600px}
+.cmd pre{margin:0;padding:12px 12px;font-size:12.5px;line-height:1.5;color:#dfe6ff;white-space:pre-wrap;overflow-wrap:anywhere;flex:1}
+.cmd button{border:0;border-left:1px solid #33427a;background:none;color:#b9c8ff;font:600 14px "IBM Plex Sans",sans-serif;padding:0 12px;cursor:pointer;min-width:60px}
+.cmd button:hover{color:#fff}
+.cmdnote{font-size:14px;color:var(--on2);margin-top:8px}
+/* the stage: real outputs on the table */
+.stage{position:relative;aspect-ratio:16/12;width:100%;margin-top:22px}
+.stage figure{margin:0;position:absolute}
+.stage img{background:var(--paper);border-radius:3px;outline:1px solid rgba(255,255,255,.28);box-shadow:0 18px 40px -16px rgba(0,0,0,.7)}
+.stage .s1{left:0;top:3%;width:63%;transform:rotate(-1.2deg)}
+.stage .s2{right:0;top:0;width:33%;transform:rotate(1.6deg)}
+.stage .s3{left:3%;bottom:0;width:47%;transform:rotate(.8deg)}
+.stage .s4{right:1%;bottom:7%;width:47%;transform:rotate(-1.4deg)}
+.stage figcaption{position:absolute;left:0;top:-22px;font:600 12px/1 "IBM Plex Mono",monospace;color:#b9c8ff;padding:4px 0}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:0;border-top:1px solid #2b3a6c;margin-top:clamp(28px,4vw,48px)}
+.nums div{padding:18px 18px 22px 0}
+.nums b{display:block;font:600 clamp(30px,3.4vw,44px)/1 "Source Serif 4",Georgia,serif}
+.nums span{display:block;color:var(--on2);font-size:15px;margin-top:6px}
+.nums code{display:block;font-size:12px;color:#7f8fbf;margin-top:6px;overflow-wrap:anywhere}
+/* ---- gallery */
+.intro{display:grid;gap:18px 48px;margin-bottom:36px}
+@media(min-width:900px){.intro{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:end}}
+.intro p{color:var(--quiet)}
+.gal{display:grid;gap:22px;grid-template-columns:repeat(12,minmax(0,1fr))}
+.gal figure{margin:0;grid-column:span 12;background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:12px}
+.gal figure a{display:block;background:#fff;border-radius:3px;overflow:hidden}
+.gal figcaption{font-size:15px;color:var(--quiet);padding:10px 4px 2px}
+.gal figcaption b{color:var(--ink);font-weight:600}
+@media(min-width:700px){.gal .w6{grid-column:span 6}.gal .w4{grid-column:span 4}.gal .w8{grid-column:span 8}}
+/* ---- before / after */
+.ba{display:grid;gap:28px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.ba{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.ba figure{margin:0}
+.ba .lab{font:600 15px "IBM Plex Sans",sans-serif;margin-bottom:10px;color:var(--quiet)}
+.ba .lab.on{color:var(--accent)}
+.ba img{border:1px solid var(--rule);border-radius:4px;background:#fff}
+.diffs{display:grid;gap:14px 32px;margin-top:34px;grid-template-columns:repeat(auto-fit,minmax(13em,1fr))}
+.diffs div{border-top:2px solid var(--ink);padding-top:12px}
+.diffs b{display:block;margin-bottom:4px}
+.diffs p{color:var(--quiet);font-size:16px}
+/* ---- checks */
+.alt{background:var(--panel)}
+.chk{display:grid;gap:24px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.chk{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.chk figure{margin:0}
+.chk img{border:1px solid var(--rule);border-radius:4px;background:#fff}
+.out{margin:16px 0 0;padding:14px 16px;border-radius:6px;background:#0a1430;color:#dfe6ff;font-size:13px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.chklist{columns:2 16em;gap:36px;margin:28px 0 0;padding:0;list-style:none;font-size:15px;color:var(--quiet)}
+.chklist li{break-inside:avoid;padding:5px 0 5px 22px;position:relative}
+.chklist li::before{content:"";position:absolute;left:2px;top:12px;width:9px;height:5px;border-left:2px solid var(--accent);border-bottom:2px solid var(--accent);transform:rotate(-45deg)}
+/* ---- deck strip */
+.strip{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));margin-top:30px}
+.strip img{border-radius:3px;border:1px solid var(--rule)}
+.two{display:grid;gap:18px 48px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.two p+p{margin-top:12px}
+/* ---- skills */
+.skills{display:grid;gap:0 48px;grid-template-columns:minmax(0,1fr);margin-top:30px}
+@media(min-width:860px){.skills{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.skill{border-top:1px solid var(--rule);padding:18px 0}
+.skill h3{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+.skill h3 code{font:400 14px "IBM Plex Mono",monospace;color:var(--accent)}
+.skill p{color:var(--quiet);font-size:16px;margin-top:6px}
+.skill q{display:block;margin-top:8px;font-size:15px;color:var(--ink);quotes:none}
+/* ---- install */
+.steps{counter-reset:s;list-style:none;margin:28px 0 0;padding:0;display:grid;gap:0 48px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.steps{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.steps li{counter-increment:s;border-top:1px solid var(--rule);padding:16px 0 16px 52px;position:relative}
+.steps li::before{content:counter(s);position:absolute;left:0;top:14px;width:34px;height:34px;border-radius:50%;background:var(--accent);color:var(--bg);display:grid;place-items:center;font-weight:600}
+.steps b{display:block}
+.steps p{color:var(--quiet);font-size:16px}
+.cc{margin-top:30px;max-width:640px}
+.cc .cmd{background:#0a1430}
+footer{border-top:1px solid var(--rule);font-size:15px;color:var(--quiet)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+footer nav{display:flex;flex-wrap:wrap;gap:8px 20px}
+@media(max-width:600px){body{font-size:16px}.stage{aspect-ratio:16/13}.stage .s1{width:76%}.stage .s2{width:34%}.stage .s3{left:12%;width:66%}.stage .s4{display:none}.stage figcaption{display:none}.nums{grid-template-columns:repeat(2,minmax(0,1fr))}.nums b{font-size:30px}}
+@media(prefers-reduced-motion:reduce){.cur{animation:none}html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
+
+<header class="band hero">
+<pre class="bgcode" aria-hidden="true">s = F.process("Every tool is checked before it is lent, and again when it comes back",
+    alt="A donated tool is checked, catalogued and lent for up to two weeks; it is checked again on return.",
+    steps=[{"head": "Donated", "body": "At the shed"}, {"head": "Checked", "tone": "accent"}, ...])
+s.save("out/tool-checks")      # refuses to write a figure with overlapping text, clipped labels or tiny type
+
+d = Deck(footer="Corner Bakery - board meeting, 12 March 2026")
+d.title("A second shop by June", eyebrow="Board meeting", figure=title_art)
+d.chart("Saturday sell-outs started when the market moved", labels, {"Loaves sold": values}, highlight=[3, 4, 5])
+d.decisions("Two decisions today", ["Approve the $84,000 budget", "Name the shop lead"])
+d.save("out/deck")             # deck.pptx with native charts and tables, deck.pdf, and a contact sheet
+
+python3 build_doc.py brief.md -o brief.pdf --pages 1
+pages: 1
+RESULT: PASS - now look at every page image before handing it over</pre>
 <div class="wrap">
-<header>
-  <div class="bar"></div>
-  <h1>foremAIn-lite</h1>
-  <p class="lede">Skills that make Claude produce clear, professional documents, slides, one-pagers, timelines and diagrams, all in one consistent style.</p>
-  <a class="download" href="https://github.com/dfarrel1/foremain-lite/releases/latest/download/foremain-lite-all-skills.zip">Download all skills (.zip)</a>
-  <p class="sub">Free. Works in the Claude desktop app, at claude.ai, and in Claude Code. <a href="https://github.com/dfarrel1/foremain-lite">See the files on GitHub</a>.</p>
+<div class="top">
+<div class="words">
+<p class="prompt" aria-hidden="true">&gt;_ <b>make a deck for the garden meeting</b><span class="cur"></span></p>
+<h1 class="mark">foremAIn<span>-lite</span></h1>
+<p class="tag">Claude skills that make reports, briefs, decks and figures look designed, and check every page before you see it.</p>
+<p class="lede">Upload them to the Claude app once. Then ask for a document the way you normally would: Claude writes it in a set house style, draws figures at exact positions, builds a real PowerPoint or PDF, and fixes what the checks find.</p>
+<div class="btns">
+<a class="btn big" href="https://github.com/dfarrel1/foremain-lite/releases/latest/download/foremain-lite-all-skills.zip">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M6 10l6 6 6-6M4 20h16"/></svg>Download all skills</a>
+<a class="btn line" href="https://github.com/dfarrel1/foremain-lite">
+<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg>Star on GitHub</a>
+<a class="btn line" href="#install">Install in 5 steps</a>
+</div>
+<div class="cmd"><pre data-box="command" id="cmd1">/plugin marketplace add dfarrel1/foremain-lite
+/plugin install foremain-lite@foremain-lite</pre><button type="button" data-copy="cmd1">Copy</button></div>
+<p class="cmdnote">For Claude Code. In the Claude app, upload the zip files instead.</p>
+</div>
+<div class="stage" role="img" aria-label="Four genuine outputs laid on a table: the title slide of a community garden deck with an isometric illustration, a one-page loan brief for a bakery, an isometric drawing of a library's seed corner, and a launch status timeline with today marked. Each was made by a fresh model given one skill and a short brief.">
+<figure class="s1"><img src="assets/slide-garden-title.webp" width="1600" height="900" alt=""><figcaption>decks</figcaption></figure>
+<figure class="s2"><img src="assets/page-loan-brief.webp" width="1100" height="1424" alt=""><figcaption>one-pager</figcaption></figure>
+<figure class="s3"><img src="assets/fig-seed-corner.webp" width="1300" height="852" alt=""><figcaption>illustrations</figcaption></figure>
+<figure class="s4"><img src="assets/fig-tidewater-gantt.webp" width="1300" height="658" alt=""><figcaption>planning-timelines</figcaption></figure>
+</div>
+</div>
+<div class="nums">
+<div><b data-measure="skills">8</b><span>skills, each works uploaded on its own</span><code>ls skills/*/SKILL.md</code></div>
+<div><b data-measure="layouts">11</b><span>slide layouts, native PowerPoint charts and tables</span><code>house.deck.LAYOUTS</code></div>
+<div><b data-measure="forms">16</b><span>figure forms: process, timeline, chart, isometric</span><code>house.figures + timeline + iso</code></div>
+<div><b data-measure="checks">25</b><span>checks run before any file is written</span><code>house.*.CHECKS</code></div>
+</div>
+</div>
 </header>
 
-<h2>What it makes</h2>
-<p class="section-lede">Each example below was made by following the skills: the point of the page stated first, one accent color, every element placed on a grid, then rendered and checked by eye.</p>
-<div class="grid">
-  <figure class="tall">
-    <a href="assets/example-one-pager.pdf"><img src="assets/example-one-pager.png" alt="A one-page brief. Headline: the garden opens on 2 May if the shed roof is finished on 18 April. It has a summary box, a one-line ask for $350, four key numbers, five stages with four marked done, lists of done and next items, and a budget table." width="1632" height="2112" loading="lazy"></a>
-    <figcaption><b>One-page brief</b>The message as the headline, the ask in one line, then the facts. Click for the PDF.</figcaption>
-  </figure>
-  <figure>
-    <a href="assets/example-timeline.png"><img src="assets/example-timeline.png" alt="A plan from January to June in four lanes: permits, build, planting and volunteers. Done items are green with a check mark, items in progress are teal, planned items are dashed. A line marks today, 13 April, and a marker shows opening on 2 May." width="2000" height="860" loading="lazy"></a>
-    <figcaption><b>Planning timeline</b>Status shown by style and a key, with today and the milestone marked.</figcaption>
-  </figure>
-  <figure>
-    <a href="assets/example-diagram.png"><img src="assets/example-diagram.png" alt="A five-step process for a tool library: donation, clean and check, catalog, lend, return check. The two check steps are highlighted. A line from return check goes back to the shelf; a dotted line from the first check leads to repaired or recycled." width="2000" height="600" loading="lazy"></a>
-    <figcaption><b>Process diagram</b>Drawn at fixed positions, the title states what the reader should take away.</figcaption>
-  </figure>
-  <figure style="grid-column:1 / -1">
-    <a href="assets/example-slide.png"><img src="assets/example-slide.png" alt="A slide titled: sign-ups doubled after the open day. A bar chart of new volunteers per month: 8, 9 and 11 from January to March in grey, then 24, 27 and 31 from April to June in teal, with a dashed line at the open day on 18 April." width="3200" height="1800" loading="lazy"></a>
-    <figcaption><b>Slide</b>One message per slide, the title is that message, the bars that prove it are the only colored ones.</figcaption>
-  </figure>
+<main>
+<section class="band" id="gallery">
+<div class="wrap">
+<div class="intro">
+<h2>Every example here came from a fresh model and one skill</h2>
+<p>Each was made by a new Claude session given only one skill's folder and a two-line brief about a made-up subject: a community garden, a bakery's second shop, a school science fair, a water bottle launch. Nothing was retouched. The sources are in <a href="https://github.com/dfarrel1/foremain-lite/tree/main/examples/gallery">examples/gallery</a>, and CI rebuilds them all on every change.</p>
 </div>
+<div class="gal">
+<figure class="w8"><a href="assets/slide-garden-chart.webp"><img src="assets/slide-garden-chart.webp" width="1600" height="900" alt="Slide: The new drip lines cut the water bill from $910 to $640, with last year's bar grey and this year's in the accent."></a><figcaption><b>decks</b> - the headline is the finding; only the bar that proves it is coloured.</figcaption></figure>
+<figure class="w4"><a href="assets/page-proposal-1.webp"><img src="assets/page-proposal-1.webp" width="1100" height="1424" alt="Page one of a bakery proposal: the title states the payback, an Ask callout, three big numbers and a bar chart."></a><figcaption><b>document-style</b> - answer, ask and proof on page one.</figcaption></figure>
+<figure class="w6"><a href="assets/fig-seed-process.webp"><img src="assets/fig-seed-process.webp" width="1300" height="416" alt="Six numbered steps in two rows: take packets, grow plants, save seeds, return seeds, volunteers sort, back in cabinet."></a><figcaption><b>illustrations</b> - a process that wraps onto two rows by itself.</figcaption></figure>
+<figure class="w6"><a href="assets/fig-bakery-line.webp"><img src="assets/fig-bakery-line.webp" width="1300" height="702" alt="Line chart: bread rises past pastry in April when a new oven arrived; lines labelled at their ends."></a><figcaption><b>visualization</b> - end labels, no legend, the event marked.</figcaption></figure>
+<figure class="w4"><a href="assets/page-judges-brief.webp"><img src="assets/page-judges-brief.webp" width="1100" height="1424" alt="One-page brief asking parents to volunteer as science fair judges."></a><figcaption><b>one-pager</b> - exactly one page, or the build fails.</figcaption></figure>
+<figure class="w8"><a href="assets/fig-hall.webp"><img src="assets/fig-hall.webp" width="1300" height="877" alt="Isometric hall: three rows of tables, grade 8 in the accent, a planned power strip dashed along the back wall."></a><figcaption><b>illustrations</b> - isometric, accent on the subject, planned things dashed.</figcaption></figure>
+<figure class="w6"><a href="assets/slide-tidewater-plan.webp"><img src="assets/slide-tidewater-plan.webp" width="1600" height="900" alt="Slide: milestones from photo shoot to launch event placed to scale."></a><figcaption><b>decks</b> - dates placed to scale, done and planned told apart.</figcaption></figure>
+<figure class="w6"><a href="assets/slide-tidewater-decisions.webp"><img src="assets/slide-tidewater-decisions.webp" width="1600" height="900" alt="Dark slide: Two decisions today, numbered."></a><figcaption><b>decks</b> - the last slide asks for something specific.</figcaption></figure>
+<figure class="w6"><a href="assets/fig-signup.webp"><img src="assets/fig-signup.webp" width="1300" height="622" alt="Before and after: four paper steps over two weeks against two online steps the same day."></a><figcaption><b>illustrations</b> - before and after, with the count on each side.</figcaption></figure>
+<figure class="w6"><a href="assets/fig-garden-roadmap.webp"><img src="assets/fig-garden-roadmap.webp" width="1300" height="375" alt="Roadmap with Now, Next and Later columns of garden ideas."></a><figcaption><b>planning-timelines</b> - a roadmap when no date is promised.</figcaption></figure>
+</div>
+</div>
+</section>
 
+<section class="band alt" id="before-after">
+<div class="wrap">
+<h2>Same brief, same model: without the skill and with it</h2>
+<p style="color:var(--quiet);margin-top:12px;max-width:62ch">A one-page loan request for a bakery. The left page is what the model made with no skill. The right page is what it made with <code>one-pager</code>, from the same facts.</p>
+<div class="ba" style="margin-top:28px">
+<figure><p class="lab">Without the skill</p><img src="assets/page-plain-draft.webp" width="1100" height="1424" alt="A plain draft: title Loan request: $60,000, brown headings, evenly spaced milestones."></figure>
+<figure><p class="lab on">With one-pager</p><img src="assets/page-loan-brief.webp" width="1100" height="1424" alt="The skill's page: the title states the loan, the date and the payback; Ask callout; four numbers; a to-scale milestone timeline; a cost table with a total."></figure>
+</div>
+<div class="diffs">
+<div><b>The title is the message</b><p>"Loan request: $60,000" becomes "A $60,000 loan opens the second shop on 15 June, with payback in 14 months".</p></div>
+<div><b>Dates sit at true scale</b><p>Five milestones drawn evenly apart become a timeline where 25 March and 1 April sit close, done and planned told apart.</p></div>
+<div><b>Facts instead of a pitch</b><p>"Why we are a safe borrower" is gone; the numbers and the cost table make the case, with a bold total.</p></div>
+<div><b>Checked, then looked at</b><p>The build refused two longer drafts as over one page before this one passed, and the model read the page image.</p></div>
+</div>
+</div>
+</section>
+
+<section class="band" id="checks">
+<div class="wrap">
+<div class="two">
+<h2>A figure that fails a check is never written</h2>
+<p style="color:var(--quiet)">Text is measured before it is placed. When a label lands on a drawing, crosses a box edge, runs off the canvas or drops below 7 pt, <code>save()</code> stops and says what to move. The model reads the message, moves it and saves again. Here is the hall figure from the gallery, first draft and final.</p>
+</div>
+<div class="chk" style="margin-top:28px">
+<figure><img src="assets/check-before.webp" width="1100" height="743" alt="First draft of the hall figure with labels sitting on the tables."><pre class="out" data-box="output">check-before: 7 problem(s)
+  - the leader line for 'Power strips (planned)' crosses
+    another drawn object
+  - label 'Grade 8 tables' sits on top of a drawn object;
+    move it off with a leader line
+  - label 'Grade 7 tables' sits on top of a drawn object
+  - ... (4 more)</pre></figure>
+<figure><img src="assets/check-after.webp" width="1100" height="743" alt="Final hall figure with every label on a leader line clear of the drawing."><pre class="out" data-box="output">$ python3 make.py
+(no output: every check passed, files written)</pre></figure>
+</div>
+<ul class="chklist">
+<li>text on text, text across a box edge, a line through a label</li>
+<li>text below 7 pt in print, 10 pt on a slide</li>
+<li>contrast under 4.5:1 for every label, on whatever is under it</li>
+<li>a headline over two lines, more than five points, a table over seven rows</li>
+<li>a document over its page limit, a heading stranded at the foot of a page</li>
+<li>bitmap fonts in a PDF, text off the page, a last page with two lines</li>
+</ul>
+</div>
+</section>
+
+<section class="band alt" id="decks">
+<div class="wrap">
+<div class="two">
+<h2>One outline makes a real PowerPoint file and a matching PDF</h2>
+<div><p style="color:var(--quiet)">The <code>decks</code> skill writes the storyline as headlines first, then builds both files from one outline. Charts and tables are native PowerPoint objects you can edit; the PDF embeds Source Serif 4 and IBM Plex, so it looks the same everywhere. Every deck opens dark with an isometric illustration of its subject and closes on what you need from the room.</p></div>
+</div>
+<div class="strip">
+<img src="assets/slide-tidewater-title.webp" width="1600" height="900" alt="Title slide: Tidewater launches 1 September, with an isometric factory and bottles.">
+<img src="assets/slide-garden-statement.webp" width="1600" height="900" alt="Statement slide on full blue: the year in one sentence.">
+<img src="assets/slide-tidewater-chart.webp" width="1600" height="900" alt="Chart slide: monthly pre-orders more than doubled.">
+<img src="assets/slide-garden-numbers.webp" width="1600" height="900" alt="Numbers slide: 34 to 58 members, 24 of 24 beds.">
+</div>
+</div>
+</section>
+
+<section class="band" id="skills">
+<div class="wrap">
+<h2>Eight skills, one house style</h2>
+<div class="skills">
+<div class="skill"><h3>document-style <code>build_doc.py</code></h3><p>Markdown to a typeset, checked PDF: running heads, callouts, stats rows, tables, vector figures.</p><q>"Turn these notes into a three-page proposal for the owners."</q></div>
+<div class="skill"><h3>one-pager <code>--pages 1</code></h3><p>A brief read in one minute: the message, the ask, three numbers, one figure. Exactly one page.</p><q>"Make a one-page brief asking the bank for a $60,000 loan."</q></div>
+<div class="skill"><h3>decks <code>build_deck.py</code></h3><p>Native .pptx and PDF from one outline; eleven layouts; title illustration; speaker notes.</p><q>"Make a 9-slide deck for the members' meeting."</q></div>
+<div class="skill"><h3>illustrations <code>house.iso</code></h3><p>Process, structure, before-and-after and isometric figures at exact positions, checked before saving.</p><q>"Draw how the seed library works, and what the corner looks like."</q></div>
+<div class="skill"><h3>planning-timelines <code>make_timeline.py</code></h3><p>Gantt, swimlane, milestones, a single day or a roadmap from a table; labels never collide.</p><q>"Show the launch plan as of today, with what is late."</q></div>
+<div class="skill"><h3>visualization <code>make_chart.py</code></h3><p>The right chart for the question, the finding as its title, one highlight, direct labels, a source.</p><q>"What is the best way to show these monthly sales? Make it."</q></div>
+<div class="skill"><h3>write-for-the-reader</h3><p>Purpose first, answer first, headings that state findings, nothing a newcomer cannot follow.</p><q>"Turn our meeting notes into a short plan for people who were not there."</q></div>
+<div class="skill"><h3>unschmuckify <code>scan</code></h3><p>The last pass: removes filler, hype, hedging and jargon, and adds nothing that was not there.</p><q>"This sounds like AI wrote it. Make it plain."</q></div>
+</div>
+</div>
+</section>
+
+<section class="band alt" id="install">
+<div class="wrap">
 <h2>Install in five steps</h2>
-<p class="section-lede">For the Claude desktop app or claude.ai. No programming needed.</p>
+<p style="color:var(--quiet);margin-top:12px">For the Claude desktop app or claude.ai. No programming needed.</p>
 <ol class="steps">
-  <li><b>Download the zip.</b>Click the Download button above. Double-click the file to unzip it. You get a folder with seven smaller zip files, one per skill.</li>
-  <li><b>Open Settings.</b>In Claude, click your name or initials in the lower-left corner, then click Settings.</li>
-  <li><b>Turn on code execution.</b>Click Capabilities. Make sure "Code execution and file creation" is switched on. Skills need it.</li>
-  <li><b>Upload the skills.</b>On the same page, in the Skills section, click "Upload skill" and choose one of the seven zip files. Repeat for each one. Check that each skill's switch is on.</li>
-  <li><b>Ask for a document.</b>Start a new chat and ask as you normally would, for example "Make a one-page brief about our spring fundraiser." Claude picks the right skill by itself.</li>
+<li><b>Download the zip</b><p>Use the Download button above and double-click the file. You get a folder with one zip file per skill.</p></li>
+<li><b>Open Settings</b><p>In Claude, click your name or initials in the lower-left corner, then Settings.</p></li>
+<li><b>Turn on code execution</b><p>Under Capabilities, switch on "Code execution and file creation". The skills build files with it.</p></li>
+<li><b>Upload the skills</b><p>In the Skills section, click Upload skill and choose a zip file. Repeat for each skill you want, and check each switch is on.</p></li>
+<li><b>Ask for what you need</b><p>Start a new chat: "Make a one-page brief about our spring fundraiser". Claude picks the right skill by itself.</p></li>
 </ol>
-<p class="sub">In Claude Code instead:</p>
-<pre><code>/plugin marketplace add dfarrel1/foremain-lite
-/plugin install foremain-lite@foremain-lite</code></pre>
-
-<h2>The seven skills</h2>
-<table>
-  <thead><tr><th>Skill</th><th>What it does</th><th>Try asking</th></tr></thead>
-  <tbody>
-    <tr><td>document-style</td><td>The design system, and Word, PDF and slide files in it</td><td>"Turn these notes into a two-page report as a Word document."</td></tr>
-    <tr><td>one-pager</td><td>One-page briefs a busy reader understands in a minute</td><td>"Summarize this report on one page for my manager."</td></tr>
-    <tr><td>planning-timelines</td><td>Timelines, roadmaps and simple Gantt charts</td><td>"Draw a timeline of our project from January to June."</td></tr>
-    <tr><td>illustrations</td><td>Diagrams drawn at exact positions and checked as images</td><td>"Draw how a library book goes from return to the shelf."</td></tr>
-    <tr><td>visualization</td><td>The right picture for the message, and honest charts</td><td>"What is the best way to show these numbers? Then make it."</td></tr>
-    <tr><td>write-for-the-reader</td><td>Plans a document so a newcomer can follow it</td><td>"Restructure this report for someone with five minutes."</td></tr>
-    <tr><td>unschmuckify</td><td>Removes filler, jargon and sales voice</td><td>"This sounds like AI wrote it. Make it plain."</td></tr>
-  </tbody>
-</table>
-
-<footer>
-  Shared as is. MIT or Apache-2.0. <a href="https://github.com/dfarrel1/foremain-lite">github.com/dfarrel1/foremain-lite</a>
-</footer>
+<div class="cc"><p style="margin-bottom:10px"><b>Claude Code</b></p>
+<div class="cmd"><pre data-box="command" id="cmd2">/plugin marketplace add dfarrel1/foremain-lite
+/plugin install foremain-lite@foremain-lite</pre><button type="button" data-copy="cmd2">Copy</button></div></div>
 </div>
+</section>
+</main>
+
+<footer class="band">
+<div class="wrap">
+<nav><a href="https://github.com/dfarrel1/foremain-lite">Repository</a><a href="https://github.com/dfarrel1/foremain-lite/releases/latest">Releases</a><a href="https://github.com/dfarrel1/foremain-lite/tree/main/examples/gallery">Gallery sources</a></nav>
+<p>MIT or Apache-2.0. Fonts: IBM Plex and Source Serif 4, SIL Open Font License.</p>
+</div>
+</footer>
+
+<script>
+{
+  for (const b of document.querySelectorAll("[data-copy]")) {
+    b.addEventListener("click", async () => {
+      const t = document.getElementById(b.dataset.copy).textContent;
+      try { await navigator.clipboard.writeText(t); b.textContent = "Copied"; }
+      catch (e) { b.textContent = "Select"; }
+      setTimeout(() => { b.textContent = "Copy"; }, 1600);
+    });
+  }
+}
+</script>
 </body>
 </html>

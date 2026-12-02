@@ -1,0 +1,8 @@
+check-before: 7 problem(s)
+  - the leader line for 'Power strips (planned)' crosses another drawn object; move the label or pick an anchor on the side facing the label
+  - label 'Grade 8 tables' sits on top of a drawn object; move it off with a leader line
+  - label 'Busiest, need power' sits on top of a drawn object; move it off with a leader line
+  - label 'Grade 7 tables' sits on top of a drawn object; move it off with a leader line
+  - label 'Grade 6 tables' sits on top of a drawn object; move it off with a leader line
+  - label 'Power strips (planned)' sits on top of a drawn object; move it off with a leader line
+  - label "Judges' table" sits on top of a drawn object; move it off with a leader line

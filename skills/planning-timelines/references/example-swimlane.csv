@@ -1,0 +1,10 @@
+lane,label,start,end,status,milestone
+Kitchen,Second oven,2026-03-01,2026-04-15,done,
+Kitchen,Hire two bakers,2026-04-01,2026-05-30,active,
+Kitchen,Night shift,2026-06-01,2026-08-30,planned,
+Shop,Lease signed,2026-03-01,2026-03-20,done,
+Shop,Fit-out,2026-03-21,2026-06-10,late,
+Shop,Opening,2026-06-15,2026-06-30,planned,
+Money,Bank loan,2026-03-01,2026-04-10,done,
+Money,Grant application,2026-03-15,2026-05-01,active,
+,Doors open,2026-06-15,,,yes

@@ -1,0 +1,30 @@
+{
+ "footer": "Elm Street Community Garden, members' meeting, 10 November. Example figures.",
+ "slides": [
+  {"layout":"title","title":"A bigger garden, a fuller shed, a lower water bill","eyebrow":"Annual members' meeting",
+   "subtitle":"The year in numbers, the money, next year's plans, and two votes.","date":"10 November",
+   "figure":{"scene":"title-art.scene.json"}},
+  {"layout":"statement","eyebrow":"The year","text":"We grew from 34 to 58 members, built all 24 planned beds and gave 310 kg to the food bank.",
+   "sub":"Income beat spending by $450."},
+  {"layout":"numbers","eyebrow":"Growth","headline":"Membership grew by 24 and all 24 planned beds are built",
+   "items":[["34 to 58","members, up 24 this year"],["24 of 24","raised beds built as planned"]]},
+  {"layout":"chart","eyebrow":"Harvest","headline":"310 of our 1,420 kg harvest went to the food bank",
+   "labels":["Kept by members","Food bank"],"series":{"Kilograms":[1110,310]},"highlight":[1],"unit":"kg",
+   "source":"Source: weighed at the shed (example data).",
+   "notes":"Total harvest 1,420 kg of vegetables; 310 kg given to the food bank, so 1,110 kg stayed with members."},
+  {"layout":"chart","eyebrow":"Water","headline":"The new drip lines cut the water bill from $910 to $640",
+   "labels":["Last year","This year"],"series":{"Water bill ($)":[910,640]},"highlight":[1],"unit":"$",
+   "source":"Source: water bills (example data)."},
+  {"layout":"table","eyebrow":"Money","headline":"Income of $5,200 covered spending of $4,750",
+   "columns":["Item","Amount"],
+   "rows":[["Membership fees","$2,900"],["Council grant","$1,800"],["Plant sale","$500"],["Total income","$5,200"],["Total spending","$4,750"],["Surplus","$450"]],
+   "note":"Surplus is income minus spending."},
+  {"layout":"cards","eyebrow":"Next year","headline":"Next year we plan a greenhouse, a second compost bay and a children's bed",
+   "cards":[["Greenhouse","$3,800; goes ahead only if the grant is approved.","$3,800"],
+            ["Second compost bay","More capacity for the extra harvest waste."],
+            ["Children's bed","Saturday mornings."]]},
+  {"layout":"decisions","eyebrow":"For the members","headline":"Two votes today",
+   "items":["Approve the greenhouse grant application","Elect a new treasurer"],
+   "contact":"Elm Street Community Garden, 10 November"}
+ ]
+}

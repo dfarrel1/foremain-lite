@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 504 145" width="504" height="145" role="img" aria-label="Roadmap without dates. Now: second compost bay, children's bed. Next: greenhouse, rain-water tank. Later: tool library, a second plot.">
+<title>Compost and the children's bed come first; the rest has no dates yet</title>
+<rect x="0.00" y="0.00" width="504.00" height="145.00" fill="#FFFFFF"/>
+<text x="0.00" y="11.62" font-family="'Source Serif 4', Georgia, 'Times New Roman', serif" font-size="13" font-weight="600" text-anchor="start" fill="#141B2D">Compost and the children's bed come first; the rest has no dates yet</text>
+<rect x="0.50" y="28.48" width="157.67" height="112.00" rx="8" fill="#E6ECFB" stroke="#2348D0" stroke-width="1"/>
+<text x="10.00" y="48.48" font-family="'IBM Plex Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="7.5" font-weight="600" letter-spacing="0.90" text-anchor="start" fill="#2348D0">NOW</text>
+<rect x="10.00" y="60.48" width="138.67" height="29.00" rx="6" fill="#FFFFFF" stroke="#8A93A3" stroke-width="1"/>
+<text x="20.00" y="77.50" font-family="'IBM Plex Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.5" font-weight="600" text-anchor="start" fill="#141B2D">Second compost bay</text>
+<rect x="10.00" y="97.48" width="138.67" height="29.00" rx="6" fill="#FFFFFF" stroke="#8A93A3" stroke-width="1"/>
+<text x="20.00" y="114.50" font-family="'IBM Plex Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.5" font-weight="600" text-anchor="start" fill="#141B2D">Children's bed</text>
+<rect x="173.17" y="28.48" width="157.67" height="112.00" rx="8" fill="#F3F5F8" stroke="#DCE1E8" stroke-width="1"/>
+<text x="182.67" y="48.48" font-family="'IBM Plex Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="7.5" font-weight="600" letter-spacing="0.90" text-anchor="start" fill="#566072">NEXT</text>
+<rect x="182.67" y="60.48" width="138.67" height="29.00" rx="6" fill="#FFFFFF" stroke="#8A93A3" stroke-width="1"/>
+<text x="192.67" y="77.50" font-family="'IBM Plex Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.5" font-weight="600" text-anchor="start" fill="#141B2D">Greenhouse</text>
+<rect x="182.67" y="97.48" width="138.67" height="29.00" rx="6" fill="#FFFFFF" stroke="#8A93A3" stroke-width="1"/>
+<text x="192.67" y="114.50" font-family="'IBM Plex Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.5" font-weight="600" text-anchor="start" fill="#141B2D">Rain-water tank</text>
+<rect x="345.83" y="28.48" width="157.67" height="112.00" rx="8" fill="#F3F5F8" stroke="#DCE1E8" stroke-width="1"/>
+<text x="355.33" y="48.48" font-family="'IBM Plex Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="7.5" font-weight="600" letter-spacing="0.90" text-anchor="start" fill="#566072">LATER</text>
+<rect x="355.33" y="60.48" width="138.67" height="29.00" rx="6" fill="#FFFFFF" stroke="#8A93A3" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="365.33" y="77.50" font-family="'IBM Plex Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.5" font-weight="600" text-anchor="start" fill="#141B2D">Tool library</text>
+<rect x="355.33" y="97.48" width="138.67" height="29.00" rx="6" fill="#FFFFFF" stroke="#8A93A3" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="365.33" y="114.50" font-family="'IBM Plex Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.5" font-weight="600" text-anchor="start" fill="#141B2D">A second plot</text>
+</svg>

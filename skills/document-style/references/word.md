@@ -1,31 +1,23 @@
 # Word documents
 
-Use Claude's built-in Word (docx) ability. In Claude Code, the `python-docx` library does the same.
+When the reader will edit the file, make a .docx with the built-in Word ability (python-docx), using
+these styles. Define them once and apply them; never format paragraphs by hand.
 
-## Steps
+| Style | Font | Size | Colour | Spacing |
+|---|---|---|---|---|
+| Title | Georgia | 24 pt | `#141B2D` | 4 pt after |
+| Subtitle (the dek) | Arial | 11.5 pt | `#566072` | 12 pt after |
+| Heading 1 | Georgia | 16 pt | `#141B2D` | 18 pt before, 6 after, keep with next |
+| Heading 2 | Arial bold | 12.5 pt | `#141B2D` | 12 pt before, 4 after, keep with next |
+| Normal | Arial | 10.5 pt | `#141B2D` | line 1.3, 6 pt after |
+| Caption | Arial | 9 pt | `#566072` | 4 pt before, 10 after |
 
-1. Write the content as plain text with headings first. Check it with the `unschmuckify` skill.
-2. Create the document and set the page: size (Letter or A4), margins 2.5 cm.
-3. Define the styles once, from `design-system.md`, then apply them. Do not format paragraphs by hand.
-   - Normal: Arial 11 pt, Ink, line spacing 1.25, 6 pt after.
-   - Title: Arial 24 pt bold, Ink, 4 pt after.
-   - Subtitle: Arial 11 pt, Quiet, 12 pt after.
-   - Heading 1: Arial 16 pt bold, Accent `#0B5A72`, 18 pt before, 6 pt after, keep with next.
-   - Heading 2: Arial 12.5 pt bold, Ink, 12 pt before, 4 pt after, keep with next.
-   - Caption: Arial 9 pt, Quiet.
-   - List Bullet / List Number: Normal, with 6 mm hanging indent.
-4. Page 1: Title, Subtitle (date and author), then a one-cell table with Panel fill `#F5F6F8` holding the
-   two- or three-sentence summary.
-5. Tables: header row bold with Panel fill; thin `#DDE1E6` bottom borders; no vertical borders; repeat the
-   header row on each page; do not let a row split across pages.
-6. Figures: insert as PNG at 2x resolution (or SVG if the reader uses a recent Word), full text width,
-   title above as Heading 2, caption below.
-7. Footer: page number right-aligned, "Page X of Y", Quiet 9 pt.
-8. Save, convert to PDF (see `pdf.md`), render the pages to images and check them against `checklist.md`.
+- Page: Letter or A4, margins 0.75 in. Header from page 2: short title, Arial 8 pt, quiet.
+  Footer: "Page X of Y", right.
+- The ask: a one-cell table, fill `#E6ECFB`, a 3 pt left border in `#2348D0`.
+- Tables: header row fill `#F3F5F8`, bold; bottom borders `#DCE1E8` 0.5 pt; no vertical borders;
+  numbers right-aligned; header row repeats; rows do not split.
+- Figures: the PNG the kit wrote (2.5x), full text width, caption below.
+- Georgia and Arial are on every Office install; the bundled PDF faces are not, so the .docx names these.
 
-## Common mistakes
-
-- Spaces or blank lines used for layout. Use paragraph spacing.
-- A heading alone at the bottom of a page. Set "keep with next" on headings.
-- Colors typed by eye. Use the exact values.
-- Body text in a table cell longer than two lines. Shorten it or move it to the text.
+Then convert to PDF if a PDF is wanted too, and run `python3 scripts/check_pdf.py file.pdf` on it.
