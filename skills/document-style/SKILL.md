@@ -44,6 +44,9 @@ there every time: write Markdown, run one command, fix what it reports, look at 
 7. **Finish the words** with the `unschmuckify` pass if that skill is installed.
 
 If an import fails, install the libraries once: `pip install reportlab pymupdf pillow python-pptx`.
+The PDF check uses PyMuPDF. Without it, it falls back to pdfplumber and prints a WARN line naming the
+three checks it skipped (bitmap fonts, a stranded heading, a near-empty last page): install PyMuPDF
+and rerun, or check those three by eye, and tell the person which checks ran.
 For an editable Word file instead of a PDF, use the built-in docx ability with the values in
 `references/word.md`. The design system itself (colours, type scale, grid, table and figure styles) is
 in `references/design-system.md`; to adopt someone else's brand colours, see its last section.

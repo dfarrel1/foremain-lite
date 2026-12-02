@@ -37,5 +37,7 @@ facts that prove it, the ask, and what happens next. It is exactly one page: the
 6. **Look at the page PNG** against `references/checklist.md`. Fix and rebuild until a look finds nothing.
 
 Good and bad blocks side by side: `references/examples.md`. The Markdown syntax (callouts, stats,
-columns, tables) is in `references/markdown.md`. If an import fails:
-`pip install reportlab pymupdf pillow`.
+columns, tables) is in `references/markdown.md`. If an import fails, install the libraries once: `pip install reportlab pymupdf pillow python-pptx`.
+The PDF check uses PyMuPDF. Without it, it falls back to pdfplumber and prints a WARN line naming the
+three checks it skipped (bitmap fonts, a stranded heading, a near-empty last page): install PyMuPDF
+and rerun, or check those three by eye, and tell the person which checks ran.

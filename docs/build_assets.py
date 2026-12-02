@@ -31,6 +31,13 @@ PAGES = [  # (output name, pdf, page index, width in pixels)
     ("page-proposal-2", "document-style-A/proposal.pdf", 1, 1100),
     ("page-fair-report-1", "document-style-B/report.pdf", 0, 1100),
     ("page-plain-draft", "plain-draft/brief.pdf", 0, 1100),
+    # before and after: both decks' .pptx files rendered the same way (LibreOffice), slide by slide
+    ("ba-plain-title", "plain-deck/deck-pptx-render.pdf", 0, 1200),
+    ("ba-skill-title", "decks-B/deck-pptx-render.pdf", 0, 1200),
+    ("ba-plain-numbers", "plain-deck/deck-pptx-render.pdf", 1, 1200),
+    ("ba-skill-numbers", "decks-B/deck-pptx-render.pdf", 2, 1200),
+    ("ba-plain-chart", "plain-deck/deck-pptx-render.pdf", 4, 1200),
+    ("ba-skill-chart", "decks-B/deck-pptx-render.pdf", 4, 1200),
     ("fig-seed-corner", "illustrations-A/seed-corner.pdf", 0, 1300),
     ("fig-seed-process", "illustrations-A/how-it-works.pdf", 0, 1300),
     ("fig-hall", "illustrations-B/fig2-hall.pdf", 0, 1300),
@@ -53,6 +60,22 @@ def render(pdf, page, width, out):
     return img.size
 
 
+CROPS = [  # (output, pdf, page, width px of the full render, crop box as fractions)
+    ("ba-plain-zoom", "plain-deck/deck-pptx-render.pdf", 1, 2400, (0.495, 0.30, 0.70, 0.64)),
+]
+
+
+def crop(pdf, page, width, box, out):
+    doc = pymupdf.open(pdf)
+    pg = doc[page]
+    k = width / pg.rect.width
+    pix = pg.get_pixmap(matrix=pymupdf.Matrix(k, k), alpha=False)
+    img = Image.frombytes("RGB", (pix.width, pix.height), pix.samples)
+    w, h = img.size
+    img.crop((int(w * box[0]), int(h * box[1]), int(w * box[2]), int(h * box[3]))).save(out, "WEBP", quality=90)
+    doc.close()
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     sizes = {}
@@ -60,6 +83,9 @@ def main():
         size = render(os.path.join(GAL, pdf), page, width, os.path.join(OUT, name + ".webp"))
         sizes[name] = size
         print(f"{name}.webp {size[0]}x{size[1]}")
+    for name, pdf, page, width, box in CROPS:
+        crop(os.path.join(GAL, pdf), page, width, box, os.path.join(OUT, name + ".webp"))
+        print(name + ".webp")
     # the checker example: the same figure before and after the fix
     for name in ("check-before", "check-after"):
         p = os.path.join(ROOT, "docs", "src", name + ".pdf")
