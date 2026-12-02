@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>foremAIn-lite</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="description" content="Claude skills that make reports, one-page briefs, slide decks, timelines and illustrations in one designed house style, and check every page before you see it.">
 <style>
 /* Metaphor: the proof table. Finished pages laid out under a lamp before they go to the reader.
@@ -58,7 +61,7 @@ code,pre,.mono{font-family:"IBM Plex Mono",Menlo,Consolas,monospace}
 .btn.line:hover{border-color:#8fa8ff}
 .btn svg{width:18px;height:18px}
 .cmd{display:flex;align-items:stretch;border:1px solid #33427a;border-radius:8px;background:#0a1430;max-width:600px}
-.cmd pre{margin:0;padding:12px 12px;font-size:12.5px;line-height:1.5;color:#dfe6ff;white-space:pre-wrap;overflow-wrap:anywhere;flex:1}
+.cmd pre{margin:0;padding:12px 12px;font-size:12.5px;line-height:1.5;color:#dfe6ff;white-space:pre;overflow-x:auto;flex:1}
 .cmd button{border:0;border-left:1px solid #33427a;background:none;color:#b9c8ff;font:600 14px "IBM Plex Sans",sans-serif;padding:0 12px;cursor:pointer;min-width:60px}
 .cmd button:hover{color:#fff}
 .cmdnote{font-size:14px;color:var(--on2);margin-top:8px}
@@ -87,16 +90,21 @@ code,pre,.mono{font-family:"IBM Plex Mono",Menlo,Consolas,monospace}
 .gal figcaption b{color:var(--ink);font-weight:600}
 @media(min-width:700px){.gal .w6{grid-column:span 6}.gal .w4{grid-column:span 4}.gal .w8{grid-column:span 8}}
 /* ---- before / after */
-.ba{display:grid;gap:28px;grid-template-columns:minmax(0,1fr)}
-@media(min-width:860px){.ba{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
-.ba figure{margin:0}
-.ba .lab{font:600 15px "IBM Plex Sans",sans-serif;margin-bottom:10px;color:var(--quiet)}
-.ba .lab.on{color:var(--accent)}
-.ba img{border:1px solid var(--rule);border-radius:4px;background:#fff}
-.diffs{display:grid;gap:14px 32px;margin-top:34px;grid-template-columns:repeat(auto-fit,minmax(13em,1fr))}
-.diffs div{border-top:2px solid var(--ink);padding-top:12px}
-.diffs b{display:block;margin-bottom:4px}
-.diffs p{color:var(--quiet);font-size:16px}
+.pairs{display:grid;gap:40px}
+.pair{display:grid;gap:10px 20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:760px){.pair{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.pair .lab:nth-of-type(1){grid-column:1;grid-row:1}.pair .lab:nth-of-type(2){grid-column:2;grid-row:1}.pair img:nth-of-type(1){grid-column:1;grid-row:2}.pair img:nth-of-type(2){grid-column:2;grid-row:2}.pair .cap{grid-column:1 / -1}}
+@media(max-width:759px){.pair .lab:nth-of-type(2){order:3}.pair img:nth-of-type(1){order:2}.pair img:nth-of-type(2){order:4}.pair .cap{order:5}}
+.pair .lab{font:600 15px "IBM Plex Sans",sans-serif;color:var(--quiet);margin:0}
+.pair .lab.on{color:var(--accent)}
+.pair img{border:1px solid var(--rule);border-radius:4px;background:#fff}
+.pair .cap{color:var(--quiet);font-size:16px;max-width:70ch}
+.zoom{display:grid;gap:24px 40px;margin-top:40px;align-items:center;grid-template-columns:minmax(0,1fr)}
+@media(min-width:760px){.zoom{grid-template-columns:minmax(0,360px) minmax(0,1fr)}}
+.zoom img{border:1px solid var(--rule);border-radius:4px;background:#fff;width:100%}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:18px 24px}
+.facts div{border-top:2px solid var(--ink);padding-top:10px}
+.facts b{display:block;font:600 28px/1.1 "Source Serif 4",Georgia,serif}
+.facts span{color:var(--quiet);font-size:15px}
 /* ---- checks */
 .alt{background:var(--panel)}
 .chk{display:grid;gap:24px;grid-template-columns:minmax(0,1fr)}
@@ -212,18 +220,31 @@ RESULT: PASS - now look at every page image before handing it over</pre>
 
 <section class="band alt" id="before-after">
 <div class="wrap">
-<h2>Same brief, same model: without the skill and with it</h2>
-<p style="color:var(--quiet);margin-top:12px;max-width:62ch">A one-page loan request for a bakery. The left page is what the model made with no skill. The right page is what it made with <code>one-pager</code>, from the same facts.</p>
-<div class="ba" style="margin-top:28px">
-<figure><p class="lab">Without the skill</p><img src="assets/page-plain-draft.webp" width="1100" height="1424" alt="A plain draft: title Loan request: $60,000, brown headings, evenly spaced milestones."></figure>
-<figure><p class="lab on">With one-pager</p><img src="assets/page-loan-brief.webp" width="1100" height="1424" alt="The skill's page: the title states the loan, the date and the payback; Ask callout; four numbers; a to-scale milestone timeline; a cost table with a total."></figure>
+<div class="intro">
+<h2>Same brief, same model: a deck without the skill and with it</h2>
+<p>The community garden's members' meeting, from the same facts. The left deck is what a fresh session made with no skill; the right is what a fresh session made with <code>decks</code>. Both are the delivered .pptx files, rendered the same way, slide for slide. Nothing is retouched.</p>
 </div>
-<div class="diffs">
-<div><b>The title is the message</b><p>"Loan request: $60,000" becomes "A $60,000 loan opens the second shop on 15 June, with payback in 14 months".</p></div>
-<div><b>Dates sit at true scale</b><p>Five milestones drawn evenly apart become a timeline where 25 March and 1 April sit close, done and planned told apart.</p></div>
-<div><b>Facts instead of a pitch</b><p>"Why we are a safe borrower" is gone; the numbers and the cost table make the case, with a bold total.</p></div>
-<div><b>Checked, then looked at</b><p>The build refused two longer drafts as over one page before this one passed, and the model read the page image.</p></div>
+<div class="pairs">
+<div class="pair"><p class="lab">Without the skill</p><p class="lab on">With decks</p>
+<img src="assets/ba-plain-title.webp" width="1200" height="676" alt="Plain title slide: Annual Members' Meeting, Elm Street Community Garden, on dark green with nothing else.">
+<img src="assets/ba-skill-title.webp" width="1200" height="675" alt="Skill title slide: A bigger garden, a fuller shed, a lower water bill, with an isometric drawing of the beds and shed.">
+<p class="cap">The title says what the year was, beside a drawing of the garden, instead of the meeting's name.</p></div>
+<div class="pair"><p class="lab">Without the skill</p><p class="lab on">With decks</p>
+<img src="assets/ba-plain-numbers.webp" width="1200" height="676" alt="Plain slide: The year in numbers, four stat cards; in the third card two lines of text print over each other.">
+<img src="assets/ba-skill-numbers.webp" width="1200" height="675" alt="Skill slide: Membership grew by 24 and all 24 planned beds are built, two big numbers on top rules.">
+<p class="cap">In the left .pptx, "vegetables harvested" wraps onto "310 kg to the food bank" (zoom below). The right deck's builder measures every line and refuses a slide where text touches text.</p></div>
+<div class="pair"><p class="lab">Without the skill</p><p class="lab on">With decks</p>
+<img src="assets/ba-plain-chart.webp" width="1200" height="676" alt="Plain slide: two drawn rectangles for last year and this year's water bill.">
+<img src="assets/ba-skill-chart.webp" width="1200" height="675" alt="Skill slide: a native bar chart of last year against this year, the saving highlighted.">
+<p class="cap">The left bars are rectangles drawn as shapes; the right one is a native PowerPoint chart you can edit, with its source line.</p></div>
 </div>
+<div class="zoom"><img src="assets/ba-plain-zoom.webp" width="492" height="459" alt="Close-up of the plain deck's third stat card: the label 'vegetables harvested' overprints '310 kg to the food bank'.">
+<div class="facts">
+<div><b>0 against 2</b><span>native charts in the .pptx</span></div>
+<div><b>0 against 1</b><span>native tables</span></div>
+<div><b>0 against 2</b><span>slides with speaker notes</span></div>
+<div><b>1 against 0</b><span>slides with overlapping text</span></div>
+</div></div>
 </div>
 </section>
 

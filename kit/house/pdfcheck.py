@@ -121,7 +121,8 @@ def _check_plumber(path, max_pages, min_pt, render, edge):
         n = len(PdfReader(path).pages)
         if max_pages and n > max_pages:
             problems.append(f"{n} pages; the limit is {max_pages}")
-        warnings.append("install pymupdf or pdfplumber for the full check (pip install pymupdf)")
+        warnings.append("neither PyMuPDF nor pdfplumber is installed, so only the page count was checked; "
+                        "pip install pymupdf and run the check again")
         return {"pages": n, "problems": problems, "warnings": warnings, "images": []}
     small, off = [], []
     with pdfplumber.open(path) as pdf:
@@ -141,7 +142,9 @@ def _check_plumber(path, max_pages, min_pt, render, edge):
         problems.append(f"{len(small)} characters below {min_pt} pt (first on page {small[0][0]}, {small[0][1]} pt)")
     if off:
         problems.append(f"text off the page or within {edge:.0f} pt of the edge on pages {sorted(set(off))}")
-    warnings.append("stranded-heading and font checks need PyMuPDF (pip install pymupdf)")
+    warnings.append("PyMuPDF is not installed, so these checks were SKIPPED: bitmap (Type 3) fonts, a heading "
+                    "stranded at the foot of a page, a last page holding only a few lines. Install it with "
+                    "pip install pymupdf and run the check again, or look for those three by eye")
     if render and shutil.which("pdftoppm"):
         stem = os.path.splitext(path)[0]
         subprocess.run(["pdftoppm", "-png", "-r", "115", path, stem + "-p"], check=False)
