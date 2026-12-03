@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>unschmuckify: a checker for the habits of AI-written work</title>
+<title>unschmuckify: stop AI agents from doing shoddy work</title>
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="icon" href="../favicon.ico" sizes="32x32">
-<meta name="description" content="Claude skills that find the habits of AI-written work and block them before a person reads it: six checkers for writing, documents, interfaces, code, system designs and PR text. Try the writing checker in the page.">
+<meta name="description" content="Stop AI agents from doing shoddy work. Shoddy writing, documents, pages, code, system designs and PR text cost twice: they are painful to read or use, and they break. Six checkers catch it and send it back. Try the writing checker in the page.">
 <style>
-/* Metaphor: the proofreader's margin. A dark editor where every habit gets a mark, a name and a fix.
+/* Metaphor: the proofreader's margin. A dark editor where every flaw gets a mark, a name and a fix.
    COLOUR the foremAIn-lite night-blue editor; one blue accent; a red mark for FAIL and an amber one for WARN
    TYPE IBM Plex Mono for the wordmark, commands and checker output; IBM Plex Sans for text; Source Serif 4 for headings
    SCALE type 13 15 17 21 28 40 px; spacing 4 8 12 16 24 32 48 64 px; twelve colors, the rest mixed from them */
@@ -299,8 +299,8 @@ check: FAIL pr-body.md (kind pr): 13 fail, 8 warn, 183 words<!-- /gen:bgcode -->
 <div class="words">
 <p class="prompt" aria-hidden="true">&gt;_ <b>unschmuckify this reply before I send it</b><span class="cur"></span></p>
 <h1 class="mark"><span>un</span>schmuckify</h1>
-<p class="tag">Claude skills that find the habits of AI-written work and block them before a person reads it.</p>
-<p class="lede">Six checkers, one for each kind of work: sentences, document layout, pages and figures, code, system designs, and PR text. Each is a Python script with no model call. It prints the line, the name of the habit and the fix, and it fails the text until the line is rewritten.</p>
+<p class="tag">Stop AI agents from doing shoddy work.</p>
+<p class="lede">Shoddy writing, documents, pages, code, system designs and PR text cost twice: they are painful to read or use, and they break. Six checkers, one for each kind of work, catch it and send it back. Each is a Python script with no model call. It prints the line, the name of the flaw and the fix, and it fails the work until the line is rewritten.</p>
 <div class="btns">
 <a class="btn big" href="https://github.com/dfarrel1/foremain-lite">
 <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg>Star on GitHub</a>
@@ -311,7 +311,7 @@ check: FAIL pr-body.md (kind pr): 13 fail, 8 warn, 183 words<!-- /gen:bgcode -->
 <p class="cmdnote">Python 3.8 or later, standard library only. Exit status 1 on any <code>FAIL</code>.</p>
 </div>
 
-<div class="stage" id="stage" role="region" aria-label="The writing checker, running in this page on a sample chat reply written by an AI model. The checker marks each habit it finds: flattery, a concession before the objection, a wind-up, a denial nobody made, stacked hedges, vague caution, announced precision, self-praise, a choice handed back to the reader, a restating summary and a needless question. The After button shows the rewritten reply, which passes.">
+<div class="stage" id="stage" role="region" aria-label="The writing checker, running in this page on a sample chat reply written by an AI model. The checker marks each flaw it finds: flattery, a concession before the objection, a wind-up, a denial nobody made, stacked hedges, vague caution, announced precision, self-praise, a choice handed back to the reader, a restating summary and a needless question. The After button shows the rewritten reply, which passes.">
 <div class="sbar">
 <div class="seg" role="tablist" aria-label="Text to check">
 <button type="button" role="tab" id="st-reply" aria-selected="true" aria-controls="stage-body" data-doc="reply">Chat reply</button><button type="button" role="tab" id="st-pr" aria-selected="false" aria-controls="stage-body" data-doc="pr" tabindex="-1">PR description</button>
@@ -338,7 +338,7 @@ In summary, the change is solid, but the timing matters. Want me to open the PR?
 </div>
 
 <div class="nums">
-<div><b data-measure="habits">279</b><span>habits cataloged, each with an example, a fix and its sources</span><code>grep '^### ' references/*.md</code></div>
+<div><b data-measure="habits">279</b><span>kinds of shoddy work cataloged, each with an example, a fix and its sources</span><code>grep '^### ' references/*.md</code></div>
 <div><b data-measure="rules">108</b><span>rules in six checkers</span><code>scripts/check* --list</code></div>
 <div><b data-measure="tests">221</b><span>test cases: <span class="mono" data-measure="corpus">90</span> corpus samples and <span class="mono" data-measure="fixtures">131</span> fixture files</span><code>scripts/tests/</code></div>
 <div><b data-measure="tokens">3,570</b><span>tokens to check and fix one PR description, measured</span><code>claude -p usage report</code></div>
@@ -352,7 +352,7 @@ In summary, the change is solid, but the timing matters. Want me to open the PR?
 <h2>What it is</h2>
 <div class="three">
 <div><h3>Six checkers with no model call</h3><p>Each subskill carries one script that reads the finished file and prints only its hits, one per line: the path, the line, <code>FAIL</code> or <code>WARN</code>, the rule id, the matched text and the fix. It runs in milliseconds and needs nothing beyond Python.</p></div>
-<div><h3>One pass over the finished text</h3><p>Claude runs the checker once on the text a person will read, edits only the flagged lines, and runs it once more. The text does not ship while a <code>FAIL</code> remains. The switch <code>UNSCHMUCKIFY=off</code> skips the check for work no person reads.</p></div>
+<div><h3>One pass over the finished work</h3><p>Claude runs the checker once on the finished work, edits only the flagged lines, and runs it once more. The work does not ship while a <code>FAIL</code> remains. The switch <code>UNSCHMUCKIFY=off</code> skips the check for trusted agents and bulk edits.</p></div>
 <div><h3>A router picks the checkers</h3><p>The <code>unschmuckify</code> skill names a subskill for each part of a deliverable. A design doc gets the systems, documents and writing checkers; a PR description gets the generated-text checker, which runs the writing checker too.</p></div>
 </div>
 <pre class="out" data-box="output" aria-label="Three lines of checker output"><!-- gen:what-out --><span class="ln f">reply.md:3: FAIL hedge-stack "could, potentially" -&gt; keep at most one qualifier; say what would settle the uncertainty</span><span class="ln w">reply.md:3: WARN jargon "potentially" -&gt; (delete; or say when)</span><span class="ln f">check: FAIL reply.md: 15 fail, 2 warn, 101 words checked</span><!-- /gen:what-out --></pre>
@@ -384,11 +384,11 @@ In summary, the change is solid, but the timing matters. Want me to open the PR?
 <div class="pairs" data-domain="ui"></div>
 </div>
 <div class="dpanel" role="tabpanel" id="panel-code" aria-labelledby="tab-code" tabindex="0" hidden>
-<div class="dhead"><p>Code: an exception caught and dropped, comments that repeat the line below them, a base class with one subclass, debug prints, a flag that is always off.</p><p><code>unschmuckify-code/scripts/check-code</code></p></div>
+<div class="dhead"><p>Code, judged by what breaks: an exception caught and dropped so the failure passes silently, a test that checks nothing, a stub that ships, a flag that is always off, a base class with one subclass.</p><p><code>unschmuckify-code/scripts/check-code</code></p></div>
 <div class="pairs" data-domain="code"></div>
 </div>
 <div class="dpanel" role="tabpanel" id="panel-systems" aria-labelledby="tab-systems" tabindex="0" hidden>
-<div class="dhead"><p>Design docs and architecture proposals: goals with no numbers, a service for every noun, options listed with no choice, a rewrite from scratch moved over in one step.</p><p><code>unschmuckify-systems/scripts/check-design</code></p></div>
+<div class="dhead"><p>Design docs and architecture proposals, judged by what breaks: goals with no load numbers, checks that check nothing, a service for every noun, options listed with no choice, a rewrite moved over in one step.</p><p><code>unschmuckify-systems/scripts/check-design</code></p></div>
 <div class="pairs" data-domain="systems"></div>
 </div>
 <div class="dpanel" role="tabpanel" id="panel-generated" aria-labelledby="tab-generated" tabindex="0" hidden>
@@ -400,8 +400,8 @@ In summary, the change is solid, but the timing matters. Want me to open the PR?
 
 <section class="band" id="catalog">
 <div class="wrap">
-<h2>Every habit has a name, an example and a fix</h2>
-<p class="lead">The catalog holds <span data-measure="habits-2">279</span> habits across the six subskills. Each rule a checker prints has an entry of the same id; habits no pattern can find are marked manual, for the writer to check by reading. Sources link to the style guides and articles each entry cites.</p>
+<h2>Every kind of shoddy work has a name, an example and a fix</h2>
+<p class="lead">The catalog holds <span data-measure="habits-2">279</span> entries across the six subskills. Each rule a checker prints has an entry of the same id; entries no pattern can find are marked manual, for the writer to check by reading. Sources link to the style guides and articles each entry cites.</p>
 <div class="ctl">
 <label for="q"><span class="ccount">Search by word or rule id</span></label>
 <input id="q" type="search" placeholder="hedge, emoji, swallowed-error" autocomplete="off">
@@ -417,23 +417,23 @@ In summary, the change is solid, but the timing matters. Want me to open the PR?
 <section class="band alt" id="community">
 <div class="wrap">
 <!-- gen:community -->
-<h2>Hacker News readers call out the same habits</h2>
-<p class="lead">Of 59,944 Hacker News comments read, 3,140 call a text AI-written and 2,312 of those name a specific habit. Each bar counts the comments that name one habit: the keyword matches times the share of a hand-read sample that were real callouts. Beside each bar are the rules that catch it. The examples are paraphrased.</p>
+<h2>Hacker News readers complain about the same shoddy work</h2>
+<p class="lead">Of 59,944 Hacker News comments read, 3,140 complain about AI-written text and 2,312 of those name a specific problem. Each bar counts the comments that complain about one problem: the keyword matches times the share of a hand-read sample that were real complaints. Beside each bar are the rules that catch it. The examples are paraphrased.</p>
 <div class="facts">
 <div><b>59,944</b><span>unique comments read</span></div>
-<div><b>3,140</b><span>call out a text as AI-written</span></div>
+<div><b>3,140</b><span>complain about AI-written text</span></div>
 <div><b>1,070</b><span>say it in a coded or sarcastic form</span></div>
 <div><b>126</b><span>name a README, PR, commit, changelog or issue</span></div>
 </div>
-<div class="bars" role="list" aria-label="Comments that name each habit, estimated">
-<div class="bar"><div class="th">Em dashes<span class="ex">One commenter calls the em dash the biggest single tell, and says careful writers now avoid it for that reason. <a href="https://news.ycombinator.com/item?id=45476347">thread</a></span></div><div><div class="tr"><span class="tk"><span class="fl" style="width:100.0%"></span></span><span class="n">330</span></div><div class="by">Caught by <code>em-dash</code></div></div></div>
-<div class="bar"><div class="th">Padding, walls of text<span class="ex">A reader names sheer length as the plainest tell: far more text than the point needs. <a href="https://news.ycombinator.com/item?id=49867038">thread</a></span></div><div><div class="tr"><span class="tk"><span class="fl" style="width:66.7%"></span></span><span class="n">220</span></div><div class="by">Caught by <code>signpost-filler</code> <code>wordy-phrase</code> <code>length-mismatch</code></div></div></div>
+<div class="bars" role="list" aria-label="Comments that complain about each problem, estimated">
+<div class="bar"><div class="th">Em dashes<span class="ex">One commenter names the em dash first, and says careful writers now avoid it for that reason. <a href="https://news.ycombinator.com/item?id=45476347">thread</a></span></div><div><div class="tr"><span class="tk"><span class="fl" style="width:100.0%"></span></span><span class="n">330</span></div><div class="by">Caught by <code>em-dash</code></div></div></div>
+<div class="bar"><div class="th">Padding, walls of text<span class="ex">A reader names sheer length as the most obvious problem: far more text than the point needs. <a href="https://news.ycombinator.com/item?id=49867038">thread</a></span></div><div><div class="tr"><span class="tk"><span class="fl" style="width:66.7%"></span></span><span class="n">220</span></div><div class="by">Caught by <code>signpost-filler</code> <code>wordy-phrase</code> <code>length-mismatch</code></div></div></div>
 <div class="bar"><div class="th">Bullets, bold and a header over everything<span class="ex">A site is called out for section headers that all follow one number-and-noun pattern. <a href="https://news.ycombinator.com/item?id=49137904">thread</a></span></div><div><div class="tr"><span class="tk"><span class="fl" style="width:53.0%"></span></span><span class="n">175</span></div><div class="by">Caught by <code>bullet-fragmentation</code> <code>bold-everywhere</code> <code>header-soup</code> <code>bold-lead-in</code></div></div></div>
 <div class="bar"><div class="th">Contrast framing: <q>it's not X, it's Y</q><span class="ex">Commenters dismiss an article as a hot take built on the not-X-but-Y formula. <a href="https://news.ycombinator.com/item?id=49312845">thread</a></span></div><div><div class="tr"><span class="tk"><span class="fl" style="width:48.5%"></span></span><span class="n">160</span></div><div class="by">Caught by <code>not-x-but-y</code></div></div></div>
 <div class="bar"><div class="th">Generic, vague, bland content<span class="ex">One reader would take awkward phrasing written with care over smooth text with nothing in it. <a href="https://news.ycombinator.com/item?id=49491791">thread</a></span></div><div><div class="tr"><span class="tk"><span class="fl" style="width:28.8%"></span></span><span class="n">95</span></div><div class="by">No checker rule; the writer checks it by reading</div></div></div>
 <div class="bar"><div class="th">Flattery: <q>great question</q>, <q>you're absolutely right</q><span class="ex">A commenter mocks the model agreeing that a package it invented does not exist. <a href="https://news.ycombinator.com/item?id=50355767">thread</a></span></div><div><div class="tr"><span class="tk"><span class="fl" style="width:22.7%"></span></span><span class="n">75</span></div><div class="by">Caught by <code>sycophancy</code></div></div></div>
 <div class="bar"><div class="th">Stock words: <q>delve</q>, <q>tapestry</q>, <q>testament</q>, <q>robust</q><span class="ex">A list of the vocabulary that marks the text: <q>dive in</q>, <q>fast-paced world</q>, <q>delve</q>, <q>tapestry</q>, <q>leverage</q>. <a href="https://news.ycombinator.com/item?id=48796026">thread</a></span></div><div><div class="tr"><span class="tk"><span class="fl" style="width:21.2%"></span></span><span class="n">70</span></div><div class="by">Caught by <code>slop-vocabulary</code></div></div></div>
-<div class="bar"><div class="th">Confident wrong facts<span class="ex">A reply points to an invented dollar figure as the giveaway, alongside the usual phrasing. <a href="https://news.ycombinator.com/item?id=48182516">thread</a></span></div><div><div class="tr"><span class="tk"><span class="fl" style="width:16.7%"></span></span><span class="n">55</span></div><div class="by">No checker rule; the writer checks it by reading</div></div></div>
+<div class="bar"><div class="th">Confident wrong facts<span class="ex">A reply points out an invented dollar figure, alongside the usual phrasing. <a href="https://news.ycombinator.com/item?id=48182516">thread</a></span></div><div><div class="tr"><span class="tk"><span class="fl" style="width:16.7%"></span></span><span class="n">55</span></div><div class="by">No checker rule; the writer checks it by reading</div></div></div>
 <div class="bar"><div class="th">Formal or marketing register<span class="ex">Text that reads like corporate copy, with no voice behind it. <a href="https://news.ycombinator.com/item?id=49048584">thread</a></span></div><div><div class="tr"><span class="tk"><span class="fl" style="width:15.2%"></span></span><span class="n">50</span></div><div class="by">Caught by <code>formal-connective</code> <code>signpost-filler</code></div></div></div>
 <div class="bar"><div class="th">Emoji in headings and lists<span class="ex">Nobody, one reader says, picks a matching emoji for every item of a long feature list by hand. <a href="https://news.ycombinator.com/item?id=50042219">thread</a></span></div><div><div class="tr"><span class="tk"><span class="fl" style="width:15.2%"></span></span><span class="n">50</span></div><div class="by">Caught by <code>emoji-decoration</code> <code>emoji-headings</code> <code>emoji-icons</code> <code>emoji-headers</code></div></div></div>
 <div class="bar"><div class="th">Newer tics: <q>load-bearing</q>, <q>quietly</q>, <q>genuinely</q><span class="ex">Readers name <q>load-bearing</q> and <q>in service of</q> as phrases that spread with one model family. <a href="https://news.ycombinator.com/item?id=48921077">thread</a></span></div><div><div class="tr"><span class="tk"><span class="fl" style="width:15.2%"></span></span><span class="n">50</span></div><div class="by">Caught by <code>claude-tics</code> <code>jargon</code></div></div></div>
@@ -442,7 +442,7 @@ In summary, the change is solid, but the timing matters. Want me to open the PR?
 <div class="bar"><div class="th">Sincerity words: <q>honestly</q>, <q>importantly</q><span class="ex">The more often a text says <q>honestly</q>, one reader notes, the less honest it feels. <a href="https://news.ycombinator.com/item?id=48837877">thread</a></span></div><div><div class="tr"><span class="tk"><span class="fl" style="width:9.1%"></span></span><span class="n">30</span></div><div class="by">Caught by <code>performed-rigor</code> <code>signpost-filler</code></div></div></div>
 <div class="bar"><div class="th">Upbeat sales tone and exclamation marks<span class="ex">The same casual, cheerful shop-assistant manner in every reply. <a href="https://news.ycombinator.com/item?id=49007247">thread</a></span></div><div><div class="tr"><span class="tk"><span class="fl" style="width:9.1%"></span></span><span class="n">30</span></div><div class="by">Caught by <code>exclamation</code></div></div></div>
 <div class="bar"><div class="th">Forced metaphors<span class="ex">Prose packed with metaphors and similes that do not hold together. <a href="https://news.ycombinator.com/item?id=48613631">thread</a></span></div><div><div class="tr"><span class="tk"><span class="fl" style="width:7.6%"></span></span><span class="n">25</span></div><div class="by">Caught by <code>jargon</code></div></div></div>
-<div class="bar"><div class="th">Rule of three<span class="ex">Asked for the tells they notice, one commenter names groups of three first. <a href="https://news.ycombinator.com/item?id=48560230">thread</a></span></div><div><div class="tr"><span class="tk"><span class="fl" style="width:6.1%"></span></span><span class="n">20</span></div><div class="by">Caught by <code>tricolon</code></div></div></div>
+<div class="bar"><div class="th">Rule of three<span class="ex">Asked what they notice in AI writing, one commenter names groups of three first. <a href="https://news.ycombinator.com/item?id=48560230">thread</a></span></div><div><div class="tr"><span class="tk"><span class="fl" style="width:6.1%"></span></span><span class="n">20</span></div><div class="by">Caught by <code>tricolon</code></div></div></div>
 <div class="bar"><div class="th">Uniform, formulaic structure<span class="ex">Every section built from the same bullet points and headline pattern. <a href="https://news.ycombinator.com/item?id=45528347">thread</a></span></div><div><div class="tr"><span class="tk"><span class="fl" style="width:6.1%"></span></span><span class="n">20</span></div><div class="by">No checker rule; the writer checks it by reading</div></div></div>
 <div class="bar"><div class="th">Restating summaries<span class="ex">An article whose last paragraph opens with <q>In conclusion</q>. <a href="https://news.ycombinator.com/item?id=35518192">thread</a></span></div><div><div class="tr"><span class="tk"><span class="fl" style="width:4.5%"></span></span><span class="n">15</span></div><div class="by">Caught by <code>restating-summary</code></div></div></div>
 <div class="bar"><div class="th">Hedging<span class="ex">Sentences softened with <q>potentially</q> and <q>maybe</q>. <a href="https://news.ycombinator.com/item?id=35467504">thread</a></span></div><div><div class="tr"><span class="tk"><span class="fl" style="width:4.5%"></span></span><span class="n">15</span></div><div class="by">Caught by <code>hedge-stack</code></div></div></div>
@@ -454,11 +454,11 @@ In summary, the change is solid, but the timing matters. Want me to open the PR?
 <p class="note">Fewer than 10 each: Rhetorical-question openings (5); False balance: <q>on the other hand</q> (5); Curly quotes (3); Title-case headings (2); <q>I hope this email finds you well</q> (1).</p>
 <div class="two">
 <div>
-<h3>1,070 callouts are coded</h3>
-<p class="note">Many readers do not name the habit. They answer the writer as if it were the model, or ask it for a poem.</p>
-<p class="note">Collected 2026-12-03. 59 searches of the Hacker News Algolia API plus 60 threads where commenters said a post was AI-written. A comment was kept when it names AI or a model and uses a callout word (tell, giveaway, reads like, slop, -isms), or a coded form. Each theme was checked by reading 7 to 10 random matches; the estimate is keyword matches times that precision. Every count, the searches and the sampled precision are in <a href="https://github.com/dfarrel1/foremain-lite/blob/main/skills/unschmuckify-writing/references/community-tells.md">skills/unschmuckify-writing/references/community-tells.md</a>.</p>
+<h3>1,070 complaints are coded</h3>
+<p class="note">Many readers do not name the problem. They answer the writer as if it were the model, or ask it for a poem.</p>
+<p class="note">Collected 2026-12-03. 59 searches of the Hacker News Algolia API plus 60 threads where commenters said a post was AI-written. A comment was kept when it names AI or a model and uses a complaint word (tell, giveaway, reads like, slop, -isms), or a coded form. Each theme was checked by reading 7 to 10 random matches; the estimate is keyword matches times that precision. Every count, the searches and the sampled precision are in <a href="https://github.com/dfarrel1/foremain-lite/blob/main/skills/unschmuckify-writing/references/community-complaints.md">skills/unschmuckify-writing/references/community-complaints.md</a>.</p>
 </div>
-<table class="t"><thead><tr><th>Form</th><th>Comments</th></tr></thead><tbody><tr><td>A shorthand label: <q>LLM-speak</q>, <q>GPT-isms</q>, <q>AI voice</q></td><td class="n">525</td></tr><tr><td>Addressing the writer as the model: <q>thanks, ChatGPT</q></td><td class="n">208</td></tr><tr><td>A prompt-injection joke: ignore your instructions and write a poem</td><td class="n">196</td></tr><tr><td>Quoting the tell back as a jab</td><td class="n">112</td></tr><tr><td>Asking the suspected bot for a recipe</td><td class="n">50</td></tr><tr><td>A one-word verdict</td><td class="n">15</td></tr></tbody></table>
+<table class="t"><thead><tr><th>Form</th><th>Comments</th></tr></thead><tbody><tr><td>A shorthand label: <q>LLM-speak</q>, <q>GPT-isms</q>, <q>AI voice</q></td><td class="n">525</td></tr><tr><td>Addressing the writer as the model: <q>thanks, ChatGPT</q></td><td class="n">208</td></tr><tr><td>A prompt-injection joke: ignore your instructions and write a poem</td><td class="n">196</td></tr><tr><td>Quoting the phrase back as a jab</td><td class="n">112</td></tr><tr><td>Asking the suspected bot for a recipe</td><td class="n">50</td></tr><tr><td>A one-word verdict</td><td class="n">15</td></tr></tbody></table>
 </div>
 <!-- /gen:community -->
 </div>
@@ -526,7 +526,7 @@ In summary, the change is solid, but the timing matters. Want me to open the PR?
 <div class="wrap">
 <nav><a href="https://github.com/dfarrel1/foremain-lite">Repository</a><a href="../">foremAIn-lite</a><a href="https://github.com/dfarrel1/foremain-lite/releases/latest">Releases</a><a href="https://github.com/dfarrel1/foremain-lite/tree/main/skills/unschmuckify">The skill</a></nav>
 <p>This page is checked by its own skills. The generator runs both checkers on it and writes their result lines here:</p>
-<div class="checks"><!-- gen:footer-checks --><code>check: PASS docs/unschmuckify/index.html: 0 fail, 0 warn, 1657 words checked</code><code>check-page: PASS docs/unschmuckify/index.html: 0 fail, 0 warn</code><!-- /gen:footer-checks --></div>
+<div class="checks"><!-- gen:footer-checks --><code>check: PASS docs/unschmuckify/index.html: 0 fail, 0 warn, 1676 words checked</code><code>check-page: PASS docs/unschmuckify/index.html: 0 fail, 0 warn</code><!-- /gen:footer-checks --></div>
 <p>MIT or Apache-2.0. Fonts: Plex Sans, Plex Mono and Source Serif 4, under the Open Font License.</p>
 </div>
 </footer>

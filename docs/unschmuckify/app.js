@@ -312,7 +312,7 @@ ${src}<div class="path">${esc(e.file)}</div></div></details>`;
     const hits = C.filter((e, i) => (!filt.dom.size || filt.dom.has(e.domain)) && (!filt.sev.size || filt.sev.has(e.sev))
       && words.every(w => hay[i].includes(w)));
     $("#clist").innerHTML = hits.slice(0, limit).map(entryHtml).join("");
-    $("#ccount").textContent = `${hits.length} of ${C.length} habits` + (hits.length > limit ? `, showing the first ${limit}` : "");
+    $("#ccount").textContent = `${hits.length} of ${C.length} entries` + (hits.length > limit ? `, showing the first ${limit}` : "");
     $("#more").hidden = hits.length <= limit;
   }
   $("#q").addEventListener("input", e => { filt.q = e.target.value; limit = PAGE; renderCatalog(); });

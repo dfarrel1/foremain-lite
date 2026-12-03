@@ -1,6 +1,6 @@
 {
  "status": "done",
- "source": "skills/unschmuckify-writing/references/community-tells.md",
+ "source": "skills/unschmuckify-writing/references/community-complaints.md",
  "collected": "2026-12-03",
  "scope": {
   "site": "Hacker News",
@@ -10,7 +10,7 @@
   "named_tell": 2312,
   "coded": 1070,
   "on_dev_text": 126,
-  "method": "59 searches of the Hacker News Algolia API plus 60 threads where commenters said a post was AI-written. A comment was kept when it names AI or a model and uses a callout word (tell, giveaway, reads like, slop, -isms), or a coded form. Each theme was checked by reading 7 to 10 random matches; the estimate is keyword matches times that precision."
+  "method": "59 searches of the Hacker News Algolia API plus 60 threads where commenters said a post was AI-written. A comment was kept when it names AI or a model and uses a complaint word (tell, giveaway, reads like, slop, -isms), or a coded form. Each theme was checked by reading 7 to 10 random matches; the estimate is keyword matches times that precision."
  },
  "themes": [
   {
@@ -22,7 +22,7 @@
    "rules": [
     "em-dash"
    ],
-   "example": "One commenter calls the em dash the biggest single tell, and says careful writers now avoid it for that reason.",
+   "example": "One commenter names the em dash first, and says careful writers now avoid it for that reason.",
    "thread": "https://news.ycombinator.com/item?id=45476347"
   },
   {
@@ -36,7 +36,7 @@
     "wordy-phrase",
     "length-mismatch"
    ],
-   "example": "A reader names sheer length as the plainest tell: far more text than the point needs.",
+   "example": "A reader names sheer length as the most obvious problem: far more text than the point needs.",
    "thread": "https://news.ycombinator.com/item?id=49867038"
   },
   {
@@ -107,7 +107,7 @@
    "precision": "4/10",
    "estimate": 55,
    "rules": [],
-   "example": "A reply points to an invented dollar figure as the giveaway, alongside the usual phrasing.",
+   "example": "A reply points out an invented dollar figure, alongside the usual phrasing.",
    "thread": "https://news.ycombinator.com/item?id=48182516"
   },
   {
@@ -221,7 +221,7 @@
    "rules": [
     "tricolon"
    ],
-   "example": "Asked for the tells they notice, one commenter names groups of three first.",
+   "example": "Asked what they notice in AI writing, one commenter names groups of three first.",
    "thread": "https://news.ycombinator.com/item?id=48560230"
   },
   {
@@ -381,7 +381,7 @@
    "count": 196
   },
   {
-   "form": "Quoting the tell back as a jab",
+   "form": "Quoting the phrase back as a jab",
    "count": 112
   },
   {
