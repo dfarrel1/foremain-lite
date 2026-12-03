@@ -1,0 +1,539 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>unschmuckify: a checker for the habits of AI-written work</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<meta name="description" content="Claude skills that find the habits of AI-written work and block them before a person reads it: six checkers for writing, documents, interfaces, code, system designs and PR text. Try the writing checker in the page.">
+<style>
+/* Metaphor: the proofreader's margin. A dark editor where every habit gets a mark, a name and a fix.
+   COLOUR the foremAIn-lite night-blue editor; one blue accent; a red mark for FAIL and an amber one for WARN
+   TYPE IBM Plex Mono for the wordmark, commands and checker output; IBM Plex Sans for text; Source Serif 4 for headings
+   SCALE type 13 15 17 21 28 40 px; spacing 4 8 12 16 24 32 48 64 px; twelve colors, the rest mixed from them */
+@font-face{font-family:"Source Serif 4";src:url(../assets/fonts/SourceSerif4-Semibold.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"IBM Plex Sans";src:url(../assets/fonts/IBMPlexSans-Regular.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"IBM Plex Sans";src:url(../assets/fonts/IBMPlexSans-SemiBold.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"IBM Plex Mono";src:url(../assets/fonts/IBMPlexMono-Regular.woff2) format("woff2");font-weight:400;font-display:swap}
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0b1022);--ink:light-dark(#141b2d,#e8ecf6);--quiet:light-dark(#566072,#a7b0c4);
+--accent:light-dark(#2348d0,#8fa8ff);--fail:light-dark(#b3261e,#ff8a80);--warn:light-dark(#8a5a00,#f2c14e);
+--rule:color-mix(in srgb,var(--ink) 16%,var(--bg));--panel:color-mix(in srgb,var(--ink) 4%,var(--bg));
+--paper:#ffffff;--night:#0b1022;--night-ink:#e8ecf6;--night-quiet:#a7b0c4;--night-accent:#8fa8ff;
+--night-fail:#ff8a80;--night-warn:#f2c14e;--night-rule:color-mix(in srgb,#e8ecf6 18%,#0b1022);
+--night-panel:color-mix(in srgb,#e8ecf6 6%,#0b1022);--night-deep:color-mix(in srgb,black 35%,#0b1022)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none !important}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "IBM Plex Sans","Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+a{color:var(--accent)}
+.band{padding-block:clamp(32px,6vw,64px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{margin:0}
+h2{font:600 clamp(28px,3.4vw,40px)/1.15 "Source Serif 4",Georgia,serif;letter-spacing:-.015em;max-width:28ch;text-wrap:balance}
+h3{font:600 21px/1.3 "Source Serif 4",Georgia,serif}
+p{margin:0}
+code,pre,kbd,.mono{font-family:"IBM Plex Mono",Menlo,Consolas,monospace}
+code{font-size:15px}
+.sfile code,.bar .by code,.checks code{font-size:13px}
+table.t code{white-space:nowrap}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+.lead{color:var(--quiet);max-width:70ch;margin-top:16px}
+button{font:inherit;color:inherit}
+
+/* ---- hero: the editor */
+.hero{background:var(--night);color:var(--night-ink);position:relative;overflow:hidden;padding-bottom:0}
+.hero a{color:var(--night-accent)}
+.hero :focus-visible{outline-color:var(--night-accent)}
+.bgcode{position:absolute;inset:0;margin:0;padding:24px;font:13px/1.5 "IBM Plex Mono",monospace;color:var(--night-ink);opacity:.04;white-space:pre;overflow:hidden;pointer-events:none}
+.crumb{position:relative;font:13px/1.4 "IBM Plex Mono",monospace;color:var(--night-quiet);margin-bottom:32px}
+.crumb a{text-decoration:none}
+.crumb a:hover{text-decoration:underline}
+.top{position:relative;display:grid;gap:32px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:1080px){.top{grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:start;gap:48px}}
+@media(max-width:1079px){.words{display:contents}.prompt{order:1}.mark{order:2}.tag{order:3}.stage{order:4;margin-bottom:24px}.lede{order:5}.btns{order:6}.cmd{order:7}.cmdnote{order:8}.top{gap:0}}
+.prompt{font:15px/1.4 "IBM Plex Mono",monospace;color:var(--night-quiet);margin-bottom:16px}
+.prompt b{color:var(--night-ink);font-weight:400}
+.cur{display:inline-block;width:.6em;height:1.1em;background:var(--night-accent);vertical-align:-3px;margin-left:4px;animation:blink 1.1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.mark{font:700 clamp(40px,5vw,64px)/1 "IBM Plex Mono",monospace;letter-spacing:-.045em;margin-bottom:16px;white-space:nowrap}
+.mark span{color:var(--night-accent)}
+.tag{font:600 21px/1.35 "IBM Plex Sans",sans-serif;color:var(--night-ink);margin-bottom:16px;max-width:32ch}
+.lede{color:var(--night-quiet);max-width:48ch;margin-bottom:24px}
+.btns{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:24px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 16px;border-radius:8px;font-weight:600;text-decoration:none;font-size:15px}
+.hero .btn.big{background:var(--paper);color:var(--night);font-size:17px;padding:0 24px}
+.hero .btn.big:hover{background:color-mix(in srgb,var(--night-accent) 25%,var(--paper))}
+.hero .btn.line{color:var(--night-ink);border:1px solid var(--night-rule)}
+.hero .btn.line:hover{border-color:var(--night-accent)}
+.btn svg{width:18px;height:18px;flex:none}
+.cmd{display:flex;align-items:stretch;border:1px solid var(--night-rule);border-radius:8px;background:var(--night-deep);max-width:620px}
+.cmd pre{margin:0;padding:12px;font-size:13px;line-height:1.55;color:var(--night-ink);white-space:pre-wrap;overflow-wrap:anywhere;flex:1}
+.cmd .ln{display:block}
+.cmd button{border:0;border-left:1px solid var(--night-rule);background:none;color:var(--night-accent);font-weight:600;font-size:15px;padding:0 12px;cursor:pointer;min-width:64px}
+.cmd button:hover{color:var(--night-ink)}
+.cmdnote{font-size:15px;color:var(--night-quiet);margin-top:8px}
+
+/* the stage: the checker running */
+.stage{background:var(--night-panel);border:1px solid var(--night-rule);border-radius:12px;overflow:hidden;position:relative}
+.sbar{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:space-between;align-items:center;padding:12px;border-bottom:1px solid var(--night-rule)}
+.seg{display:inline-flex;border:1px solid var(--night-rule);border-radius:8px;overflow:hidden}
+.seg button{background:none;border:0;padding:8px 12px;font-size:15px;cursor:pointer;color:var(--night-quiet);min-height:40px}
+.seg button+button{border-left:1px solid var(--night-rule)}
+.seg button[aria-selected=true],.seg button[aria-pressed=true]{background:var(--night-ink);color:var(--night)}
+.seg button:hover{color:var(--night-ink)}
+.seg button[aria-selected=true]:hover,.seg button[aria-pressed=true]:hover{color:var(--night)}
+.sfile{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding:8px 12px;font:13px/1.5 "IBM Plex Mono",monospace;color:var(--night-quiet);border-bottom:1px solid var(--night-rule)}
+.sfile .tally{display:inline-flex;gap:12px}
+.sfile .tally b{font-weight:400}
+.nf{color:var(--night-fail)}
+.nw{color:var(--night-warn)}
+.np{color:var(--night-accent)}
+.sfile .edit{margin-left:auto;background:none;border:1px solid var(--night-rule);border-radius:8px;color:var(--night-ink);padding:4px 12px;cursor:pointer;font:13px/1.5 "IBM Plex Mono",monospace;min-height:32px}
+.sfile .edit:hover{border-color:var(--night-accent)}
+.doc{margin:0;padding:12px 12px 16px 0;font:15px/1.65 "IBM Plex Sans",sans-serif;color:var(--night-ink);max-height:360px;overflow:auto}
+.doc.mono{font:13px/1.6 "IBM Plex Mono",monospace}
+.l{display:grid;grid-template-columns:40px minmax(0,1fr);gap:8px}
+.l .no{font:13px/1.9 "IBM Plex Mono",monospace;color:color-mix(in srgb,var(--night-quiet) 70%,var(--night));text-align:right;user-select:none;border:0;background:none;padding:0}
+.doc.mono .l .no{line-height:1.6}
+.l .no.f,.l .no.w{cursor:pointer;font-weight:600}
+.l .no.f{color:var(--night-fail)}
+.l .no.w{color:var(--night-warn)}
+.l .tx{white-space:pre-wrap;overflow-wrap:anywhere;min-height:1.2em}
+mark{color:inherit;background:none;border-radius:2px;cursor:pointer;text-decoration-line:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+mark.f{background:color-mix(in srgb,var(--night-fail) 22%,transparent);text-decoration-color:var(--night-fail)}
+mark.w{background:color-mix(in srgb,var(--night-warn) 14%,transparent);text-decoration-color:var(--night-warn);text-decoration-style:dotted}
+mark.on,mark:hover,.l .no.on{outline:2px solid var(--night-ink);outline-offset:1px}
+textarea.ed{display:block;width:100%;min-height:300px;margin:0;padding:12px;border:0;resize:vertical;background:var(--night-deep);color:var(--night-ink);font:15px/1.6 "IBM Plex Sans",sans-serif}
+.term{margin:0;padding:12px;background:var(--night-deep);border-top:1px solid var(--night-rule);font:13px/1.55 "IBM Plex Mono",monospace;color:var(--night-quiet);white-space:pre-wrap;overflow-wrap:anywhere;max-height:240px;overflow:auto}
+.term .ln{display:block}
+.term .ps{color:var(--night-ink)}
+.term .f{color:var(--night-fail)}
+.term .w{color:var(--night-warn)}
+.term .v{color:var(--night-ink);font-weight:600}
+.term button.ln{all:unset;display:block;cursor:pointer}
+.term button.ln:hover{text-decoration:underline}
+.term button.ln:focus-visible{outline:2px solid var(--night-accent)}
+.tip{position:absolute;z-index:5;max-width:min(360px,calc(100% - 24px));background:var(--night-ink);color:var(--night);border-radius:8px;padding:8px 12px;font-size:15px;line-height:1.45;pointer-events:none}
+.tip[hidden]{display:none}
+.tip b{display:block;font:600 13px/1.4 "IBM Plex Mono",monospace}
+.tip .sv{display:inline-block;margin-right:8px;font:600 13px/1.4 "IBM Plex Mono",monospace}
+.stagenote{font-size:13px;color:var(--night-quiet);padding:8px 12px;border-top:1px solid var(--night-rule)}
+
+.nums{position:relative;display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));border-top:1px solid var(--night-rule);margin-top:48px}
+.nums div{padding:16px 16px 24px 0}
+.nums b{display:block;font:600 clamp(28px,3.4vw,40px)/1 "Source Serif 4",Georgia,serif}
+.nums span{display:block;color:var(--night-quiet);font-size:15px;margin-top:8px}
+.nums span .mono{display:inline;margin:0;color:var(--night-ink)}
+.nums code{display:block;font-size:13px;color:color-mix(in srgb,var(--night-quiet) 80%,var(--night));margin-top:8px;overflow-wrap:anywhere}
+
+/* ---- what it is */
+.three{display:grid;gap:24px 48px;grid-template-columns:minmax(0,1fr);margin-top:32px}
+@media(min-width:900px){.three{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.three div{border-top:2px solid var(--ink);padding-top:12px}
+.three p{color:var(--quiet);margin-top:8px}
+.out{margin:16px 0 0;padding:12px 16px;border-radius:8px;background:var(--night);color:var(--night-quiet);font-size:13px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.out .f{color:var(--night-fail)}
+.out .w{color:var(--night-warn)}
+.out .v{color:var(--night-ink);font-weight:600}
+.out .ln{display:block}
+
+/* ---- domains */
+.alt{background:var(--panel)}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:32px;border-bottom:1px solid var(--rule)}
+.tabs button{background:none;border:0;padding:8px 12px;font-size:15px;font-weight:600;color:var(--quiet);cursor:pointer;min-height:44px}
+.tabs button:hover{color:var(--ink)}
+.tabs button[aria-selected=true]{color:var(--ink);box-shadow:inset 0 -3px 0 var(--accent)}
+.tabs button span{font-weight:400;color:var(--quiet)}
+.dpanel{padding-top:24px}
+.dpanel[hidden]{display:none}
+.dhead{display:grid;gap:8px}
+.dhead p{color:var(--quiet);max-width:70ch}
+.dhead code{color:var(--ink)}
+.pairs{display:grid;gap:48px;margin-top:32px}
+.pair h3{margin-bottom:4px}
+.pair .src{font-size:13px;color:var(--quiet);margin-bottom:16px;overflow-wrap:anywhere}
+.ba{display:grid;gap:16px 24px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.ba{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.side{display:flex;flex-direction:column;gap:8px}
+.side .lab{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:baseline;font-size:15px;font-weight:600}
+.side .lab code{font-weight:400;color:var(--quiet);font-size:13px}
+.vd{font:600 13px/1.4 "IBM Plex Mono",monospace;padding:4px 8px;border-radius:4px}
+.vd.FAIL{color:var(--fail);background:color-mix(in srgb,var(--fail) 12%,transparent)}
+.vd.PASS{color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.vd.WARN{color:var(--warn);background:color-mix(in srgb,var(--warn) 12%,transparent)}
+.code.prose{font:15px/1.6 "IBM Plex Sans",sans-serif}
+.code{margin:0;padding:12px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);font-size:13px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;max-height:320px;overflow:auto}
+.side .out{margin:0;max-height:240px;overflow:auto}
+.frame{border:1px solid var(--rule);border-radius:8px;overflow:hidden;background:var(--paper);height:320px;position:relative}
+.frame iframe{border:0;width:1000px;height:640px;transform-origin:0 0;background:var(--paper)}
+details.srcd summary{cursor:pointer;font-size:15px;color:var(--accent);padding:4px 0}
+details.srcd .code{margin-top:8px}
+
+/* ---- catalog */
+.ctl{display:grid;gap:16px;margin-top:32px}
+.ctl input{width:100%;max-width:520px;min-height:48px;padding:8px 12px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{border:1px solid var(--rule);background:var(--bg);border-radius:999px;padding:4px 12px;font-size:15px;cursor:pointer;min-height:40px;color:var(--ink)}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chips .lbl{font-size:15px;color:var(--quiet);align-self:center;margin-right:4px}
+.ccount{font-size:15px;color:var(--quiet)}
+.clist{margin-top:16px;border-top:1px solid var(--rule)}
+.clist details{border-bottom:1px solid var(--rule)}
+.clist summary{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;padding:12px 0;cursor:pointer;list-style:none}
+.clist summary::-webkit-details-marker{display:none}
+.clist summary .nm{font-weight:600}
+.clist summary .id{font-size:13px;color:var(--quiet);display:block;font-weight:400}
+.clist summary .meta{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--quiet);flex-wrap:wrap;justify-content:flex-end}
+.sev{font:600 13px/1.4 "IBM Plex Mono",monospace;padding:0 8px;border-radius:4px;border:1px solid currentColor}
+.sev.FAIL{color:var(--fail)}
+.sev.WARN{color:var(--warn)}
+.sev.manual{color:var(--quiet)}
+.cbody{padding:0 0 16px;display:grid;gap:8px;max-width:84ch;font-size:15px}
+.cbody .k{font-weight:600;margin-right:8px}
+.cbody .bad{color:var(--quiet)}
+.cbody ul{margin:0;padding-left:16px}
+.cbody .path{font-size:13px;color:var(--quiet);overflow-wrap:anywhere}
+.more{margin-top:16px}
+.more button{border:1px solid var(--rule);background:var(--bg);border-radius:8px;padding:8px 16px;cursor:pointer;min-height:44px;font-weight:600}
+
+/* ---- community and cost: bar rows */
+.bars{margin-top:32px;display:grid;gap:12px}
+.bar{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:4px 24px;align-items:start}
+@media(max-width:760px){.bar{grid-template-columns:minmax(0,1fr)}}
+.bar .th{font-weight:600;font-size:15px}
+.bar .ex{display:block;font-weight:400;color:var(--quiet);font-size:13px;margin-top:4px}
+.bar .ex a{color:var(--quiet)}
+.bar .tr{display:grid;grid-template-columns:minmax(0,1fr) 4em;gap:12px;align-items:center}
+.bar .tk{height:16px;background:color-mix(in srgb,var(--accent) 12%,transparent);border-radius:4px;overflow:hidden}
+.bar .fl{display:block;height:100%;background:var(--accent)}
+.bar .fl.model{background:var(--quiet)}
+.bar .n{font:600 15px/1 "IBM Plex Mono",monospace;text-align:right}
+.bar .by{grid-column:2;font-size:13px;color:var(--quiet)}
+@media(max-width:760px){.bar .by{grid-column:1}}
+.bar .by code{color:var(--ink)}
+.bar.total .th,.bar.total .n{font-size:17px}
+.bar.total{border-top:1px solid var(--rule);padding-top:12px}
+.two{display:grid;gap:32px 48px;grid-template-columns:minmax(0,1fr);margin-top:32px}
+@media(min-width:900px){.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:16px 24px;margin-top:32px}
+.facts div{border-top:2px solid var(--ink);padding-top:8px}
+.facts b{display:block;font:600 28px/1.1 "Source Serif 4",Georgia,serif}
+.facts span{color:var(--quiet);font-size:15px}
+table.t{border-collapse:collapse;width:100%;font-size:15px}
+table.t th,table.t td{text-align:left;padding:8px 12px 8px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+table.t th{font-weight:600}
+table.t td.n{text-align:right;font-family:"IBM Plex Mono",monospace}
+.note{font-size:15px;color:var(--quiet);margin-top:16px;max-width:70ch}
+
+/* ---- install */
+.steps{display:grid;gap:32px 48px;grid-template-columns:minmax(0,1fr);margin-top:32px}
+@media(min-width:900px){.steps{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.steps > div{border-top:1px solid var(--rule);padding-top:16px}
+.steps p{color:var(--quiet);margin-top:8px}
+.zips{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:4px;font-size:15px}
+.zips a{font-family:"IBM Plex Mono",monospace}
+.steps .cmd{background:var(--night);border-color:var(--night);margin-top:16px}
+.steps .cmd pre{color:var(--night-ink)}
+.steps .cmd button{color:var(--night-accent);border-left-color:var(--night-rule)}
+footer{border-top:1px solid var(--rule);font-size:15px;color:var(--quiet)}
+footer .wrap{display:grid;gap:16px}
+footer nav{display:flex;flex-wrap:wrap;gap:8px 24px}
+.checks{display:grid;gap:4px}
+.checks code{font-size:13px;overflow-wrap:anywhere}
+@media(max-width:600px){body{font-size:17px}.nums{grid-template-columns:repeat(2,minmax(0,1fr))}.nums code{display:none}.doc{max-height:320px}}
+@media(prefers-reduced-motion:reduce){.cur{animation:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<header class="band hero">
+<pre class="bgcode" aria-hidden="true"><!-- gen:bgcode -->$ python3 skills/unschmuckify-writing/scripts/check --list
+agree-then-push-back    FAIL/WARN  drop the concession; state your position and the fact behind it
+apology-loop            FAIL       state the correction: "Corrected: X, not Y"
+bold-lead-in            WARN       write the item as a sentence; keep bold for a term the reader must find again
+chatbot-disclaimer      FAIL       delete the disclaimer; state what was checked and what was not
+claude-tics             WARN       delete the word, or replace it with the fact it stands for
+closing-offer           FAIL       stop after the last fact
+closing-zinger          FAIL       stop after the last fact
+colon-title             WARN       name the subject in plain words; drop the 'X: A Y of Z' subtitle
+decision-theater        FAIL       decide, do it, report it; ask only what the reader alone can answer (money, people, policy, an irreversible act)
+em-dash                 FAIL/WARN  see references/catalog.md
+email-opener            FAIL       start with the request or the news
+emoji-decoration        WARN       delete the emoji; a heading or a list item carries its meaning in words
+exclamation             WARN       end the sentence with a period; let the fact carry the weight
+fake-balance            FAIL/WARN  the pivot cancels the sentence before it; keep the one you mean
+formal-connective       WARN       delete the connective, or say how the sentences relate: because, so, but
+hedge-stack             FAIL/WARN  see references/catalog.md
+heres-the-thing         FAIL       state the fact; no wind-up
+jargon                  FAIL/WARN  see references/catalog.md
+listicle                FAIL/WARN  see references/catalog.md
+needless-question       FAIL       if it is part of the task, do it; if not, say in one line that it is not done
+not-x-but-y             FAIL/WARN  state the claim directly; drop the denied alternative nobody proposed
+passive-evasion         FAIL       name who did it: "I decided", "the test found"
+performed-rigor         FAIL       delete the announcement; show precision with a number, a source or a file:line
+pre-announce            WARN       delete the announcement and give the content
+restating-summary       FAIL/WARN  delete the restatement; if the first version was unclear, rewrite it
+safety-theater          FAIL       name the specific failure, what it breaks and how likely it is; then act or ask the one question that settles it
+self-praise             FAIL       replace the adjective with what was checked and the result
+signpost-filler         FAIL       delete the frame and state the fact
+slop-vocabulary         WARN       use the plain word, or say what the thing does
+staccato                FAIL/WARN  see references/catalog.md
+suspense-pivot          FAIL       state the fact; the reader decides what is surprising
+sycophancy              FAIL       delete it and answer
+there-is                WARN       start with the real subject: "Three tests fail", not "There are three tests that fail"
+title-case-heading      WARN       use sentence case: capitalize the first word and proper nouns only
+tricolon                WARN       keep the one property that is true and measured, with the number
+undefined-acronym       FAIL/WARN  see references/catalog.md
+unexplained-code        FAIL/WARN  see references/catalog.md
+weak-words              WARN       delete it; Google and Microsoft both list these as words that add nothing or talk down
+whether-youre           WARN       name the reader the text is for, or drop the clause
+wordy-phrase            WARN       use the short form: to, because, now, if, can, some, before, use, decide, analyze, help, about
+
+$ python3 skills/unschmuckify-generated/scripts/check-generated pr-body.md
+check: FAIL pr-body.md (kind pr): 13 fail, 8 warn, 183 words<!-- /gen:bgcode --></pre>
+<div class="wrap">
+<nav class="crumb" aria-label="Breadcrumb"><a href="../">foremAIn-lite</a> / unschmuckify</nav>
+<div class="top">
+<div class="words">
+<p class="prompt" aria-hidden="true">&gt;_ <b>unschmuckify this reply before I send it</b><span class="cur"></span></p>
+<h1 class="mark"><span>un</span>schmuckify</h1>
+<p class="tag">Claude skills that find the habits of AI-written work and block them before a person reads it.</p>
+<p class="lede">Six checkers, one for each kind of work: sentences, document layout, pages and figures, code, system designs, and PR text. Each is a Python script with no model call. It prints the line, the name of the habit and the fix, and it fails the text until the line is rewritten.</p>
+<div class="btns">
+<a class="btn big" href="https://github.com/dfarrel1/foremain-lite">
+<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg>Star on GitHub</a>
+<a class="btn line" href="#install">Install</a>
+<a class="btn line" href="#catalog">The catalog</a>
+</div>
+<div class="cmd"><pre data-box="command" id="cmd1"><span class="ln">git clone https://github.com/dfarrel1/foremain-lite</span><span class="ln">python3 foremain-lite/skills/unschmuckify-writing/scripts/check reply.md</span></pre><button type="button" data-copy="cmd1">Copy</button></div>
+<p class="cmdnote">Python 3.8 or later, standard library only. Exit status 1 on any <code>FAIL</code>.</p>
+</div>
+
+<div class="stage" id="stage" role="region" aria-label="The writing checker, running in this page on a sample chat reply written by an AI model. The checker marks each habit it finds: flattery, a concession before the objection, a wind-up, a denial nobody made, stacked hedges, vague caution, announced precision, self-praise, a choice handed back to the reader, a restating summary and a needless question. The After button shows the rewritten reply, which passes.">
+<div class="sbar">
+<div class="seg" role="tablist" aria-label="Text to check">
+<button type="button" role="tab" id="st-reply" aria-selected="true" aria-controls="stage-body" data-doc="reply">Chat reply</button><button type="button" role="tab" id="st-pr" aria-selected="false" aria-controls="stage-body" data-doc="pr" tabindex="-1">PR description</button>
+</div>
+<div class="seg" role="group" aria-label="Version">
+<button type="button" aria-pressed="true" data-ver="before">Before</button><button type="button" aria-pressed="false" data-ver="after">After</button>
+</div>
+</div>
+<div id="stage-body" role="tabpanel" aria-labelledby="st-reply">
+<div class="sfile"><span id="fname">reply.md</span><code class="tally" id="tally"><!-- gen:stage-tally --><b class="nf">15 FAIL</b><b class="nw">2 WARN</b><!-- /gen:stage-tally --></code><button type="button" class="edit" id="edit" aria-pressed="false">Edit the text</button></div>
+<div class="doc bad" id="doc"><div class="l"><span class="no">1</span><span class="tx"><!-- gen:stage-text -->Great question! I agree the retry change is useful, but I have to push back on merging it today.
+
+Here's the thing: the problem isn't the code, it's the timing. Out of an abundance of caution, I didn't want to risk touching the live config, since that could potentially have unintended consequences. To be precise, I carefully reviewed every file — and the tests look good — but there may be some edge cases.
+
+Two options: (a) merge now, (b) wait for Monday. (b) recommended. Your call.
+
+In summary, the change is solid, but the timing matters. Want me to open the PR?<!-- /gen:stage-text --></span></div></div>
+<textarea class="ed" id="ed" hidden aria-label="Text to check; the checker runs as you type" spellcheck="false"></textarea>
+<pre class="term" id="term" data-box="output" aria-live="polite" aria-label="Checker output"><span class="ln ps">$ python3 skills/unschmuckify-writing/scripts/check reply.md</span><!-- gen:stage-out --><span class="ln f">reply.md:1: FAIL sycophancy "Great question" -&gt; delete it and answer</span><span class="ln f">reply.md:1: FAIL agree-then-push-back "I agree the retry change is useful, but" -&gt; drop the concession; state your position and the fact behind it</span><span class="ln f">reply.md:1: FAIL agree-then-push-back "I have to push back" -&gt; say what is wrong and why, in one sentence</span><span class="ln w">reply.md:1: WARN exclamation "n!" -&gt; end the sentence with a period; let the fact carry the weight</span><span class="ln f">reply.md:3: FAIL heres-the-thing "Here's the thing" -&gt; state the fact; no wind-up</span><span class="ln f">reply.md:3: FAIL not-x-but-y "the problem isn't the code, it's" -&gt; state the question or problem itself</span><span class="ln f">reply.md:3: FAIL hedge-stack "could, potentially" -&gt; keep at most one qualifier; say what would settle the uncertainty</span><span class="ln f">reply.md:3: FAIL safety-theater "Out of an abundance of caution" -&gt; name the specific failure, what it breaks and how likely it is; then act or ask the one question that settles it</span><span class="ln f">reply.md:3: FAIL safety-theater "I didn't want to risk touching the live config, since tha..." -&gt; name the specific failure, what it breaks and how likely it is; then act or ask the one question that settles it</span><span class="ln f">reply.md:3: FAIL em-dash "To be precise, I carefully reviewed every file — and the tes" -&gt; two dashes in one sentence: split it, or use commas or parentheses</span><span class="ln f">reply.md:3: FAIL performed-rigor "To be precise" -&gt; delete the announcement; show precision with a number, a source or a file:line</span><span class="ln f">reply.md:3: FAIL self-praise "I carefully" -&gt; replace the adjective with what was checked and the result</span><span class="ln w">reply.md:3: WARN jargon "potentially" -&gt; (delete; or say when)</span><span class="ln f">reply.md:5: FAIL decision-theater "b) recommended" -&gt; decide, do it, report it; ask only what the reader alone can answer (money, people, policy, an irreversible act)</span><span class="ln f">reply.md:5: FAIL decision-theater "Your call" -&gt; decide, do it, report it; ask only what the reader alone can answer (money, people, policy, an irreversible act)</span><span class="ln f">reply.md:7: FAIL restating-summary "In summary" -&gt; delete the restatement; if the first version was unclear, rewrite it</span><span class="ln f">reply.md:7: FAIL needless-question "Want me to" -&gt; if it is part of the task, do it; if not, say in one line that it is not done</span><span class="ln f">check: FAIL reply.md: 15 fail, 2 warn, 101 words checked</span><!-- /gen:stage-out --></pre>
+</div>
+<p class="stagenote">The checker runs in this page: <a href="checker.js">checker.js</a> is a port of the Python script, tested against it on every sample. Nothing you type leaves the browser.</p>
+<div class="tip" id="tip" role="tooltip" hidden></div>
+</div>
+</div>
+
+<div class="nums">
+<div><b data-measure="habits">279</b><span>habits cataloged, each with an example, a fix and its sources</span><code>grep '^### ' references/*.md</code></div>
+<div><b data-measure="rules">108</b><span>rules in six checkers</span><code>scripts/check* --list</code></div>
+<div><b data-measure="tests">221</b><span>test cases: <span class="mono" data-measure="corpus">90</span> corpus samples and <span class="mono" data-measure="fixtures">131</span> fixture files</span><code>scripts/tests/</code></div>
+<div><b data-measure="tokens">3,570</b><span>tokens to check and fix one PR description, measured</span><code>claude -p usage report</code></div>
+</div>
+</div>
+</header>
+
+<main>
+<section class="band" id="what">
+<div class="wrap">
+<h2>What it is</h2>
+<div class="three">
+<div><h3>Six checkers with no model call</h3><p>Each subskill carries one script that reads the finished file and prints only its hits, one per line: the path, the line, <code>FAIL</code> or <code>WARN</code>, the rule id, the matched text and the fix. It runs in milliseconds and needs nothing beyond Python.</p></div>
+<div><h3>One pass over the finished text</h3><p>Claude runs the checker once on the text a person will read, edits only the flagged lines, and runs it once more. The text does not ship while a <code>FAIL</code> remains. The switch <code>UNSCHMUCKIFY=off</code> skips the check for work no person reads.</p></div>
+<div><h3>A router picks the checkers</h3><p>The <code>unschmuckify</code> skill names a subskill for each part of a deliverable. A design doc gets the systems, documents and writing checkers; a PR description gets the generated-text checker, which runs the writing checker too.</p></div>
+</div>
+<pre class="out" data-box="output" aria-label="Three lines of checker output"><!-- gen:what-out --><span class="ln f">reply.md:3: FAIL hedge-stack "could, potentially" -&gt; keep at most one qualifier; say what would settle the uncertainty</span><span class="ln w">reply.md:3: WARN jargon "potentially" -&gt; (delete; or say when)</span><span class="ln f">check: FAIL reply.md: 15 fail, 2 warn, 101 words checked</span><!-- /gen:what-out --></pre>
+</div>
+</section>
+
+<section class="band alt" id="domains">
+<div class="wrap">
+<h2>Each kind of work has its own checker</h2>
+<p class="lead">Every pair below comes from a subskill's test fixtures or demo files. The output under each side is what its Python checker printed when this page was built.</p>
+<div class="tabs" role="tablist" aria-label="Kind of work">
+<button type="button" role="tab" id="tab-writing" aria-controls="panel-writing" aria-selected="true">Writing</button>
+<button type="button" role="tab" id="tab-documents" aria-controls="panel-documents" aria-selected="false" tabindex="-1">Documents</button>
+<button type="button" role="tab" id="tab-ui" aria-controls="panel-ui" aria-selected="false" tabindex="-1">UI and illustration</button>
+<button type="button" role="tab" id="tab-code" aria-controls="panel-code" aria-selected="false" tabindex="-1">Code</button>
+<button type="button" role="tab" id="tab-systems" aria-controls="panel-systems" aria-selected="false" tabindex="-1">Systems design</button>
+<button type="button" role="tab" id="tab-generated" aria-controls="panel-generated" aria-selected="false" tabindex="-1">PRs and changelogs</button>
+</div>
+<div class="dpanel" role="tabpanel" id="panel-writing" aria-labelledby="tab-writing" tabindex="0">
+<div class="dhead"><p>Sentences in replies, email, review comments, help text and briefs for other agents: flattery, a denial nobody made, stacked hedges, announced honesty, a choice handed back to the reader.</p><p><code>unschmuckify-writing/scripts/check</code></p></div>
+<div class="pairs" data-domain="writing"></div>
+</div>
+<div class="dpanel" role="tabpanel" id="panel-documents" aria-labelledby="tab-documents" tabindex="0" hidden>
+<div class="dhead"><p>The layout of a README, report, runbook or brief: bold on every phrase, a heading over every sentence, a summary at both ends, reasoning broken into bullet fragments.</p><p><code>unschmuckify-documents/scripts/check-doc</code></p></div>
+<div class="pairs" data-domain="documents"></div>
+</div>
+<div class="dpanel" role="tabpanel" id="panel-ui" aria-labelledby="tab-ui" tabindex="0" hidden>
+<div class="dhead"><p>Pages, dashboards and SVG figures: gradients on everything, emoji as headings, cards inside cards, a percent change with no baseline, ten colors that encode nothing.</p><p><code>unschmuckify-ui/scripts/check-page</code></p></div>
+<div class="pairs" data-domain="ui"></div>
+</div>
+<div class="dpanel" role="tabpanel" id="panel-code" aria-labelledby="tab-code" tabindex="0" hidden>
+<div class="dhead"><p>Code: an exception caught and dropped, comments that repeat the line below them, a base class with one subclass, debug prints, a flag that is always off.</p><p><code>unschmuckify-code/scripts/check-code</code></p></div>
+<div class="pairs" data-domain="code"></div>
+</div>
+<div class="dpanel" role="tabpanel" id="panel-systems" aria-labelledby="tab-systems" tabindex="0" hidden>
+<div class="dhead"><p>Design docs and architecture proposals: goals with no numbers, a service for every noun, options listed with no choice, a rewrite from scratch moved over in one step.</p><p><code>unschmuckify-systems/scripts/check-design</code></p></div>
+<div class="pairs" data-domain="systems"></div>
+</div>
+<div class="dpanel" role="tabpanel" id="panel-generated" aria-labelledby="tab-generated" tabindex="0" hidden>
+<div class="dhead"><p>PR descriptions, commit messages, changelogs and status reports: no opening that says what changed, a list of file paths, a test plan with no command, the breaking change at the bottom.</p><p><code>unschmuckify-generated/scripts/check-generated</code></p></div>
+<div class="pairs" data-domain="generated"></div>
+</div>
+</div>
+</section>
+
+<section class="band" id="catalog">
+<div class="wrap">
+<h2>Every habit has a name, an example and a fix</h2>
+<p class="lead">The catalog holds <span data-measure="habits-2">279</span> habits across the six subskills. Each rule a checker prints has an entry of the same id; habits no pattern can find are marked manual, for the writer to check by reading. Sources link to the style guides and articles each entry cites.</p>
+<div class="ctl">
+<label for="q"><span class="ccount">Search by word or rule id</span></label>
+<input id="q" type="search" placeholder="hedge, emoji, swallowed-error" autocomplete="off">
+<div class="chips" role="group" aria-label="Kind of work" id="fdom"></div>
+<div class="chips" role="group" aria-label="Severity" id="fsev"></div>
+<p class="ccount" id="ccount" aria-live="polite"></p>
+</div>
+<div class="clist" id="clist"></div>
+<div class="more" id="more" hidden><button type="button" id="morebtn">Show all</button></div>
+</div>
+</section>
+
+<section class="band alt" id="community">
+<div class="wrap">
+<!-- gen:community -->
+<h2>Hacker News readers call out the same habits</h2>
+<p class="lead">Of 59,944 Hacker News comments read, 3,140 call a text AI-written and 2,312 of those name a specific habit. Each bar counts the comments that name one habit: the keyword matches times the share of a hand-read sample that were real callouts. Beside each bar are the rules that catch it. The examples are paraphrased.</p>
+<div class="facts">
+<div><b>59,944</b><span>unique comments read</span></div>
+<div><b>3,140</b><span>call out a text as AI-written</span></div>
+<div><b>1,070</b><span>say it in a coded or sarcastic form</span></div>
+<div><b>126</b><span>name a README, PR, commit, changelog or issue</span></div>
+</div>
+<div class="bars" role="list" aria-label="Comments that name each habit, estimated">
+<div class="bar"><div class="th">Em dashes<span class="ex">One commenter calls the em dash the biggest single tell, and says careful writers now avoid it for that reason. <a href="https://news.ycombinator.com/item?id=45476347">thread</a></span></div><div><div class="tr"><span class="tk"><span class="fl" style="width:100.0%"></span></span><span class="n">330</span></div><div class="by">Caught by <code>em-dash</code></div></div></div>
+<div class="bar"><div class="th">Padding, walls of text<span class="ex">A reader names sheer length as the plainest tell: far more text than the point needs. <a href="https://news.ycombinator.com/item?id=49867038">thread</a></span></div><div><div class="tr"><span class="tk"><span class="fl" style="width:66.7%"></span></span><span class="n">220</span></div><div class="by">Caught by <code>signpost-filler</code> <code>wordy-phrase</code> <code>length-mismatch</code></div></div></div>
+<div class="bar"><div class="th">Bullets, bold and a header over everything<span class="ex">A site is called out for section headers that all follow one number-and-noun pattern. <a href="https://news.ycombinator.com/item?id=49137904">thread</a></span></div><div><div class="tr"><span class="tk"><span class="fl" style="width:53.0%"></span></span><span class="n">175</span></div><div class="by">Caught by <code>bullet-fragmentation</code> <code>bold-everywhere</code> <code>header-soup</code> <code>bold-lead-in</code></div></div></div>
+<div class="bar"><div class="th">Contrast framing: <q>it's not X, it's Y</q><span class="ex">Commenters dismiss an article as a hot take built on the not-X-but-Y formula. <a href="https://news.ycombinator.com/item?id=49312845">thread</a></span></div><div><div class="tr"><span class="tk"><span class="fl" style="width:48.5%"></span></span><span class="n">160</span></div><div class="by">Caught by <code>not-x-but-y</code></div></div></div>
+<div class="bar"><div class="th">Generic, vague, bland content<span class="ex">One reader would take awkward phrasing written with care over smooth text with nothing in it. <a href="https://news.ycombinator.com/item?id=49491791">thread</a></span></div><div><div class="tr"><span class="tk"><span class="fl" style="width:28.8%"></span></span><span class="n">95</span></div><div class="by">No checker rule; the writer checks it by reading</div></div></div>
+<div class="bar"><div class="th">Flattery: <q>great question</q>, <q>you're absolutely right</q><span class="ex">A commenter mocks the model agreeing that a package it invented does not exist. <a href="https://news.ycombinator.com/item?id=50355767">thread</a></span></div><div><div class="tr"><span class="tk"><span class="fl" style="width:22.7%"></span></span><span class="n">75</span></div><div class="by">Caught by <code>sycophancy</code></div></div></div>
+<div class="bar"><div class="th">Stock words: <q>delve</q>, <q>tapestry</q>, <q>testament</q>, <q>robust</q><span class="ex">A list of the vocabulary that marks the text: <q>dive in</q>, <q>fast-paced world</q>, <q>delve</q>, <q>tapestry</q>, <q>leverage</q>. <a href="https://news.ycombinator.com/item?id=48796026">thread</a></span></div><div><div class="tr"><span class="tk"><span class="fl" style="width:21.2%"></span></span><span class="n">70</span></div><div class="by">Caught by <code>slop-vocabulary</code></div></div></div>
+<div class="bar"><div class="th">Confident wrong facts<span class="ex">A reply points to an invented dollar figure as the giveaway, alongside the usual phrasing. <a href="https://news.ycombinator.com/item?id=48182516">thread</a></span></div><div><div class="tr"><span class="tk"><span class="fl" style="width:16.7%"></span></span><span class="n">55</span></div><div class="by">No checker rule; the writer checks it by reading</div></div></div>
+<div class="bar"><div class="th">Formal or marketing register<span class="ex">Text that reads like corporate copy, with no voice behind it. <a href="https://news.ycombinator.com/item?id=49048584">thread</a></span></div><div><div class="tr"><span class="tk"><span class="fl" style="width:15.2%"></span></span><span class="n">50</span></div><div class="by">Caught by <code>formal-connective</code> <code>signpost-filler</code></div></div></div>
+<div class="bar"><div class="th">Emoji in headings and lists<span class="ex">Nobody, one reader says, picks a matching emoji for every item of a long feature list by hand. <a href="https://news.ycombinator.com/item?id=50042219">thread</a></span></div><div><div class="tr"><span class="tk"><span class="fl" style="width:15.2%"></span></span><span class="n">50</span></div><div class="by">Caught by <code>emoji-decoration</code> <code>emoji-headings</code> <code>emoji-icons</code> <code>emoji-headers</code></div></div></div>
+<div class="bar"><div class="th">Newer tics: <q>load-bearing</q>, <q>quietly</q>, <q>genuinely</q><span class="ex">Readers name <q>load-bearing</q> and <q>in service of</q> as phrases that spread with one model family. <a href="https://news.ycombinator.com/item?id=48921077">thread</a></span></div><div><div class="tr"><span class="tk"><span class="fl" style="width:15.2%"></span></span><span class="n">50</span></div><div class="by">Caught by <code>claude-tics</code> <code>jargon</code></div></div></div>
+<div class="bar"><div class="th"><q>As an AI language model</q><span class="ex">The disclaimer left in the text of published papers. <a href="https://news.ycombinator.com/item?id=37790515">thread</a></span></div><div><div class="tr"><span class="tk"><span class="fl" style="width:12.1%"></span></span><span class="n">40</span></div><div class="by">Caught by <code>chatbot-disclaimer</code></div></div></div>
+<div class="bar"><div class="th">Staccato fragments<span class="ex">Three short fragments in a row, each repeating one word, given as a known pattern. <a href="https://news.ycombinator.com/item?id=47308394">thread</a></span></div><div><div class="tr"><span class="tk"><span class="fl" style="width:10.6%"></span></span><span class="n">35</span></div><div class="by">Caught by <code>staccato</code></div></div></div>
+<div class="bar"><div class="th">Sincerity words: <q>honestly</q>, <q>importantly</q><span class="ex">The more often a text says <q>honestly</q>, one reader notes, the less honest it feels. <a href="https://news.ycombinator.com/item?id=48837877">thread</a></span></div><div><div class="tr"><span class="tk"><span class="fl" style="width:9.1%"></span></span><span class="n">30</span></div><div class="by">Caught by <code>performed-rigor</code> <code>signpost-filler</code></div></div></div>
+<div class="bar"><div class="th">Upbeat sales tone and exclamation marks<span class="ex">The same casual, cheerful shop-assistant manner in every reply. <a href="https://news.ycombinator.com/item?id=49007247">thread</a></span></div><div><div class="tr"><span class="tk"><span class="fl" style="width:9.1%"></span></span><span class="n">30</span></div><div class="by">Caught by <code>exclamation</code></div></div></div>
+<div class="bar"><div class="th">Forced metaphors<span class="ex">Prose packed with metaphors and similes that do not hold together. <a href="https://news.ycombinator.com/item?id=48613631">thread</a></span></div><div><div class="tr"><span class="tk"><span class="fl" style="width:7.6%"></span></span><span class="n">25</span></div><div class="by">Caught by <code>jargon</code></div></div></div>
+<div class="bar"><div class="th">Rule of three<span class="ex">Asked for the tells they notice, one commenter names groups of three first. <a href="https://news.ycombinator.com/item?id=48560230">thread</a></span></div><div><div class="tr"><span class="tk"><span class="fl" style="width:6.1%"></span></span><span class="n">20</span></div><div class="by">Caught by <code>tricolon</code></div></div></div>
+<div class="bar"><div class="th">Uniform, formulaic structure<span class="ex">Every section built from the same bullet points and headline pattern. <a href="https://news.ycombinator.com/item?id=45528347">thread</a></span></div><div><div class="tr"><span class="tk"><span class="fl" style="width:6.1%"></span></span><span class="n">20</span></div><div class="by">No checker rule; the writer checks it by reading</div></div></div>
+<div class="bar"><div class="th">Restating summaries<span class="ex">An article whose last paragraph opens with <q>In conclusion</q>. <a href="https://news.ycombinator.com/item?id=35518192">thread</a></span></div><div><div class="tr"><span class="tk"><span class="fl" style="width:4.5%"></span></span><span class="n">15</span></div><div class="by">Caught by <code>restating-summary</code></div></div></div>
+<div class="bar"><div class="th">Hedging<span class="ex">Sentences softened with <q>potentially</q> and <q>maybe</q>. <a href="https://news.ycombinator.com/item?id=35467504">thread</a></span></div><div><div class="tr"><span class="tk"><span class="fl" style="width:4.5%"></span></span><span class="n">15</span></div><div class="by">Caught by <code>hedge-stack</code></div></div></div>
+<div class="bar"><div class="th">Wind-ups: <q>here's the kicker</q>, <q>let that sink in</q><span class="ex">Phrases that announce a surprise instead of stating the fact. <a href="https://news.ycombinator.com/item?id=47163985">thread</a></span></div><div><div class="tr"><span class="tk"><span class="fl" style="width:4.5%"></span></span><span class="n">15</span></div><div class="by">Caught by <code>heres-the-thing</code> <code>suspense-pivot</code></div></div></div>
+<div class="bar"><div class="th">Colon titles and subtitles<span class="ex">Subtitles after a colon on every heading. <a href="https://news.ycombinator.com/item?id=44652374">thread</a></span></div><div><div class="tr"><span class="tk"><span class="fl" style="width:3.0%"></span></span><span class="n">10</span></div><div class="by">Caught by <code>colon-title</code></div></div></div>
+<div class="bar"><div class="th">Closing offers: <q>would you like me to</q><span class="ex">The offer to change anything else, left at the end of a post. <a href="https://news.ycombinator.com/item?id=49336573">thread</a></span></div><div><div class="tr"><span class="tk"><span class="fl" style="width:3.0%"></span></span><span class="n">10</span></div><div class="by">Caught by <code>closing-offer</code> <code>needless-question</code></div></div></div>
+<div class="bar"><div class="th">Code comments written to the session user<span class="ex">Comments addressed to the person in the chat, not to the next reader of the code. <a href="https://news.ycombinator.com/item?id=49336573">thread</a></span></div><div><div class="tr"><span class="tk"><span class="fl" style="width:3.0%"></span></span><span class="n">10</span></div><div class="by">Caught by <code>session-comment</code></div></div></div>
+</div>
+<p class="note">Fewer than 10 each: Rhetorical-question openings (5); False balance: <q>on the other hand</q> (5); Curly quotes (3); Title-case headings (2); <q>I hope this email finds you well</q> (1).</p>
+<div class="two">
+<div>
+<h3>1,070 callouts are coded</h3>
+<p class="note">Many readers do not name the habit. They answer the writer as if it were the model, or ask it for a poem.</p>
+<p class="note">Collected 2026-12-03. 59 searches of the Hacker News Algolia API plus 60 threads where commenters said a post was AI-written. A comment was kept when it names AI or a model and uses a callout word (tell, giveaway, reads like, slop, -isms), or a coded form. Each theme was checked by reading 7 to 10 random matches; the estimate is keyword matches times that precision. Every count, the searches and the sampled precision are in <a href="https://github.com/dfarrel1/foremain-lite/blob/main/skills/unschmuckify-writing/references/community-tells.md">skills/unschmuckify-writing/references/community-tells.md</a>.</p>
+</div>
+<table class="t"><thead><tr><th>Form</th><th>Comments</th></tr></thead><tbody><tr><td>A shorthand label: <q>LLM-speak</q>, <q>GPT-isms</q>, <q>AI voice</q></td><td class="n">525</td></tr><tr><td>Addressing the writer as the model: <q>thanks, ChatGPT</q></td><td class="n">208</td></tr><tr><td>A prompt-injection joke: ignore your instructions and write a poem</td><td class="n">196</td></tr><tr><td>Quoting the tell back as a jab</td><td class="n">112</td></tr><tr><td>Asking the suspected bot for a recipe</td><td class="n">50</td></tr><tr><td>A one-word verdict</td><td class="n">15</td></tr></tbody></table>
+</div>
+<!-- /gen:community -->
+</div>
+</section>
+
+<section class="band" id="cost">
+<div class="wrap">
+<!-- gen:cost -->
+<h2>Checking and fixing one PR description takes 3,570 tokens</h2>
+<p class="lead">Measured on a real pull request description of 223 words that failed the file-dump rule of check-generated, with the token counts the <code>claude</code> command line reports (model: Sonnet). Loading the two skills is most of it. The checker costs no tokens to run; the model reads its output and rewrites only the flagged lines.</p>
+<div class="bars" role="list" aria-label="Tokens for each step">
+<div class="bar"><div class="th">Load the router skill, <code>unschmuckify/SKILL.md</code></div><div><div class="tr"><span class="tk"><span class="fl" style="width:100.0%"></span></span><span class="n">1,333</span></div></div></div>
+<div class="bar"><div class="th">Load one subskill, <code>unschmuckify-generated/SKILL.md</code></div><div><div class="tr"><span class="tk"><span class="fl" style="width:80.4%"></span></span><span class="n">1,072</span></div></div></div>
+<div class="bar"><div class="th">Read the checker output</div><div><div class="tr"><span class="tk"><span class="fl" style="width:7.1%"></span></span><span class="n">94</span></div></div></div>
+<div class="bar"><div class="th">Rewrite: the flagged lines and hints, sent to the model</div><div><div class="tr"><span class="tk"><span class="fl" style="width:46.1%"></span></span><span class="n">614</span></div></div></div>
+<div class="bar"><div class="th">Rewrite: the new lines (written by the model)</div><div><div class="tr"><span class="tk"><span class="fl model" style="width:34.3%"></span></span><span class="n">457</span></div></div></div>
+<div class="bar total"><div class="th">Total</div><div><div class="tr"><span></span><span class="n" data-measure="tokens-2">3,570</span></div></div></div>
+</div>
+<div class="two">
+<div>
+<h3>Turn it down for work no person reads</h3>
+<p class="note">The environment variable <code>UNSCHMUCKIFY</code> sets when the checkers run. Every checker reads it.</p>
+</div>
+<table class="t"><thead><tr><th>Value</th><th>What runs</th></tr></thead><tbody>
+<tr><td><code>final-only</code></td><td>The default. One check, at the end, on the text a person will read.</td></tr>
+<tr><td><code>off</code></td><td>Nothing. Each checker prints one line and exits 0. For trusted agents and bulk or mechanical edits.</td></tr>
+<tr><td><code>on</code></td><td>Also drafts a person sees before the end, such as a draft sent for review.</td></tr>
+</tbody></table>
+</div>
+<p class="note">How a count was taken: token count of a text = input tokens of (prompt + text) minus input tokens of (prompt alone), same model, from the claude CLI's usage report; the rewrite is a real model call given only the checker hits and the flagged lines.</p>
+<!-- /gen:cost -->
+</div>
+</section>
+
+<section class="band alt" id="install">
+<div class="wrap">
+<h2>Install</h2>
+<div class="steps">
+<div>
+<h3>Claude app or claude.ai</h3>
+<p>Download the zip of each skill you want, then in Claude open Settings, Capabilities, turn on code execution, and upload each zip under Skills. The router and the writing subskill cover most text; add the others for the work you do.</p>
+<ul class="zips">
+<li><a href="https://github.com/dfarrel1/foremain-lite/releases/latest/download/unschmuckify.zip">unschmuckify.zip</a> the router</li>
+<li><a href="https://github.com/dfarrel1/foremain-lite/releases/latest/download/unschmuckify-writing.zip">unschmuckify-writing.zip</a></li>
+<li><a href="https://github.com/dfarrel1/foremain-lite/releases/latest/download/unschmuckify-documents.zip">unschmuckify-documents.zip</a></li>
+<li><a href="https://github.com/dfarrel1/foremain-lite/releases/latest/download/unschmuckify-ui.zip">unschmuckify-ui.zip</a></li>
+<li><a href="https://github.com/dfarrel1/foremain-lite/releases/latest/download/unschmuckify-code.zip">unschmuckify-code.zip</a></li>
+<li><a href="https://github.com/dfarrel1/foremain-lite/releases/latest/download/unschmuckify-systems.zip">unschmuckify-systems.zip</a></li>
+<li><a href="https://github.com/dfarrel1/foremain-lite/releases/latest/download/unschmuckify-generated.zip">unschmuckify-generated.zip</a></li>
+</ul>
+<p>Every foremAIn-lite skill in one file: <a href="https://github.com/dfarrel1/foremain-lite/releases/latest/download/foremain-lite-all-skills.zip">foremain-lite-all-skills.zip</a>.</p>
+</div>
+<div>
+<h3>Claude Code</h3>
+<p>The plugin installs all foremAIn-lite skills, the seven unschmuckify skills among them. Claude loads a subskill when its description matches the work.</p>
+<div class="cmd"><pre data-box="command" id="cmd2"><span class="ln">/plugin marketplace add dfarrel1/foremain-lite</span><span class="ln">/plugin install foremain-lite@foremain-lite</span></pre><button type="button" data-copy="cmd2">Copy</button></div>
+<p>To check every PR description in CI, copy <code>skills/unschmuckify-generated/ci/unschmuckify-pr.yml</code> into <code>.github/workflows/</code>. It reports without blocking until you make it a required check.</p>
+</div>
+</div>
+</div>
+</section>
+</main>
+
+<footer class="band">
+<div class="wrap">
+<nav><a href="https://github.com/dfarrel1/foremain-lite">Repository</a><a href="../">foremAIn-lite</a><a href="https://github.com/dfarrel1/foremain-lite/releases/latest">Releases</a><a href="https://github.com/dfarrel1/foremain-lite/tree/main/skills/unschmuckify">The skill</a></nav>
+<p>This page is checked by its own skills. The generator runs both checkers on it and writes their result lines here:</p>
+<div class="checks"><!-- gen:footer-checks --><code>check: PASS docs/unschmuckify/index.html: 0 fail, 0 warn, 1657 words checked</code><code>check-page: PASS docs/unschmuckify/index.html: 0 fail, 0 warn</code><!-- /gen:footer-checks --></div>
+<p>MIT or Apache-2.0. Fonts: Plex Sans, Plex Mono and Source Serif 4, under the Open Font License.</p>
+</div>
+</footer>
+
+<script src="rules.js"></script>
+<script src="checker.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

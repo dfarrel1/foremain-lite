@@ -1,0 +1,37 @@
+{
+ "measured_on": "a real pull request description of 223 words that failed the file-dump rule of check-generated",
+ "method": "token count of a text = input tokens of (prompt + text) minus input tokens of (prompt alone), same model, from the claude CLI's usage report; the rewrite is a real model call given only the checker hits and the flagged lines",
+ "model": "Sonnet",
+ "parts": [
+  {
+   "key": "router",
+   "label": "Load the router skill, `unschmuckify/SKILL.md`",
+   "tokens": 1333,
+   "kind": "in"
+  },
+  {
+   "key": "subskill",
+   "label": "Load one subskill, `unschmuckify-generated/SKILL.md`",
+   "tokens": 1072,
+   "kind": "in"
+  },
+  {
+   "key": "hits",
+   "label": "Read the checker output",
+   "tokens": 94,
+   "kind": "in"
+  },
+  {
+   "key": "rewrite_in",
+   "label": "Rewrite: the flagged lines and hints, sent to the model",
+   "tokens": 614,
+   "kind": "in"
+  },
+  {
+   "key": "rewrite_out",
+   "label": "Rewrite: the new lines",
+   "tokens": 457,
+   "kind": "out"
+  }
+ ]
+}
