@@ -29,6 +29,9 @@ jobs:
       - name: Rebuild every gallery example from its source
         run: python3 examples/build_gallery.py
 
+      - name: The unschmuckify checker passes its tests
+        run: python3 skills/unschmuckify/scripts/tests/test_check.py
+
       - name: Landing page numbers match the tree
         run: python3 docs/build.py
 
