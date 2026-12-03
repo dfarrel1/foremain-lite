@@ -544,7 +544,7 @@ def page_checks(page_text):
 # ---------------------------------------------------------------- the community and cost sections
 
 def q_inline(s):
-    """Escape, then `tell` -> <q>tell</q>: quoted habits are examples, which the checkers skip."""
+    """Escape, then `tell` -> <q>tell</q>: quoted phrases are examples, which the checkers skip."""
     return re.sub(r"`([^`]+)`", r"<q>\1</q>", html.escape(s, quote=False))
 
 
@@ -577,22 +577,22 @@ def community_html(c, catalog_ids):
                     for f in c["coded_forms"])
     src = "https://github.com/dfarrel1/foremain-lite/blob/main/" + c["source"]
     return f"""
-<h2>Hacker News readers call out the same habits</h2>
-<p class="lead">Of {fmt(sc["unique"])} Hacker News comments read, {fmt(sc["kept"])} call a text AI-written and {fmt(sc["named_tell"])} of those name a specific habit. Each bar counts the comments that name one habit: the keyword matches times the share of a hand-read sample that were real callouts. Beside each bar are the rules that catch it. The examples are paraphrased.</p>
+<h2>Hacker News readers complain about the same shoddy work</h2>
+<p class="lead">Of {fmt(sc["unique"])} Hacker News comments read, {fmt(sc["kept"])} complain about AI-written text and {fmt(sc["named_tell"])} of those name a specific problem. Each bar counts the comments that complain about one problem: the keyword matches times the share of a hand-read sample that were real complaints. Beside each bar are the rules that catch it. The examples are paraphrased.</p>
 <div class="facts">
 <div><b>{fmt(sc["unique"])}</b><span>unique comments read</span></div>
-<div><b>{fmt(sc["kept"])}</b><span>call out a text as AI-written</span></div>
+<div><b>{fmt(sc["kept"])}</b><span>complain about AI-written text</span></div>
 <div><b>{fmt(sc["coded"])}</b><span>say it in a coded or sarcastic form</span></div>
 <div><b>{fmt(sc["on_dev_text"])}</b><span>name a README, PR, commit, changelog or issue</span></div>
 </div>
-<div class="bars" role="list" aria-label="Comments that name each habit, estimated">
+<div class="bars" role="list" aria-label="Comments that complain about each problem, estimated">
 {chr(10).join(rows)}
 </div>
 <p class="note">Fewer than 10 each: {rest_txt}.</p>
 <div class="two">
 <div>
-<h3>{fmt(sc["coded"])} callouts are coded</h3>
-<p class="note">Many readers do not name the habit. They answer the writer as if it were the model, or ask it for a poem.</p>
+<h3>{fmt(sc["coded"])} complaints are coded</h3>
+<p class="note">Many readers do not name the problem. They answer the writer as if it were the model, or ask it for a poem.</p>
 <p class="note">Collected {c["collected"]}. {html.escape(sc["method"], quote=False)} Every count, the searches and the sampled precision are in <a href="{src}">{c["source"]}</a>.</p>
 </div>
 <table class="t"><thead><tr><th>Form</th><th>Comments</th></tr></thead><tbody>{coded}</tbody></table>
