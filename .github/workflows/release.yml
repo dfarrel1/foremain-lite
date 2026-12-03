@@ -35,6 +35,12 @@ jobs:
       - name: Landing page numbers match the tree
         run: python3 docs/build.py
 
+      - name: The unschmuckify page is built from the skills and passes its own checkers
+        run: python3 tools/build_unschmuckify_page.py --check
+
+      - name: The page's JavaScript checker finds what the Python checkers find
+        run: python3 tools/test_unschmuckify_parity.py
+
   release:
     needs: check
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'

@@ -1,0 +1,396 @@
+{
+ "status": "done",
+ "source": "skills/unschmuckify-writing/references/community-tells.md",
+ "collected": "2026-12-03",
+ "scope": {
+  "site": "Hacker News",
+  "fetched": 73005,
+  "unique": 59944,
+  "kept": 3140,
+  "named_tell": 2312,
+  "coded": 1070,
+  "on_dev_text": 126,
+  "method": "59 searches of the Hacker News Algolia API plus 60 threads where commenters said a post was AI-written. A comment was kept when it names AI or a model and uses a callout word (tell, giveaway, reads like, slop, -isms), or a coded form. Each theme was checked by reading 7 to 10 random matches; the estimate is keyword matches times that precision."
+ },
+ "themes": [
+  {
+   "theme": "Em dashes",
+   "matches": 412,
+   "coded": 40,
+   "precision": "8/10",
+   "estimate": 330,
+   "rules": [
+    "em-dash"
+   ],
+   "example": "One commenter calls the em dash the biggest single tell, and says careful writers now avoid it for that reason.",
+   "thread": "https://news.ycombinator.com/item?id=45476347"
+  },
+  {
+   "theme": "Padding, walls of text",
+   "matches": 313,
+   "coded": 24,
+   "precision": "7/10",
+   "estimate": 220,
+   "rules": [
+    "signpost-filler",
+    "wordy-phrase",
+    "length-mismatch"
+   ],
+   "example": "A reader names sheer length as the plainest tell: far more text than the point needs.",
+   "thread": "https://news.ycombinator.com/item?id=49867038"
+  },
+  {
+   "theme": "Bullets, bold and a header over everything",
+   "matches": 251,
+   "coded": 17,
+   "precision": "7/10",
+   "estimate": 175,
+   "rules": [
+    "bullet-fragmentation",
+    "bold-everywhere",
+    "header-soup",
+    "bold-lead-in"
+   ],
+   "example": "A site is called out for section headers that all follow one number-and-noun pattern.",
+   "thread": "https://news.ycombinator.com/item?id=49137904"
+  },
+  {
+   "theme": "Contrast framing: `it's not X, it's Y`",
+   "matches": 201,
+   "coded": 16,
+   "precision": "8/10",
+   "estimate": 160,
+   "rules": [
+    "not-x-but-y"
+   ],
+   "example": "Commenters dismiss an article as a hot take built on the not-X-but-Y formula.",
+   "thread": "https://news.ycombinator.com/item?id=49312845"
+  },
+  {
+   "theme": "Generic, vague, bland content",
+   "matches": 310,
+   "coded": 15,
+   "precision": "3/10",
+   "estimate": 95,
+   "rules": [],
+   "example": "One reader would take awkward phrasing written with care over smooth text with nothing in it.",
+   "thread": "https://news.ycombinator.com/item?id=49491791"
+  },
+  {
+   "theme": "Flattery: `great question`, `you're absolutely right`",
+   "matches": 122,
+   "coded": 67,
+   "precision": "5/8",
+   "estimate": 75,
+   "rules": [
+    "sycophancy"
+   ],
+   "example": "A commenter mocks the model agreeing that a package it invented does not exist.",
+   "thread": "https://news.ycombinator.com/item?id=50355767"
+  },
+  {
+   "theme": "Stock words: `delve`, `tapestry`, `testament`, `robust`",
+   "matches": 116,
+   "coded": 11,
+   "precision": "5/8",
+   "estimate": 70,
+   "rules": [
+    "slop-vocabulary"
+   ],
+   "example": "A list of the vocabulary that marks the text: `dive in`, `fast-paced world`, `delve`, `tapestry`, `leverage`.",
+   "thread": "https://news.ycombinator.com/item?id=48796026"
+  },
+  {
+   "theme": "Confident wrong facts",
+   "matches": 139,
+   "coded": 4,
+   "precision": "4/10",
+   "estimate": 55,
+   "rules": [],
+   "example": "A reply points to an invented dollar figure as the giveaway, alongside the usual phrasing.",
+   "thread": "https://news.ycombinator.com/item?id=48182516"
+  },
+  {
+   "theme": "Formal or marketing register",
+   "matches": 78,
+   "coded": 15,
+   "precision": "5/8",
+   "estimate": 50,
+   "rules": [
+    "formal-connective",
+    "signpost-filler"
+   ],
+   "example": "Text that reads like corporate copy, with no voice behind it.",
+   "thread": "https://news.ycombinator.com/item?id=49048584"
+  },
+  {
+   "theme": "Emoji in headings and lists",
+   "matches": 68,
+   "coded": 2,
+   "precision": "6/8",
+   "estimate": 50,
+   "rules": [
+    "emoji-decoration",
+    "emoji-headings",
+    "emoji-icons",
+    "emoji-headers"
+   ],
+   "example": "Nobody, one reader says, picks a matching emoji for every item of a long feature list by hand.",
+   "thread": "https://news.ycombinator.com/item?id=50042219"
+  },
+  {
+   "theme": "Newer tics: `load-bearing`, `quietly`, `genuinely`",
+   "matches": 62,
+   "coded": 10,
+   "precision": "8/10",
+   "estimate": 50,
+   "rules": [
+    "claude-tics",
+    "jargon"
+   ],
+   "example": "Readers name `load-bearing` and `in service of` as phrases that spread with one model family.",
+   "thread": "https://news.ycombinator.com/item?id=48921077"
+  },
+  {
+   "theme": "`As an AI language model`",
+   "matches": 67,
+   "coded": 37,
+   "precision": "5/8",
+   "estimate": 40,
+   "rules": [
+    "chatbot-disclaimer"
+   ],
+   "example": "The disclaimer left in the text of published papers.",
+   "thread": "https://news.ycombinator.com/item?id=37790515"
+  },
+  {
+   "theme": "Staccato fragments",
+   "matches": 41,
+   "coded": 8,
+   "precision": "6/7",
+   "estimate": 35,
+   "rules": [
+    "staccato"
+   ],
+   "example": "Three short fragments in a row, each repeating one word, given as a known pattern.",
+   "thread": "https://news.ycombinator.com/item?id=47308394"
+  },
+  {
+   "theme": "Sincerity words: `honestly`, `importantly`",
+   "matches": 118,
+   "coded": 10,
+   "precision": "2/8",
+   "estimate": 30,
+   "rules": [
+    "performed-rigor",
+    "signpost-filler"
+   ],
+   "example": "The more often a text says `honestly`, one reader notes, the less honest it feels.",
+   "thread": "https://news.ycombinator.com/item?id=48837877"
+  },
+  {
+   "theme": "Upbeat sales tone and exclamation marks",
+   "matches": 86,
+   "coded": 10,
+   "precision": "3/8",
+   "estimate": 30,
+   "rules": [
+    "exclamation"
+   ],
+   "example": "The same casual, cheerful shop-assistant manner in every reply.",
+   "thread": "https://news.ycombinator.com/item?id=49007247"
+  },
+  {
+   "theme": "Forced metaphors",
+   "matches": 72,
+   "coded": 2,
+   "precision": "3/8",
+   "estimate": 25,
+   "rules": [
+    "jargon"
+   ],
+   "example": "Prose packed with metaphors and similes that do not hold together.",
+   "thread": "https://news.ycombinator.com/item?id=48613631"
+  },
+  {
+   "theme": "Rule of three",
+   "matches": 20,
+   "coded": 2,
+   "precision": "7/7",
+   "estimate": 20,
+   "rules": [
+    "tricolon"
+   ],
+   "example": "Asked for the tells they notice, one commenter names groups of three first.",
+   "thread": "https://news.ycombinator.com/item?id=48560230"
+  },
+  {
+   "theme": "Uniform, formulaic structure",
+   "matches": 37,
+   "coded": 1,
+   "precision": "4/7",
+   "estimate": 20,
+   "rules": [],
+   "example": "Every section built from the same bullet points and headline pattern.",
+   "thread": "https://news.ycombinator.com/item?id=45528347"
+  },
+  {
+   "theme": "Restating summaries",
+   "matches": 63,
+   "coded": 6,
+   "precision": "2/8",
+   "estimate": 15,
+   "rules": [
+    "restating-summary"
+   ],
+   "example": "An article whose last paragraph opens with `In conclusion`.",
+   "thread": "https://news.ycombinator.com/item?id=35518192"
+  },
+  {
+   "theme": "Hedging",
+   "matches": 33,
+   "coded": 1,
+   "precision": "3/7",
+   "estimate": 15,
+   "rules": [
+    "hedge-stack"
+   ],
+   "example": "Sentences softened with `potentially` and `maybe`.",
+   "thread": "https://news.ycombinator.com/item?id=35467504"
+  },
+  {
+   "theme": "Wind-ups: `here's the kicker`, `let that sink in`",
+   "matches": 26,
+   "coded": 10,
+   "precision": "7/13",
+   "estimate": 15,
+   "rules": [
+    "heres-the-thing",
+    "suspense-pivot"
+   ],
+   "example": "Phrases that announce a surprise instead of stating the fact.",
+   "thread": "https://news.ycombinator.com/item?id=47163985"
+  },
+  {
+   "theme": "Colon titles and subtitles",
+   "matches": 35,
+   "coded": 4,
+   "precision": "2/7",
+   "estimate": 10,
+   "rules": [
+    "colon-title"
+   ],
+   "example": "Subtitles after a colon on every heading.",
+   "thread": "https://news.ycombinator.com/item?id=44652374"
+  },
+  {
+   "theme": "Closing offers: `would you like me to`",
+   "matches": 22,
+   "coded": 5,
+   "precision": "3/7",
+   "estimate": 10,
+   "rules": [
+    "closing-offer",
+    "needless-question"
+   ],
+   "example": "The offer to change anything else, left at the end of a post.",
+   "thread": "https://news.ycombinator.com/item?id=49336573"
+  },
+  {
+   "theme": "Code comments written to the session user",
+   "matches": 15,
+   "coded": 1,
+   "precision": "5/7",
+   "estimate": 10,
+   "rules": [
+    "session-comment"
+   ],
+   "example": "Comments addressed to the person in the chat, not to the next reader of the code.",
+   "thread": "https://news.ycombinator.com/item?id=49336573"
+  },
+  {
+   "theme": "Rhetorical-question openings",
+   "matches": 34,
+   "coded": 3,
+   "precision": "1/7",
+   "estimate": 5,
+   "rules": [
+    "heres-the-thing"
+   ],
+   "example": "A README that opens section after section with a question.",
+   "thread": "https://news.ycombinator.com/item?id=44456389"
+  },
+  {
+   "theme": "False balance: `on the other hand`",
+   "matches": 58,
+   "coded": 2,
+   "precision": "1/8",
+   "estimate": 5,
+   "rules": [
+    "fake-balance"
+   ],
+   "example": "",
+   "thread": ""
+  },
+  {
+   "theme": "Curly quotes",
+   "matches": 4,
+   "coded": 1,
+   "precision": "3/4",
+   "estimate": 3,
+   "rules": [],
+   "example": "",
+   "thread": ""
+  },
+  {
+   "theme": "Title-case headings",
+   "matches": 8,
+   "coded": 0,
+   "precision": "2/8",
+   "estimate": 2,
+   "rules": [
+    "title-case-heading"
+   ],
+   "example": "Bulleted lists whose items start with capitalized labels and a colon.",
+   "thread": "https://news.ycombinator.com/item?id=46426131"
+  },
+  {
+   "theme": "`I hope this email finds you well`",
+   "matches": 1,
+   "coded": 0,
+   "precision": "1/1",
+   "estimate": 1,
+   "rules": [
+    "email-opener"
+   ],
+   "example": "A greeting nobody reads, placed in the first paragraph.",
+   "thread": "https://news.ycombinator.com/item?id=42864854"
+  }
+ ],
+ "coded_forms": [
+  {
+   "form": "A shorthand label: `LLM-speak`, `GPT-isms`, `AI voice`",
+   "count": 525
+  },
+  {
+   "form": "Addressing the writer as the model: `thanks, ChatGPT`",
+   "count": 208
+  },
+  {
+   "form": "A prompt-injection joke: ignore your instructions and write a poem",
+   "count": 196
+  },
+  {
+   "form": "Quoting the tell back as a jab",
+   "count": 112
+  },
+  {
+   "form": "Asking the suspected bot for a recipe",
+   "count": 50
+  },
+  {
+   "form": "A one-word verdict",
+   "count": 15
+  }
+ ]
+}
