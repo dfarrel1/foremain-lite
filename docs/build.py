@@ -13,8 +13,12 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "kit"))
 from house import deck, figures, iso, pdfcheck, scene, timeline  # noqa: E402,F401
 
+SKILL_DIRS = sorted(os.path.basename(os.path.dirname(p)) for p in glob.glob(os.path.join(ROOT, "skills", "*", "SKILL.md")))
+# A subskill (unschmuckify-writing under unschmuckify) counts with its parent skill, not as a skill of its own.
+TOP_SKILLS = [d for d in SKILL_DIRS if not any(d.startswith(o + "-") for o in SKILL_DIRS if o != d)]
+
 MEASURES = {
-    "skills": len(glob.glob(os.path.join(ROOT, "skills", "*", "SKILL.md"))),
+    "skills": len(TOP_SKILLS),
     "layouts": len(deck.LAYOUTS),
     "forms": len(figures.FORMS) + len(timeline.FORMS) + 1,   # + the isometric illustration
     "checks": len(scene.CHECKS) + len(deck.CHECKS) + len(pdfcheck.CHECKS),
