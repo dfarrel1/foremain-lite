@@ -1,51 +1,53 @@
 ---
 name: unschmuckify
-description: A final pass that removes the habits that make AI-written text hard to read - filler, jargon, slogans, sales voice, hedging, invented terms and references only the writer understands. Use just before handing over any document, email, message, page, slide or figure a person will read; when someone says a draft is confusing, full of jargon, too clever or "sounds like AI"; or when asked to make writing plainer. If the draft is already plain, make no change.
+description: The last pass on writing a person will read. Runs scripts/check, which finds the habits that make AI-written text hard to read (contrast framing like "not just X, but Y", hedging, flattery like "great question", "it's worth noting", lists of three, dash-heavy sentences, summaries that repeat, clever closing lines, needless questions, vague warnings, "honestly" and "to be precise", jargon and sales words) and blocks text that fails until it is rewritten. Use just before handing over any document, email, message, page, slide or figure; when someone says a draft is confusing, full of jargon, too clever or "sounds like AI"; or when asked to make writing plainer.
 ---
-
 # Unschmuckify
 
-One pass at the end, on finished work a person will read. It fixes only the lines that fail. If nothing
-fails, the answer is "no change".
+The last pass on finished writing a person will read. Text that fails `scripts/check` is rewritten before it is
+handed over. `references/catalog.md` names each habit the checker finds, with a real example, the reason it costs
+the reader, the rewrite and its sources. `references/standards.md` gives the rules from the Google, Microsoft,
+Apple, US plain language and Economist style guides and Orwell's six rules, each quoted with its source.
 
-## The checks
+## Procedure
 
-1. **A newcomer can follow it.** Every name, code and term is either something the reader knows or is
-   explained in the same text. Nothing that only makes sense to the writer.
-2. **Plain words.** No slang dressed up as expertise, no idioms, no made-up terms. Many readers read
-   English as a second language.
+1. **Save the draft** as a file, exactly as it will be sent.
+2. **Run the checker:** `scripts/check <file>` (Markdown or text; `.html` is read as HTML).
+3. **Rewrite every FAIL.** Rewrite the sentence, not only the trigger word. The catalog entry with the same id
+   shows a before and after.
+4. **Read every WARN.** Keep the sentence only if it is the plainest way to say the fact.
+5. **Run the checker again** until it prints `check: PASS`.
+6. **Read the checks below**, which no pattern can find.
+
+If code cannot run, read the draft against the catalog by eye, entry by entry. Never hand over text with a FAIL,
+and never add an exemption marker (`unschmuck-ok`) to prose; it is only for lines that show a habit on purpose.
+
+## The checks the checker cannot do
+
+1. **Answer first.** The first sentence is the answer, the result or the request.
+2. **A newcomer can follow it.** Every name, code and term is one the reader knows or is explained in the text.
 3. **Connected.** Each sentence follows from the one before.
-4. **Information, not tone.** Cut `to be clear`, `honestly`, slogans, clever closing lines, and the
-   second, prettier version of a point already made.
-5. **No sales voice.** Cut `exciting`, `seamless`, `game-changer`, `unlock`, `journey`. State what the
-   thing is and does.
-6. **No reassurance or warmth that reads as talking down.** `We heard you!` becomes the fact.
-7. **True and specific.** Numbers have units and a source. Status words say exactly what state.
-8. **Shaped for the reader.** The answer first. The length fits the reader's time. No notes to the writer
-   left inside the text.
-9. **One spelling system.** American spelling unless the reader uses another.
+4. **True and specific.** Numbers have units and a source. Status words say exactly what state.
+5. **No sales voice and no talking down.** Cut `exciting`, `game-changer`, `journey`; `We heard you!` becomes the fact.
+6. **One spelling system.** American spelling unless the reader uses another.
 
 ## When most lines fail
 
 Rewrite the whole text from its facts: list the facts in the draft (who, what, where, how much, by when),
-drop every claim that cannot be checked ("revolutionary", "meticulous"), and write those facts plainly,
+drop every claim that cannot be checked (`revolutionary`, `meticulous`), and write those facts plainly,
 answer first. Never add a fact that was not there. If the reader will need a fact the draft lacks (an
 opening date, opening hours, a size), say so in your reply to the person, not in the text.
 
-## Scan (optional)
+## Files
 
-If code can run, `scripts/scan <file>` lists phrases from `references/words.tsv` with their plain
-replacements, acronyms that are never spelled out, and short codes the reader may not know. Each hit is a
-prompt to look, not a verdict: a term that is explained, or a word used in its plain meaning, stays.
-Without code, read the draft against `references/words.tsv` by eye.
-
-## Catalogs
-
-Open only the one for the work at hand. Each lists common habits with a bad example and a fix.
-
-| Work | File |
+| File | What it holds |
 |---|---|
-| Sentences and word choice | `references/writing.md` |
-| Documents, reports, one-pagers, slides | `references/documents.md` |
-| Emails and messages | `references/messages.md` |
-| Figures, charts and tables | `references/figures.md` |
+| `scripts/check` | The checker. `--list` prints every rule. Exit 1 on any FAIL. |
+| `scripts/tests/test_check.py` | Tests against `scripts/tests/corpus.tsv`, a set of bad and good samples. |
+| `references/catalog.md` | The habits, one entry per checker rule. |
+| `references/standards.md` | The style guide rules, quoted and cited. |
+| `references/writing.md` | Sentences and word choice, with everyday examples. |
+| `references/documents.md` | Documents, reports, one-pagers, slides. |
+| `references/messages.md` | Emails and messages. |
+| `references/figures.md` | Figures, charts and tables. |
+| `references/words.tsv` | Idioms, slang and sales words the checker warns on, each with its plain wording. |

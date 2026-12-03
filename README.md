@@ -41,7 +41,7 @@ page. Then Claude looks at the rendered pages and fixes what it sees.
 | `planning-timelines` | Gantt, swimlane, milestones, a single day or a roadmap from a table | `scripts/make_timeline.py` |
 | `visualization` | The right chart for the question: the finding as title, one highlight, direct labels | `scripts/make_chart.py` |
 | `write-for-the-reader` | Plans any document so it does what was asked and a newcomer can follow it | |
-| `unschmuckify` | A last pass that removes filler, hype, hedging and jargon | `scripts/scan` |
+| `unschmuckify` | A last pass that finds and blocks filler, hype, hedging, flattery and jargon | `scripts/check` |
 
 What to ask for, for example:
 

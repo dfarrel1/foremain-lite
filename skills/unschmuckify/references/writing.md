@@ -44,7 +44,7 @@ If a new term is truly needed, define it once in a plain sentence and use it the
 - Bad: "a fast, reliable and scalable process"
 - Fix: the one property that is true and measured: "a process that takes two days".
 
-### 11. "Not just X, but Y"
+### 11. `Not just X, but Y`
 - Bad: "This is not just a newsletter. It is a movement."
 - Fix: "The newsletter goes to 600 households each month."
 
