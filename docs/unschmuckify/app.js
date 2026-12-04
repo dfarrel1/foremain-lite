@@ -294,13 +294,14 @@
   const PAGE = 40;
   let limit = PAGE;
   const strip = s => s.replace(/<[^>]+>/g, "");
-  const hay = C.map(e => [e.id, strip(e.name), DOMAIN_LABEL[e.domain], ...e.bad.map(strip), ...e.fix.map(strip), ...e.why.map(strip)].join(" ").toLowerCase());
+  const hay = C.map(e => [e.id, strip(e.name), DOMAIN_LABEL[e.domain], ...e.bad.map(strip), ...(e.breaks || []).map(strip), ...e.fix.map(strip), ...e.why.map(strip)].join(" ").toLowerCase());
   function entryHtml(e) {
     const src = e.sources.length
       ? `<div><span class="k">Sources</span><ul>${e.sources.map(s => `<li>${s.url ? `<a href="${esc(s.url)}" rel="noopener">${esc(s.label || s.tag)}</a>` : esc(s.label || s.tag)}</li>`).join("")}</ul></div>` : "";
     return `<details><summary><span><span class="nm">${e.name}</span><code class="id">${esc(e.id)}</code></span>
 <span class="meta">${esc(DOMAIN_LABEL[e.domain])} <span class="sev ${e.sev}">${e.sev}</span></span></summary>
 <div class="cbody">${e.bad.map(b => `<div class="bad"><span class="k">Bad</span>${b}</div>`).join("")}
+${(e.breaks || []).map(b => `<div><span class="k">Breaks</span>${b}</div>`).join("")}
 ${e.fix.map(f => `<div><span class="k">Fix</span>${f}</div>`).join("")}
 ${e.why.map(w => `<div><span class="k">Why</span>${w}</div>`).join("")}
 ${e.sevtext && e.sevtext !== e.sev ? `<div><span class="k">Checked</span>${esc(e.sevtext)}</div>` : ""}
