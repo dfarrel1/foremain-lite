@@ -1,0 +1,203 @@
+# The design checker (check-design), which reads documents with check-doc's parser.
+# Regex flags: i (ignore case), m (^ and $ at each line), s (. matches newline). See ../README.md.
+
+help = '''
+Check a design document, RFC, ADR or proposal for the habits in references/design.md.
+
+Usage:
+  check-design FILE [FILE ...]   Markdown; .html and .htm files are read as HTML
+  check-design -                 read standard input
+  check-design --strict FILE     treat warnings as failures too
+  check-design --all FILE        print every WARN (default: the first 10 per file)
+  check-design --list            print every rule: id, severity, threshold, fix hint
+
+Output, exit status, exemptions and UNSCHMUCKIFY=off behave as in check-doc, whose parser this script loads:
+first from ../unschmuckify-documents/scripts/check-doc beside this skill, then from scripts/check-doc in this
+skill. Formatting habits are check-doc's job; run both on a design document. Standard library only; no network.'''
+
+[settings]
+NOT_NAMES = [
+  'a',
+  'an',
+  'backend',
+  'cloud',
+  'each',
+  'every',
+  'external',
+  'internal',
+  'managed',
+  'micro',
+  'new',
+  'one',
+  'other',
+  'our',
+  'own',
+  'per',
+  'self',
+  'separate',
+  'single',
+  'that',
+  'the',
+  'this',
+  'web',
+]
+
+[[rule]]
+id = 'options-without-recommendation'
+severity = 'FAIL'
+threshold = 'an Options or Alternatives section (or Option A/B headings) with no recommend, chosen, decision, selected or "we will" in it or in the section after it'
+hint = 'name the chosen option and the reason it wins'
+
+[[rule]]
+id = 'decision-surfacing'
+severity = 'WARN'
+threshold = 'an Open questions section with more than 5 items, or an item that carries its own recommendation'
+hint = 'answer the questions you can; keep only what the reader alone decides'
+
+[[rule]]
+id = 'buzzword-architecture'
+severity = 'FAIL'
+threshold = 'more than 3 mentions of microservices, event sourcing, CQRS, service mesh, Kafka, Kubernetes, serverless, GraphQL federation, sharding, eventual consistency in a document with no numbers with units'
+hint = 'state the load, latency and size first; name only the parts those numbers need'
+
+[[rule]]
+id = 'future-proof-goal'
+severity = 'WARN'
+threshold = 'future-proof, extensible, pluggable, flexible or scalable stated as a goal'
+hint = 'name the second user or the measured load the design must meet'
+
+[[rule]]
+id = 'microservice-per-noun'
+severity = 'WARN'
+threshold = '3 or more named services, more than the stated requirements'
+hint = 'start with one deployable; split where a requirement forces it'
+
+[[rule]]
+id = 'requirements-without-numbers'
+severity = 'WARN'
+threshold = 'no number with a unit (req/s, ms, GB, users, %) anywhere'
+hint = 'add the load, latency, size and budget the design must meet'
+
+[[rule]]
+id = 'missing-diagram'
+severity = 'WARN'
+threshold = 'more than 3 named services and no diagram, or a diagram with no arrows'
+hint = 'add one diagram that shows where the data flows'
+
+[[rule]]
+id = 'big-bang-rewrite'
+severity = 'WARN'
+threshold = 'rewrite from scratch, big bang, replace the whole system at once'
+hint = 'replace one part at a time behind the working system'
+
+[[rule]]
+id = 'no-failure-modes'
+severity = 'FAIL'
+threshold = 'a design of 3 or more sections (or 25 or more lines of text) with no section on failure modes, risks, what breaks, rollback or recovery'
+hint = 'add a section: each part that can fail, what the user sees, how it is detected, and how to roll back'
+
+[[rule]]
+id = 'config-sprawl'
+severity = 'WARN'
+threshold = 'a configuration or settings section that lists more than 8 knobs and gives no reason for any default'
+hint = 'keep the knobs a deployment changes today; state why each default is what it is'
+
+[[rule]]
+id = 'retry-without-budget'
+severity = 'WARN'
+threshold = 'retries named as the way to handle failure with no count, backoff, budget or deadline in the same sentence'
+hint = 'state the attempts, the backoff with jitter, and what happens after the last one'
+
+[[rule]]
+id = 'check-theater'
+severity = 'WARN'
+threshold = 'a health check that returns 200 or OK, records logged and skipped, or a dashboard, with nothing that checks real work or alerts'
+hint = 'say what the check exercises and who is paged, at what threshold'
+
+# check-theater: a claim (left) that is not theater when the same line also matches real (right).
+[[theater]]
+claim = '(?:/health\w*|/ready\w*|health ?check\w*)[^.\n]{0,60}\breturns? (?:a |an )?(?:200|ok\b|\"ok\"|`ok`|success)'
+claim_flags = 'i'
+real = '\b(?:queries|query|select|runs?|calls?|pings?|checks? (?:the|that|whether)|connects?|verif\w+|database|fails? (?:if|when))\b'
+real_flags = 'i'
+
+[[theater]]
+claim = '\b(?:logged and (?:skipped|ignored|dropped)|log(?:s|ged)? (?:it |them |the error )?and (?:continue|carry on|move on|skip)s?)\b'
+claim_flags = 'i'
+real = '\b(?:alert\w*|pages?|paged|count\w*|metric\w*|threshold|dead[- ]letter|quarantin\w*)\b'
+real_flags = 'i'
+
+[[theater]]
+claim = '\bdashboards?\b'
+claim_flags = 'i'
+real = '\b(?:alert\w*|pages?|paged|threshold|on-?call|SLO)\b'
+real_flags = 'i'
+
+
+[regex.UNITS]
+pattern = '\b\d[\d,.]*\s?(?:[kKM]\s?)?(?:req/s|rps|qps|tps|ops/s|requests?(?:/s| per | a | each )|ms\b|milliseconds?|µs|us\b|seconds?\b|s\b|minutes?\b|min\b|hours?\b|days?\b|[KMGTP]i?B\b|bytes?|users?\b|customers?\b|tenants?\b|rows?\b|records?\b|events?\b|messages?\b|writes?\b|reads?\b|queries\b|devices?\b|nodes?\b|members?\b|teams?\b|accounts?\b|visits?\b|%|per (?:second|minute|hour|day)|/s\b|/day\b|\$)|\$\s?\d|\b\d[\d,.]*\s+[a-z]+\s+(?:a|per|each)\s+(?:second|minute|hour|day|week|month|year)\b'
+flags = ''
+
+[regex.BUZZ]
+pattern = '\b(micro-?services?|event[- ]sourc\w*|cqrs|service[- ]mesh(?:es)?|kafka|kubernetes|k8s|serverless|graphql federation|federated graphql|shard(?:s|ed|ing)?|eventual(?:ly)?[- ]consisten\w*|istio)\b'
+flags = 'i'
+
+[regex.OPTIONS]
+pattern = '^(?:options?|alternatives?(?: considered)?|approaches|choices|candidate (?:designs|solutions))\b|^option\s+(?:[a-z0-9]|one|two|three)\b'
+flags = 'i'
+
+[regex.DECIDED]
+pattern = '''\b(?:recommend\w*|chose|chosen|choose|decision|decided|we will|we'll|we pick|selected|go with|going with|preferred|winner)\b'''
+flags = 'i'
+
+[regex.OPENQ]
+pattern = '^(?:open|unresolved|outstanding|remaining) (?:questions?|issues|decisions)\b|^questions\b'
+flags = 'i'
+
+[regex.GOALS]
+pattern = '\b(?:goals?|requirements?|objectives?|principles|non-functional|nfrs?|constraints)\b'
+flags = 'i'
+
+[regex.NONGOAL]
+pattern = '\bnon-?goals?\b'
+flags = 'i'
+
+[regex.FLEX]
+pattern = '\b(future[- ]proof\w*|extensib(?:le|ility)|pluggab(?:le|ility)|flexib(?:le|ility)|scalab(?:le|ility))\b'
+flags = 'i'
+
+[regex.FLEX_GOAL]
+pattern = '\b(?:be|is|are|remain|stay|stays|highly|fully|truly|maximally|easily|designed to be|built to be|must be|should be)\s+(future[- ]proof|extensible|pluggable|flexible|scalable)\b'
+flags = 'i'
+
+[regex.SERVICE]
+pattern = '\b([A-Z][A-Za-z]+)[ -]?(?:[Ss]ervice|Svc)\b|\b([a-z][a-z0-9]+)-(?:service|svc)\b'
+flags = ''
+
+[regex.REWRITE]
+pattern = '\b(?:rewrit\w+|rebuild\w*|re-?architect\w*|replac\w+)\b[^.\n]{0,40}\bfrom scratch\b|(?<![\w-])big[- ]bang(?![\w-])|\b(?:replace|rewrite|migrate) (?:the )?(?:entire|whole) (?:system|platform|stack|codebase)\b[^.\n]{0,30}\b(?:at once|in one (?:go|release|step))\b'
+flags = 'i'
+
+[regex.FAILURE_HEAD]
+pattern = '\bfail\w*|\brisks?\b|\brollback\b|\broll(?:ing)? back\b|\bwhat (?:breaks|can go wrong)\b|\brecover\w*|\boutages?\b|\bdegrad\w*|\bdisaster\b|\bblast radius\b|\bmitigations?\b|\bincidents?\b|\berror handling\b|\bfallback\b|\bthreat model\b'
+flags = 'i'
+
+[regex.CONFIG_HEAD]
+pattern = '\b(?:config\w*|settings|parameters|flags|knobs|tunables|environment variables|env vars)\b'
+flags = 'i'
+
+[regex.KNOB]
+pattern = '^(?:\|\s*)?(?:`[^`]+`|[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+\b|--[a-z][\w-]+|[a-z]+(?:[._][a-z0-9]+)+\b)'
+flags = ''
+
+[regex.DEFAULT_WHY]
+pattern = '\bdefaults?\b[^.\n]*\b(?:because|since|so that|measured|matches|chosen|from the|based on)\b|\b(?:because|since|so that|measured)\b[^.\n]*\bdefaults?\b'
+flags = 'i'
+
+[regex.RETRY]
+pattern = '\b(?:retr(?:y|ies|ied|ying)|re-?tries)\b'
+flags = 'i'
+
+[regex.RETRY_BOUND]
+pattern = '\b(?:backoff|back off|back-off|jitter|budget|deadline|circuit breaker|at most|up to|once|twice|\d+|one|two|three|four|five|ten|times|idempotent)\b'
+flags = 'i'

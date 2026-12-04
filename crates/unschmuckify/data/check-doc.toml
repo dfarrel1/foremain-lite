@@ -1,0 +1,167 @@
+# The document checker (check-doc). Each rule's logic is in src/doc.rs; this file holds its severity,
+# the threshold text --list prints, the fix hint, and the patterns the logic uses.
+# Regex flags: i (ignore case), m (^ and $ at each line), s (. matches newline). See ../README.md.
+
+help = '''
+Check a Markdown or HTML document for the formatting habits in references/documents.md.
+
+Usage:
+  check-doc FILE [FILE ...]   Markdown; .html and .htm files are read as HTML
+  check-doc -                 read standard input (HTML if it starts with <!doctype or <html)
+  check-doc --strict FILE     treat warnings as failures too
+  check-doc --all FILE        print every WARN (default: the first 10 per file)
+  check-doc --list            print every rule: id, severity, threshold, fix hint
+
+Each hit prints  path:line: SEVERITY rule-id "matched text" -> fix hint
+then one line per file:  check-doc: PASS|FAIL path: N fail, M warn
+
+Exit status: 0 when nothing FAILs (with --strict: nothing at all), 1 when something does, 2 on a usage error.
+UNSCHMUCKIFY=off skips the check: one line, exit 0, no file read.
+
+Not checked: fenced code, `inline code`, the text of lines starting "Bad:" or "Before:", YAML front matter.
+A line carrying  unschmuck-ok: <rule-id>  is exempt from that rule. Rules that judge the whole document
+(bullet share, bold density, counts) are exempt when the marker naming them appears anywhere in the file.
+Standard library only; no network.'''
+
+[settings]
+MAX_WARN = 10
+
+# Tags the HTML reader skips (their text is not checked), treats as blocks, or knows are empty.
+[html]
+skip = ['del', 'kbd', 'q', 's', 'samp', 'script', 'style', 'template']
+block = [
+  'article',
+  'aside',
+  'body',
+  'br',
+  'caption',
+  'dd',
+  'details',
+  'div',
+  'dt',
+  'figcaption',
+  'figure',
+  'footer',
+  'header',
+  'main',
+  'nav',
+  'p',
+  'section',
+  'summary',
+  'title',
+]
+void = ['area', 'base', 'br', 'col', 'hr', 'img', 'input', 'link', 'meta', 'source', 'wbr']
+
+[[rule]]
+id = 'bullet-fragmentation'
+severity = 'FAIL/WARN'
+threshold = 'over 60% of text lines are bullets of 8 words or fewer: FAIL; over 40%: WARN (documents of 8 or more text lines)'
+hint = 'write the reasoning as sentences; keep bullets for steps, files and checklists'
+
+[[rule]]
+id = 'bold-everywhere'
+severity = 'FAIL/WARN'
+threshold = 'bold spans per 100 words over 2: WARN; over 4: FAIL (50 words or more)'
+hint = 'keep bold for UI labels and run-in headings; let the sentence carry the weight'
+
+[[rule]]
+id = 'inline-header-list'
+severity = 'WARN'
+threshold = '6 or more bullets in a row that start with a bold label'
+hint = 'write a paragraph, or a table if each item has the same attributes'
+
+[[rule]]
+id = 'heading-per-sentence'
+severity = 'FAIL'
+threshold = '3 or more headings over sections of 1 or 2 sentences, and at least a third of all sections'
+hint = 'merge the short sections into paragraphs under one heading'
+
+[[rule]]
+id = 'table-should-be-prose'
+severity = 'WARN'
+threshold = 'a 2-column table, 3 or more rows, short labels, sentence-long cells'
+hint = 'write the rows as a paragraph or a list; tables are for 3 or more attributes'
+
+[[rule]]
+id = 'nested-bullets'
+severity = 'WARN'
+threshold = 'a list item 4 levels deep (more than two levels under the top)'
+hint = 'flatten it: use headings or separate lists'
+
+[[rule]]
+id = 'emoji-headings'
+severity = 'FAIL'
+threshold = 'any emoji in a heading'
+hint = 'delete the emoji; the heading text names the section'
+
+[[rule]]
+id = 'header-soup'
+severity = 'WARN'
+threshold = 'more than one H1, or a heading that skips a level'
+hint = 'one H1 for the title; step down one level at a time'
+
+[[rule]]
+id = 'restating-section'
+severity = 'WARN'
+threshold = 'a section named Overview, Introduction, Summary, Conclusion, Key takeaways, TL;DR, Final thoughts'
+hint = 'delete it, or rename it after its subject and state new facts'
+
+[[rule]]
+id = 'summary-sandwich'
+severity = 'FAIL'
+threshold = 'two or more restating sections in one document'
+hint = 'keep one: the answer at the top'
+
+[[rule]]
+id = 'rule-separators'
+severity = 'WARN'
+threshold = 'more than 3 horizontal rules'
+hint = 'delete the rules; headings separate sections'
+
+[[rule]]
+id = 'callout-overuse'
+severity = 'WARN'
+threshold = 'more than 3 callouts (> **Note**, > [!WARNING], **Important:**)'
+hint = 'fold the notes into the sentences they qualify; keep one or two callouts'
+
+[[rule]]
+id = 'structure-first'
+severity = 'WARN'
+threshold = '''the first paragraph announces the document's structure'''
+hint = 'open with the answer or the decision; the headings show the structure'
+
+[regex.EMOJI]
+pattern = '[🀀-🫿☀-➿⬀-⯿⌀-⏿️←-⇿]'
+flags = ''
+
+[regex.BOLD]
+pattern = '\*\*(?=\S)(.+?)(?<=\S)\*\*|__(?=\S)(.+?)(?<=\S)__'
+flags = ''
+
+[regex.LABEL]
+pattern = '^(?:\*\*[^*]{1,60}\*\*\s*[:.\-–—]|\*\*[^*]{1,60}[:.]\*\*)'
+flags = ''
+
+[regex.WORD]
+pattern = '''[A-Za-z0-9][A-Za-z0-9'/-]*'''
+flags = ''
+
+[regex.RESTATE]
+pattern = '^(?:overview|introduction|intro|summary|executive summary|in summary|conclusions?|key takeaways?|takeaways?|tl;?\s?dr|final thoughts|wrap[- ]up|recap)(?![\w-])'
+flags = 'i'
+
+[regex.CALLOUT_Q]
+pattern = '^>\s*(?:\*\*|__)?\s*(?:\[!)?(?:note|tip|important|warning|caution|info)\b'
+flags = 'i'
+
+[regex.CALLOUT_P]
+pattern = '^(?:\*\*|__)(?:note|tip|important|warning|caution)\b'
+flags = 'i'
+
+[regex.STRUCT]
+pattern = '^(?:this (?:document|doc|proposal|design|rfc|adr|page|report|guide|post)\s+(?:will\s+)?(?:describe|outline|cover|present|explain|walk|propose|discuss|explore)s?|in this (?:document|doc|proposal|design|page|report|guide|post)|the (?:following|sections? below)|below,? (?:we|you)|we (?:will\s+)?(?:first|begin by|start by)|(?:this|the) (?:document|doc|report) is (?:organi[sz]ed|structured|divided))'
+flags = 'i'
+
+[regex.SENT]
+pattern = '''[.!?](?:[\"')\]]*)(?:\s+(?=[A-Z0-9\"'(\[`])|\s*$)'''
+flags = ''

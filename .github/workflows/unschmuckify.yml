@@ -1,0 +1,76 @@
+# Builds the unschmuckify checkers (crates/unschmuckify) for release: static binaries for macOS (arm64, x86_64)
+# and Linux musl (x86_64, arm64), and the full .wasm with run.mjs. release.yml calls this workflow and attaches
+# the files to the release it publishes. The checks (fmt, clippy, tests, parity, the page) run in release.yml.
+name: unschmuckify binaries
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+env:
+  RUST_TOOLCHAIN: "1.97.1"
+  CARGO_TERM_COLOR: never
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-14, target: aarch64-apple-darwin, name: unschmuckify-macos-arm64 }
+          - { os: macos-14, target: x86_64-apple-darwin, name: unschmuckify-macos-x86_64 }
+          - { os: ubuntu-24.04, target: x86_64-unknown-linux-musl, name: unschmuckify-linux-x86_64-musl }
+          - { os: ubuntu-24.04, target: aarch64-unknown-linux-musl, name: unschmuckify-linux-arm64-musl }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Toolchain
+        run: |
+          rustup toolchain install "$RUST_TOOLCHAIN" --profile minimal --target "${{ matrix.target }}"
+          rustup default "$RUST_TOOLCHAIN"
+      - name: Build (static; musl links with rust-lld, no C toolchain needed)
+        env:
+          CARGO_TARGET_X86_64_UNKNOWN_LINUX_MUSL_LINKER: rust-lld
+          CARGO_TARGET_AARCH64_UNKNOWN_LINUX_MUSL_LINKER: rust-lld
+        run: cargo build -p unschmuckify --release --locked --bin unschmuckify --target "${{ matrix.target }}"
+      - name: Run it where the runner can
+        if: matrix.target != 'aarch64-unknown-linux-musl'
+        run: echo "The limit is 100." | "target/${{ matrix.target }}/release/unschmuckify" check -
+      - name: Package
+        run: |
+          mkdir -p dist
+          cp "target/${{ matrix.target }}/release/unschmuckify" "dist/${{ matrix.name }}"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: ${{ matrix.name }}
+          path: dist/${{ matrix.name }}
+          if-no-files-found: error
+
+  wasm:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "22"
+      - name: Toolchain
+        run: |
+          rustup toolchain install "$RUST_TOOLCHAIN" --profile minimal --target wasm32-unknown-unknown
+          rustup default "$RUST_TOOLCHAIN"
+      - name: Build every checker into one .wasm
+        run: cargo rustc -p unschmuckify --lib --locked --target wasm32-unknown-unknown --profile release-wasm --crate-type cdylib
+      - name: Package and run it with node
+        run: |
+          mkdir -p dist
+          gzip -9 -n -c target/wasm32-unknown-unknown/release-wasm/unschmuckify.wasm > dist/unschmuckify.wasm.gz
+          cp crates/unschmuckify/wasm/run.mjs dist/
+          echo "The limit is 100." | node dist/run.mjs check -
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: unschmuckify-wasm
+          path: dist/*
+          if-no-files-found: error

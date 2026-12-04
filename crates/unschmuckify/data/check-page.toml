@@ -1,0 +1,188 @@
+# The HTML page and SVG figure checker (check-page).
+# Regex flags: i (ignore case), m (^ and $ at each line), s (. matches newline). See ../README.md.
+
+help = '''
+Check an HTML page or SVG figure for the UI and illustration habits in references/ui.md and
+references/illustrations.md. Static: it reads the markup and CSS, renders nothing, calls no network or model.
+
+Usage:
+  check-page FILE [FILE ...]   .html, .htm or .svg
+  check-page --strict FILE     treat warnings as failures too
+  check-page --all FILE        print every WARN (default: the first 10 per file, then a count)
+  check-page --prose FILE      also run the prose checker on the same files
+  check-page --list            print every rule: id, severity, threshold, fix hint
+
+Each hit prints  path:line: SEVERITY rule-id "matched text" -> fix hint   (match cut to 60 characters)
+then           check-page: PASS|FAIL path: N fail, M warn
+Exit status: 0 when nothing FAILs (with --strict: nothing at all), 1 when something does, 2 on a usage error.
+
+UNSCHMUCKIFY=off skips the check: one line is printed and the exit status is 0. Any other value runs it.
+
+Exemptions: the marker  unschmuck-ok: <rule-id>  (or "all") exempts that rule
+  - on the same line, in an HTML comment or a CSS /* comment */;
+  - in a comment just before an element, for that element and everything inside it;
+  - in an element's class (class="card unschmuck-ok-card-soup") or any attribute, for that element and inside it;
+  - for a whole-page count (gradients, spacing, sizes, colors, shadows, fills), anywhere in the file.
+
+How this relates to the visualization skill's figlint.mjs: figlint renders the page in Chrome and checks what a
+reader would see (overlap measured from real glyph boxes, contrast, clipping, print size). check-page reads the
+source and checks for decoration habits (gradients, emoji, card nesting, invented numbers, too many sizes and
+colors). Its SVG overlap and tiny-text checks are estimates; for a figure, figlint's measurements win.'''
+
+[settings]
+WARN_CAP = 10
+VOID = ['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr']
+AUTOCLOSE = ['dd', 'dt', 'li', 'option', 'p', 'td', 'th', 'tr']
+NOTEXT = ['code', 'kbd', 'pre', 'samp', 'script', 'style']
+SHAPES = ['circle', 'ellipse', 'line', 'path', 'polygon', 'polyline', 'rect']
+SVG_ONLY = [
+  'circle',
+  'defs',
+  'ellipse',
+  'filter',
+  'g',
+  'line',
+  'lineargradient',
+  'marker',
+  'path',
+  'polygon',
+  'polyline',
+  'radialgradient',
+  'rect',
+  'stop',
+  'svg',
+  'symbol',
+  'text',
+  'tspan',
+  'use',
+]
+
+[[rule]]
+id = 'gradient-soup'
+severity = 'WARN/FAIL'
+threshold = 'WARN above 3 gradients (CSS linear/radial/conic, SVG gradients); FAIL on gradient text (background-clip:text)'
+hint = 'use flat fills; keep at most one gradient, and only where it encodes a value'
+
+[[rule]]
+id = 'emoji-icons'
+severity = 'FAIL/WARN'
+threshold = 'FAIL on emoji in h1-h6, button, summary or role=button; WARN on emoji used as an icon (a list item that starts with one, an element holding only emoji)'
+hint = 'use words; if an icon is needed, use one icon set with a text label'
+
+[[rule]]
+id = 'card-soup'
+severity = 'WARN/FAIL'
+threshold = 'WARN above 12 elements whose class is card, tile or panel (or x-card, card--x); FAIL on a card inside a card'
+hint = 'use a table, a list or plain sections; one level of container at most'
+
+[[rule]]
+id = 'inconsistent-spacing'
+severity = 'WARN/FAIL'
+threshold = 'distinct margin, padding and gap lengths (px, rem, em; 0 ignored): WARN above 8, FAIL above 14'
+hint = 'pick a spacing scale (for example 4, 8, 16, 24, 32 px) and use only those values'
+
+[[rule]]
+id = 'too-many-type-sizes'
+severity = 'WARN'
+threshold = 'WARN above 6 distinct font sizes'
+hint = 'use a type scale of 4 to 6 sizes: body, small, and two or three heading sizes'
+
+[[rule]]
+id = 'too-many-colors'
+severity = 'WARN'
+threshold = 'WARN above 12 distinct hex, rgb() or hsl() colors'
+hint = 'define a few color roles (text, muted, surface, border, one accent, status) and use only those'
+
+[[rule]]
+id = 'tiny-text'
+severity = 'FAIL'
+threshold = 'FAIL on an HTML font size below 12px (rem and em counted at 16px, pt at 4/3 px)'
+hint = 'body text 16px, small text no smaller than 12px'
+
+[[rule]]
+id = 'heavy-shadow'
+severity = 'WARN'
+threshold = 'WARN on a box-shadow blur of 20px or more, or more than 4 distinct box-shadows'
+hint = 'use a border or a single small shadow (blur under 8px), or none'
+
+[[rule]]
+id = 'placeholder-copy'
+severity = 'FAIL'
+threshold = 'FAIL on Lorem ipsum, John Doe, Jane Doe, Acme, example@ in text or attributes (code and pre excepted)'
+hint = 'use the real content, or a label that says what goes there'
+
+[[rule]]
+id = 'fake-dashboard'
+severity = 'WARN'
+threshold = 'WARN on a change like +12% or an arrow and a percent with no period, baseline or source word nearby'
+hint = 'say compared with what and over which period, and where the number comes from; or remove it'
+
+[[rule]]
+id = 'svg-tiny-text'
+severity = 'WARN'
+threshold = 'WARN on SVG text below 11 user units (attribute, style, inherited or class rule)'
+hint = '11 units is the floor at 1:1 scale; check the rendered size with figlint'
+
+[[rule]]
+id = 'label-collision'
+severity = 'WARN'
+threshold = 'WARN when two SVG text boxes overlap, estimated as 0.55 em per character'
+hint = 'move one label or shorten it; confirm with figlint, which measures real glyphs'
+
+[[rule]]
+id = 'diagram-effects'
+severity = 'WARN'
+threshold = 'WARN on a gradient fill or a drop-shadow or blur filter on an SVG shape'
+hint = 'flat fill and a 1px stroke; depth carries no information in a diagram'
+
+[[rule]]
+id = 'rainbow-palette'
+severity = 'WARN'
+threshold = 'WARN above 8 distinct SVG fill colors'
+hint = 'use grey plus one or two colors that carry a stated meaning'
+
+[[rule]]
+id = 'unlabeled-arrow'
+severity = 'WARN'
+threshold = 'WARN on a line or path with marker-end and no text within 60 units of its midpoint'
+hint = '''label the arrow with what flows or what happens: 'HTTPS request', 'writes rows''''
+
+[regex.EMOJI]
+pattern = '[🀀-🫿☀-☄☇-✒✔✖✘-➿⭐⭕⬛⬜⏩-⏺⌚⌛‼⁉️]'
+flags = ''
+
+[regex.GRADIENT]
+pattern = '(?:repeating-)?(?:linear|radial|conic)-gradient\('
+flags = 'i'
+
+[regex.COLOR]
+pattern = '#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?)\([^)]*\)'
+flags = 'i'
+
+[regex.LENGTH]
+pattern = '(?<![\w.#-])(-?\d*\.?\d+)(px|rem|em|pt)\b'
+flags = 'i'
+
+[regex.KPI]
+pattern = '(?<![\w.%])(?:[+−–-]|[↑↓▲▼↗↘]\s?)\d{1,3}(?:[.,]\d+)?\s?%'
+flags = ''
+
+[regex.CONTEXT]
+pattern = '\b(?:vs\.?|versus|since|from|compared|than|last|previous|prior|baseline|source|week|weekly|month|monthly|quarter|quarterly|year|yearly|annual|yoy|mom|wow|q[1-4]|(?:19|20)\d\d|day|daily|hour|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\w*'
+flags = 'i'
+
+[regex.PLACEHOLDER]
+pattern = 'lorem ipsum|\bjohn doe\b|\bjane doe\b|\bacme\b|\bexample@'
+flags = 'i'
+
+[regex.MARKER]
+pattern = 'unschmuck-ok[:\-]\s*([\w ,-]+)'
+flags = ''
+
+[regex.CARD_TOKEN]
+pattern = '^(?:[a-z0-9]+-)?(?:card|tile|panel)(?:--[\w-]+)?$'
+flags = 'i'
+
+[regex.SPACING_PROP]
+pattern = '^(?:margin|padding)(?:-(?:top|right|bottom|left|inline|block)(?:-start|-end)?)?$|^(?:gap|row-gap|column-gap|grid-gap|grid-row-gap|grid-column-gap)$'
+flags = ''

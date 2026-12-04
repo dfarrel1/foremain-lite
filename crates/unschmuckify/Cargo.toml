@@ -1,0 +1,40 @@
+[package]
+name = "unschmuckify"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+license = "MIT OR Apache-2.0"
+description = "The six unschmuckify checkers (prose, documents, pages, code, designs, generated text) in one binary and one .wasm"
+
+[lib]
+crate-type = ["rlib"]
+
+[[bin]]
+name = "unschmuckify"
+path = "src/main.rs"
+
+# Development commands: build the page and the per-skill .wasm.gz files, parity, the trigger test.
+[[bin]]
+name = "unschmuckify-dev"
+path = "src/dev/main.rs"
+required-features = ["dev"]
+
+# One feature per checker, so a skill's .wasm carries only the checkers it runs.
+[features]
+default = ["all"]
+all = ["check", "check-doc", "check-page", "check-code", "check-design", "check-generated"]
+check = []
+check-doc = []
+check-design = ["check-doc"]
+check-generated = ["check"]
+check-page = ["check"]
+check-code = ["dep:rustpython-parser"]
+dev = ["all", "dep:flate2"]
+
+[dependencies]
+fancy-regex = "=0.21.0"
+serde = "=1.0.229"
+serde_json = { version = "=1.0.154", features = ["preserve_order"] }
+rustpython-parser = { version = "=0.4.0", default-features = false, features = ["full-lexer", "num-bigint"], optional = true }
+basic-toml = "=0.1.10"
+flate2 = { version = "=1.1.11", optional = true }

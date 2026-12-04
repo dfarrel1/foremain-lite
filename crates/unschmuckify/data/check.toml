@@ -1,0 +1,368 @@
+# The prose checker (check). Rule patterns are Python-style regexes, matched case-insensitively and
+# multi-line (re.I | re.M); write (?-i:...) for a case-sensitive part. A named group h marks the part to report.
+# Regex flags: i (ignore case), m (^ and $ at each line), s (. matches newline). See ../README.md.
+
+help = '''
+Check a draft for the writing habits in references/catalog.md.
+
+Usage:
+  check FILE [FILE ...]      Markdown or plain text; .html and .htm files are read as HTML
+  check -                    read standard input
+  check --strict FILE        treat warnings as failures too
+  check --all FILE           show every WARN (the default shows the first 10 and a count)
+  UNSCHMUCKIFY=off check ... skip: prints one line and exits 0 (for trusted or throughput work)
+  check --list               print every rule: id, severity, catalog entry, fix hint
+
+Each hit prints  path:line: SEVERITY rule-id "matched text" -> fix hint
+  FAIL  the habit is present; rewrite the sentence before the text ships.
+  WARN  often the habit; read the sentence and keep it only if it is the plain way to say the fact.
+
+Exit status: 0 when nothing FAILs (with --strict: nothing at all), 1 when something does, 2 on a usage error.
+
+Not checked (so that examples and quotations can be shown):
+  Markdown: fenced code, `inline code`, lines starting "Bad:" or "Before:", and "> " quotation lines.
+  HTML: <code> <pre> <kbd> <samp> <q> <blockquote> <del> <s> <script> <style>, and any element whose
+  class includes "bad" or "example".
+  Markdown YAML front matter (the --- block at the top) is metadata and is not checked.
+  Any line carrying the marker  unschmuck-ok: <rule-id>  is exempt from that rule only.'''
+
+[settings]
+WARN_CAP = 10
+
+# Tags the HTML reader skips (their text is not checked), treats as blocks, or knows are empty.
+[html]
+skip = ['blockquote', 'code', 'del', 'kbd', 'pre', 'q', 's', 'samp', 'script', 'style', 'template']
+block = [
+  'article',
+  'aside',
+  'body',
+  'br',
+  'caption',
+  'dd',
+  'details',
+  'div',
+  'dt',
+  'figcaption',
+  'figure',
+  'footer',
+  'h1',
+  'h2',
+  'h3',
+  'h4',
+  'h5',
+  'h6',
+  'header',
+  'hr',
+  'li',
+  'main',
+  'nav',
+  'ol',
+  'p',
+  'section',
+  'summary',
+  'table',
+  'td',
+  'th',
+  'title',
+  'tr',
+  'ul',
+]
+void = ['area', 'base', 'br', 'col', 'hr', 'img', 'input', 'link', 'meta', 'source', 'wbr']
+
+[[rule]]
+id = 'not-x-but-y'
+severity = 'FAIL'
+pattern = '''\b(?:it'?s|it is|this is|that'?s|that is|this isn'?t|it isn'?t|that isn'?t|is|was|are|were)\s+not\s+(?:just|only|merely|simply|really|about|a|an|the)\b[^.;:!?\n]{0,60}?[,;:—–]\s*(?:but\s+|it'?s\b|it is\b|this is\b|that'?s\b|they'?re\b|rather\b)'''
+hint = 'state the claim directly; drop the denied alternative nobody proposed'
+
+[[rule]]
+id = 'not-x-but-y'
+severity = 'FAIL'
+pattern = '''\b(?:isn'?t|aren'?t|wasn'?t|is not|are not|was not)\s+(?:just\s+|only\s+|merely\s+|really\s+)?(?:about\s+)?[^.;:!?\n]{1,50}?(?<!\byet)(?:,|\s*[—–]|\s--)\s*(?:it'?s|it is|they'?re|they are|this is|that'?s)\s+(?:about\s+)?\w'''
+hint = 'state the claim directly; drop the denied alternative nobody proposed'
+
+[[rule]]
+id = 'not-x-but-y'
+severity = 'WARN'
+pattern = '''\b(?:isn'?t|aren'?t|wasn'?t|is not|are not|was not)\s+(?:just\s+|only\s+|merely\s+|really\s+)?(?:about\s+)?(?:a|an|the)\s[^.;:!?\n]{1,50}?(?<!\byet)[.;]\s*(?:it'?s|it is|they'?re|they are|this is)\s+(?:about\s+)?(?:a|an|the)\b'''
+hint = 'if nobody claimed the denied version, state only the real one'
+
+[[rule]]
+id = 'not-x-but-y'
+severity = 'FAIL'
+pattern = '\bnot (?:just|only|merely|simply) [^.;!?\n]{1,60}?,?\s+but(?: also)?\b'
+hint = 'state what it is; "not only X but Y" pads one claim into two'
+
+[[rule]]
+id = 'not-x-but-y'
+severity = 'FAIL'
+pattern = '\s[—–]\s*not\s+(?:the |a |an |just |only )?[^.;!?\n—–]{1,40}(?:[.!?]|\s[—–])'
+hint = 'state what it is; the dash-and-negation tacks on a denial nobody needed'
+
+[[rule]]
+id = 'not-x-but-y'
+severity = 'FAIL'
+pattern = '\bless about [^.;!?\n]{1,40}? (?:and )?more about\b'
+hint = 'say what it is about'
+
+[[rule]]
+id = 'not-x-but-y'
+severity = 'FAIL'
+pattern = '''\bthe (?:question|problem|issue|point|answer|real \w+) (?:isn'?t|is not|was not|wasn'?t) [^.;!?\n]{1,50}?[,;:.—–]\s*(?:it'?s|it is|it was|but)\b'''
+hint = 'state the question or problem itself'
+
+[[rule]]
+id = 'not-x-but-y'
+severity = 'FAIL'
+pattern = '\bno [^.!?\n]{1,30}\.\s+no [^.!?\n]{1,30}\.\s+(?:just|only)\b'
+hint = '"No X. No Y. Just Z." is a slogan; state what it does'
+
+[[rule]]
+id = 'agree-then-push-back'
+severity = 'FAIL'
+pattern = '''\b(?:i (?:agree|take the point|see the point|see where you'?re coming from)|you'?re (?:right|correct)|fair point|good point|that'?s fair|that'?s a fair point|valid point)[^.!?\n]{0,120}?\b(?:but|however|though)\b'''
+hint = 'drop the concession; state your position and the fact behind it'
+
+[[rule]]
+id = 'agree-then-push-back'
+severity = 'FAIL'
+pattern = '''\b(?:i (?:would|'d|have to|need to|want to|must|will|'ll) |let me |gently |respectfully )push back\b'''
+hint = 'say what is wrong and why, in one sentence'
+
+[[rule]]
+id = 'agree-then-push-back'
+severity = 'WARN'
+pattern = '\bpush(?:ing)? back (?:on|against)\b'
+hint = 'say what you disagree with and why'
+
+[[rule]]
+id = 'agree-then-push-back'
+severity = 'FAIL'
+pattern = '\brespectfully disagree\b'
+hint = 'say what is wrong and why'
+
+[[rule]]
+id = 'fake-balance'
+severity = 'FAIL'
+pattern = '(?:^|[.;:!?]\s+|\n\s*|\bbut\s+|\band\s+)(?P<h>that said|that being said|with that said|having said that|all that said)\b'
+hint = 'the pivot cancels the sentence before it; keep the one you mean'
+
+[[rule]]
+id = 'fake-balance'
+severity = 'WARN'
+pattern = '''\b(?:on the other hand|there are pros and cons|pros and cons on both sides|both approaches have (?:their )?merits|each (?:approach|option) has (?:its|their) (?:merits|trade-?offs|pros and cons)|no one-size-fits-all|it depends on your (?:needs|use case|situation)|ultimately,? it'?s up to you|there'?s no right answer|reasonable people (?:can|may) disagree)\b'''
+hint = 'if one option is better for this reader, say which and why'
+
+[[rule]]
+id = 'signpost-filler'
+severity = 'FAIL'
+pattern = '''\b(?:it'?s|it is) (?:also )?(?:worth|important to|crucial to|essential to) (?:noting|note|mentioning|mention|pointing out|highlighting|remembering|keeping in mind)\b|\bworth (?:noting|mentioning|flagging|highlighting)\b|\bimportant(?:ly)? to (?:note|remember|understand)\b'''
+hint = 'delete the frame and state the fact'
+
+[[rule]]
+id = 'signpost-filler'
+severity = 'FAIL'
+pattern = '(?:^|[.!?]\s+|\n\s*)(?P<h>(?:importantly|notably|crucially|interestingly|significantly),)'
+hint = 'delete the adverb; if it matters, the fact shows it'
+
+[[rule]]
+id = 'signpost-filler'
+severity = 'FAIL'
+pattern = '''\b(?:let'?s|let us|we'?ll|i'?ll) (?:dive|delve|dig|jump) (?:in|into|deeper)\b|\bdeep dive\b|\blet'?s (?:break (?:it|this|that) down|unpack (?:this|that|it)|take a (?:closer )?look)\b|\blet me (?:walk you through|break (?:it|this) down|explain)\b|\bwithout further ado\b|\bin today'?s (?:fast-paced|rapidly|ever)\b|\bat the end of the day\b|\bneedless to say\b|\bit goes without saying\b|\bfirst and foremost\b|\bwhen it comes to\b'''
+hint = 'start with the content itself'
+
+[[rule]]
+id = 'sycophancy'
+severity = 'FAIL'
+pattern = '''\b(?:great|good|excellent|fantastic|interesting|insightful|thoughtful) (?:question|point|catch|idea|observation)\b|\byou'?re (?:absolutely|totally|completely|so) (?:right|correct)\b|\byou'?re right to\b|\bwhat a (?:great|fantastic|wonderful)\b|\bi (?:love|really like) (?:this|that|your)\b|\b(?:i'?d be|i am|i'?m) (?:happy|glad|delighted) to help\b|\bhappy to help\b|(?:^|\n)\s*(?P<h>(?:certainly|absolutely|of course|sure thing|great)[!,.])'''
+hint = 'delete it and answer'
+
+[[rule]]
+id = 'tricolon'
+severity = 'WARN'
+pattern = '\b(fast|quick|simple|easy|clean|clear|concise|robust|reliable|scalable|secure|flexible|powerful|efficient|intuitive|elegant|seamless|maintainable|modular|resilient|consistent|accessible|lightweight|modern|transparent|safe|stable|performant|extensible|portable|predictable|readable|testable|user-friendly),\s+(\w+(?:-\w+)?),?\s+and\s+(\w+(?:-\w+)?)\b'
+hint = 'keep the one property that is true and measured, with the number'
+
+[[rule]]
+id = 'restating-summary'
+severity = 'FAIL'
+pattern = '\b(?:in summary|in conclusion|to summari[sz]e|to sum (?:it )?up|to recap|in a nutshell|all in all|the bottom line is|the long and short of it|tl;?dr)\b|\bin other words\b|\bput (?:simply|another way)\b'
+hint = 'delete the restatement; if the first version was unclear, rewrite it'
+
+[[rule]]
+id = 'restating-summary'
+severity = 'WARN'
+pattern = '(?:^|\n|[.!?]\s+)(?P<h>(?:in short|overall|ultimately|essentially|simply put),)'
+hint = 'check that the sentence adds something the text has not said'
+
+[[rule]]
+id = 'closing-zinger'
+severity = 'FAIL'
+pattern = '''\b(?:which is (?:exactly )?the point|and that'?s the point|that'?s the whole point|simple as that|no more,? no less|end of story|full stop|with extra steps|and that'?s (?:it|the trick|the magic)|that'?s the (?:magic|trick|beauty|lesson)|the takeaway|key takeaways?|the lesson here)\b'''
+hint = 'stop after the last fact'
+
+[[rule]]
+id = 'closing-offer'
+severity = 'FAIL'
+pattern = '''\b(?:i )?hope (?:this|that|it) helps\b|\blet me know if (?:you|there)\b|\bfeel free to\b|\bdon'?t hesitate to\b|\bhappy coding\b|\bhope you find\b|\bif you have any (?:other |further )?questions\b'''
+hint = 'stop after the last fact'
+
+[[rule]]
+id = 'decision-theater'
+severity = 'FAIL'
+pattern = '''\b(?:your call|up to you|(?:i'?ll|i will|i'?d) leave (?:that|this|it|the (?:choice|decision)) (?:to|up to|with) you|which (?:would you prefer|do you prefer|option do you want|one do you want)|how would you like (?:me )?to (?:proceed|handle)|let me know (?:which|whether|how) you)\b|\((?:recommended)\)|\(\w\) (?:is )?recommended\b|★'''
+hint = 'decide, do it, report it; ask only what the reader alone can answer (money, people, policy, an irreversible act)'
+
+[[rule]]
+id = 'needless-question'
+severity = 'FAIL'
+pattern = '''\b(?:want me to|do you want me to|would you like me to|shall i|should i (?:go ahead|proceed|also|continue|start)|happy to (?:also )?\w+ if you(?:'d)? (?:like|want)|i can (?:also )?\w+ if you(?:'d)? (?:like|want))\b'''
+hint = 'if it is part of the task, do it; if not, say in one line that it is not done'
+
+[[rule]]
+id = 'safety-theater'
+severity = 'FAIL'
+pattern = '''\b(?:out of an abundance of caution|(?:just )?to be (?:on the )?safe(?: side)?|to err on the side of caution|i (?:didn'?t|did not|don'?t|do not) want to risk\b[^.!?\n]{0,40}|better safe than sorry|(?:could|might|may) (?:potentially )?(?:be )?(?:risky|dangerous|destructive|have unintended consequences)|proceed with caution|i'?m (?:hesitant|wary|cautious) (?:to|about)|(?:a|some) (?:potential )?risk (?:here|involved))'''
+hint = 'name the specific failure, what it breaks and how likely it is; then act or ask the one question that settles it'
+
+[[rule]]
+id = 'performed-rigor'
+severity = 'FAIL'
+pattern = '''(?:^|[.!?;:]\s+|\n\s*|\(\s*|\band\s+|\bbut\s+)(?P<h>honestly|frankly|candidly|truthfully)\b|\b(?:honestly|frankly|candidly|truthfully)(?=,)|\b(?:to be (?:precise|clear|fair|honest|frank|transparent|exact|candid|upfront)|in all honesty|full disclosure|in the interest of (?:full )?(?:disclosure|transparency)|let me be (?:clear|precise|honest|careful|direct|blunt|upfront)|i (?:want|need) to be (?:upfront|transparent|honest|clear|careful|precise)|strictly speaking|for what it'?s worth|the honest (?:answer|version|truth)|if i'?m being honest|i'?ll be (?:honest|blunt|direct)|worth being precise)\b'''
+hint = 'delete the announcement; show precision with a number, a source or a file:line'
+
+[[rule]]
+id = 'self-praise'
+severity = 'FAIL'
+pattern = '\bi (?:carefully|thoroughly|meticulously|rigorously|methodically|painstakingly|diligently)\b|\b(?:careful|thorough|meticulous|rigorous|comprehensive|exhaustive|in-depth|deep) (?:review|analysis|audit|investigation|check|look|examination|testing)\b|\bi (?:was|have been|tried to be) (?:careful|thorough|rigorous)\b|\bi took (?:great |extra )?care\b|\bleft no stone unturned\b'
+hint = 'replace the adjective with what was checked and the result'
+
+[[rule]]
+id = 'passive-evasion'
+severity = 'FAIL'
+pattern = '\b(?:mistakes|errors|changes|decisions) (?:were|have been) made\b|\bit (?:was|has been|is|had been) (?:decided|determined|felt|agreed|recommended|suggested|believed|noted|observed|found|considered|thought) (?:that|to)\b'
+hint = 'name who did it: "I decided", "the test found"'
+
+[[rule]]
+id = 'heres-the-thing'
+severity = 'FAIL'
+pattern = '''\bhere'?s (?:the thing|the kicker|the deal|the catch|the twist|the problem|the rub|what (?:matters|happened|you need to know|is interesting|'?s interesting)|why (?:it|this|that) matters)\b|\bthe kicker\b|\bplot twist\b|\bspoiler(?: alert)?:|\bthe punchline\b|(?:^|\n|[.!?]\s+)the (?:result|answer|catch|kicker|problem|fix|truth|reason|twist|upshot|short answer)\?|(?:^|\n|[.!?]\s+)(?:why does (?:this|that|it) matter|what does (?:this|that) mean|so what|the best part)\?|\bguess what\b'''
+hint = 'state the fact; no wind-up'
+
+[[rule]]
+id = 'apology-loop'
+severity = 'FAIL'
+pattern = '''\b(?:i apologi[sz]e|my apologies|i'?m (?:so |very |really )?sorry|sorry (?:about|for) (?:that|the)|that was (?:a |an )?(?:serious |significant |big |careless )?(?:error|mistake|oversight) on my part|i should have (?:checked|caught|known|verified|noticed))\b'''
+hint = 'state the correction: "Corrected: X, not Y"'
+
+[[rule]]
+id = 'slop-vocabulary'
+severity = 'WARN'
+pattern = '\b(?:delv(?:e|es|ed|ing)|tapestry|testament to|seamless(?:ly)?|robust|leverag(?:e|es|ed|ing)|elevat(?:e|es|ing)|unlock(?:s|ing)?|empower(?:s|ing)?|game[- ]chang(?:er|ing)|cutting[- ]edge|ever[- ]evolving|rapidly evolving|landscape|realm|multifaceted|holistic|synerg(?:y|ies)|paradigm|pivotal|intricate|embark(?:s|ing)?|foster(?:s|ing)?|harness(?:es|ing)?|streamlin(?:e|es|ed|ing)|vibrant|bustling|showcas(?:e|es|ing)|navigat(?:e|ing) the (?:complexities|landscape|world)|in the realm of|a myriad of|plethora|supercharg(?:e|es|ed|ing)|best[- ]in[- ]class|world[- ]class|nuanced|underscore[sd]?|crucial|vital)\b'
+hint = 'use the plain word, or say what the thing does'
+
+[[rule]]
+id = 'weak-words'
+severity = 'WARN'
+pattern = '\b(?:simply|just|easily|obviously|clearly|basically|actually|really|very|quite|extremely|incredibly|truly|literally|essentially|totally)\b'
+hint = 'delete it; Google and Microsoft both list these as words that add nothing or talk down'
+
+[[rule]]
+id = 'wordy-phrase'
+severity = 'WARN'
+pattern = '\b(?:in order to|due to the fact that|at this point in time|for the purpose of|in the event that|is able to|are able to|has the ability to|a number of|the fact that|prior to|utili[sz](?:e|es|ed|ing|ation)|make a decision|perform an? (?:analysis|review|check)|conduct an? (?:review|analysis)|provide assistance|give consideration to|take into consideration|with regard to|with respect to)\b'
+hint = 'use the short form: to, because, now, if, can, some, before, use, decide, analyze, help, about'
+
+[[rule]]
+id = 'pre-announce'
+severity = 'WARN'
+pattern = '''(?:^|\n|[.!?]\s+)(?:in this (?:section|document|guide|article|post|reply)|this (?:section|document|guide) (?:will )?(?:describes?|explains?|covers?|walks)|let me (?:start|begin) by|before we (?:begin|start)|i'?ll (?:now|start by|begin by)|below (?:is|are) (?:a|an|the|some)|here (?:is|are) (?:a|an|the|some) (?:summary|breakdown|overview|quick))'''
+hint = 'delete the announcement and give the content'
+
+[[rule]]
+id = 'there-is'
+severity = 'WARN'
+pattern = '(?:^|\n|[.!?]\s+)(?P<h>there (?:is|are|was|were)) '
+hint = 'start with the real subject: "Three tests fail", not "There are three tests that fail"'
+
+[[rule]]
+id = 'chatbot-disclaimer'
+severity = 'FAIL'
+pattern = '''\bas an ai(?: language model| assistant| model)?\b|\bi'?m (?:just )?an ai\b|\bas a large language model\b|\bmy (?:training data|knowledge cutoff)\b'''
+hint = 'delete the disclaimer; state what was checked and what was not'
+
+[[rule]]
+id = 'email-opener'
+severity = 'FAIL'
+pattern = '''\bi hope (?:this|my) (?:email|message|note) finds you well\b|\bi hope you(?:'re| are) (?:doing )?well\b|\bhope you(?:'re| are) having a (?:great|good|wonderful) (?:day|week)\b'''
+hint = 'start with the request or the news'
+
+[[rule]]
+id = 'emoji-decoration'
+severity = 'WARN'
+pattern = '[\U0001F300-\U0001FAFF\u2600-\u27BF\u2B50\u2B06\u2194-\u21FF]'
+hint = 'delete the emoji; a heading or a list item carries its meaning in words'
+
+[[rule]]
+id = 'title-case-heading'
+severity = 'WARN'
+pattern = '^#{1,6}\s+(?-i:\S.*?\s(?:And|Or|For|To|Of|In|On|With|Your|Into|Is|A|An|The|Vs)\s[A-Z])'
+hint = 'use sentence case: capitalize the first word and proper nouns only'
+
+[[rule]]
+id = 'colon-title'
+severity = 'WARN'
+pattern = '^#{1,6}\s+(?:[^:\n]{3,60}:\s+(?-i:(?:A|An|The|How|Why|What|Your|Everything)\s)|(?-i:[A-Z][a-z]+ing\s+[A-Z][\w-]*[^:\n]{0,40}:))'
+hint = '''name the subject in plain words; drop the 'X: A Y of Z' subtitle'''
+
+[[rule]]
+id = 'formal-connective'
+severity = 'WARN'
+pattern = '(?:^|[.!?]\s+)(?:furthermore|moreover|additionally|in addition|notably),'
+hint = 'delete the connective, or say how the sentences relate: because, so, but'
+
+[[rule]]
+id = 'suspense-pivot'
+severity = 'FAIL'
+pattern = '''\blet that sink in\b|\bthe real (?:question|problem|issue|story) (?:is|begins|here)\b|\bhere'?s (?:what|the part) (?:nobody|no one)\b|\b(?:the part|what) (?:nobody|no one) (?:talks|is talking|seems to be talking) about\b|\bhere'?s the (?:breakdown|kicker|catch|deal)\b|\blet'?s unpack\b|\bthat'?s where (?:the real|things get)\b'''
+hint = 'state the fact; the reader decides what is surprising'
+
+[[rule]]
+id = 'whether-youre'
+severity = 'WARN'
+pattern = '''\bwhether you'?re (?:a |an )?(?:beginner|novice|newcomer|seasoned|experienced|pro|expert|developer|student|small business)\b'''
+hint = 'name the reader the text is for, or drop the clause'
+
+[[rule]]
+id = 'claude-tics'
+severity = 'WARN'
+pattern = '\bgenuinely\b|\bquietly\b|\bsmoking gun\b|\bsharpens? the (?:framing|argument|point|picture)\b|\bhonest caveat\b|\bworth (?:stating|saying) plainly\b|\bin service of\b'
+hint = 'delete the word, or replace it with the fact it stands for'
+
+[[rule]]
+id = 'bold-lead-in'
+severity = 'WARN'
+pattern = '^\s*(?:[-*+]|\d+\.)\s+\*\*[^*\n]{1,60}?:?\*\*:?\s+\S'
+hint = 'write the item as a sentence; keep bold for a term the reader must find again'
+
+[[rule]]
+id = 'exclamation'
+severity = 'WARN'
+pattern = '''\w!(?=[\s\"')\]]|$)'''
+hint = 'end the sentence with a period; let the fact carry the weight'
+
+[regex.HEDGES]
+pattern = '''\b(?:might|could|possibly|potentially|perhaps|arguably|somewhat|probably|likely|seems?|seemingly|appears? to|in some cases|to some (?:extent|degree)|generally|typically|i think|i believe|i suspect|it'?s possible that|sort of|kind of|more or less|in a sense|in some sense|may)\b'''
+flags = ''
+
+[regex.SENT_END]
+pattern = '''(?<=[.!?])[\"')\]]*\s+(?=[A-Z0-9\"'(\[])|\n(?=\s*(?:[-*+]|\d+\.)\s)'''
+flags = ''
+
+[regex.TOKEN]
+pattern = '[A-Za-z0-9][A-Za-z0-9-]*[A-Za-z0-9]|[A-Za-z0-9]'
+flags = ''
+
+[regex.CODE]
+pattern = '^[A-Za-z]{1,2}-?[0-9]{1,4}$'
+flags = ''

@@ -1,0 +1,512 @@
+# The code checker (check-code). c_rule entries are matched over whole files of the C-like languages
+# (js, ts, go, rs, java, kotlin, swift, c, zig); each needs only an id, severity, pattern and flags.
+# Regex flags: i (ignore case), m (^ and $ at each line), s (. matches newline). See ../README.md.
+
+help = '''
+Check source code for the LLM coding habits in references/code.md.
+
+Usage:
+  check-code FILE|DIR [FILE|DIR ...]   Python is read with ast; js/ts/go/rs/sh/java/kt/swift/rb/c/zig by pattern;
+                                       also CI YAML, Dockerfile, requirements*.txt, pyproject.toml, package.json,
+                                       Cargo.toml and config files (.json .toml .ini .cfg .conf .env)
+  check-code --strict FILE|DIR         treat warnings as failures too
+  check-code --all FILE|DIR            print every WARN (by default at most 10 are shown)
+  check-code --list                    print every rule: id, severity, fix hint
+
+Environment: UNSCHMUCKIFY=off skips the check (prints one line, exits 0, reads no file). "on" and
+"final-only" (the default) run it; they only change when agents call it.
+
+Output is hits only. Each hit prints  path:line: SEVERITY rule-id "matched text" -> fix hint
+(the match is at most 60 characters; no other input text is echoed). Every FAIL is printed.
+  FAIL  the habit is present; fix it before the code is committed.
+  WARN  often the habit; read the line and keep it only if it is the plain way to write it.
+After each argument:  check-code: PASS|FAIL <path>: N fail, M warn
+
+Exit status: 0 when nothing FAILs (with --strict: nothing at all), 1 when something does, 2 on a usage error.
+
+Skipped: vendor/, third_party/, node_modules/, .git/, build output, virtualenvs, minified files, and files marked
+generated ("Code generated", "DO NOT EDIT", "@generated" in the first lines).
+Any line carrying the marker  unschmuck-ok: <rule-id>  is exempt from that rule on that line.'''
+
+[settings]
+MAX_WARN = 10
+SKIP_DIRS = [
+  '.git',
+  '.mypy_cache',
+  '.next',
+  '.tox',
+  '.venv',
+  '__pycache__',
+  'build',
+  'dist',
+  'node_modules',
+  'target',
+  'third_party',
+  'vendor',
+  'venv',
+]
+LOCKFILES = [
+  'cargo.lock',
+  'composer.lock',
+  'gemfile.lock',
+  'go.sum',
+  'package-lock.json',
+  'pipfile.lock',
+  'pnpm-lock.yaml',
+  'poetry.lock',
+  'uv.lock',
+  'yarn.lock',
+]
+CONFIG_EXT = ['.cfg', '.conf', '.env', '.ini', '.json', '.properties', '.toml']
+STOP = ['a', 'all', 'an', 'and', 'as', 'at', 'be', 'by', 'each', 'for', 'from', 'in', 'into', 'is', 'it', 'new', 'now', 'of', 'on', 'or', 'our', 'that', 'the', 'then', 'this', 'to', 'we', 'with']
+BROAD = ['BaseException', 'Exception']
+LOGGERS = ['LOG', 'LOGGER', '_log', '_logger', 'log', 'logger', 'logging', 'warnings']
+BENIGN = [
+  '[',
+  '[[',
+  'cd',
+  'cmp',
+  'command',
+  'diff',
+  'docker',
+  'egrep',
+  'false',
+  'grep',
+  'hash',
+  'kill',
+  'killall',
+  'ls',
+  'mkdir',
+  'open',
+  'pgrep',
+  'pidof',
+  'pkill',
+  'podman',
+  'popd',
+  'pushd',
+  'readlink',
+  'rm',
+  'rmdir',
+  'stat',
+  'test',
+  'tput',
+  'trap',
+  'true',
+  'type',
+  'umount',
+  'unlink',
+  'wait',
+  'which',
+  'xdg-open',
+]
+HEALTH_PATH = '/(?:health|healthz|healthcheck|health-check|ready|readyz|livez|live)'
+UNPINNED_REF = '(?:main|master|HEAD|head|dev|develop|development|trunk|latest|nightly|edge)'
+HANDLER_WORDS = [
+  'Content',
+  'Context',
+  'Fprint',
+  'Fprintf',
+  'Fprintln',
+  'H',
+  'Header',
+  'HttpResponse',
+  'JSON',
+  'NoContent',
+  'Ok',
+  'Request',
+  'Response',
+  'ResponseWriter',
+  'Set',
+  'StatusNoContent',
+  'StatusOK',
+  'String',
+  'Type',
+  'Write',
+  'WriteHeader',
+  '_',
+  'application',
+  'async',
+  'await',
+  'body',
+  'byte',
+  'c',
+  'code',
+  'ctx',
+  'e',
+  'echo',
+  'end',
+  'err',
+  'fmt',
+  'func',
+  'function',
+  'gin',
+  'header',
+  'http',
+  'json',
+  'new',
+  'next',
+  'ok',
+  'plain',
+  'r',
+  'reply',
+  'req',
+  'request',
+  'res',
+  'response',
+  'return',
+  'send',
+  'sendStatus',
+  'set',
+  'status',
+  'text',
+  'true',
+  'type',
+  'w',
+  'write',
+  'writeHead',
+]
+DUP_WINDOW = 8
+
+[settings.LANG]
+'.py' = 'py'
+'.js' = 'c'
+'.jsx' = 'c'
+'.ts' = 'c'
+'.tsx' = 'c'
+'.mjs' = 'c'
+'.cjs' = 'c'
+'.go' = 'c'
+'.rs' = 'c'
+'.java' = 'c'
+'.kt' = 'c'
+'.swift' = 'c'
+'.c' = 'c'
+'.h' = 'c'
+'.cc' = 'c'
+'.cpp' = 'c'
+'.zig' = 'c'
+'.sh' = 'sh'
+'.bash' = 'sh'
+'.zsh' = 'sh'
+'.rb' = 'sh'
+
+[[rule]]
+id = 'swallowed-error'
+severity = 'FAIL/WARN'
+hint = 'handle the error, return it, or catch the one exception you expect and say why it is safe'
+
+[[rule]]
+id = 'log-and-rethrow'
+severity = 'WARN'
+hint = 'log or rethrow, not both; the caller that handles it logs it once'
+
+[[rule]]
+id = 'narrating-comment'
+severity = 'WARN'
+hint = 'delete the comment, or say why the code does this'
+
+[[rule]]
+id = 'session-comment'
+severity = 'WARN'
+hint = 'say why the code is this way in terms a reader can check; the conversation is gone'
+
+[[rule]]
+id = 'apology-comment'
+severity = 'FAIL'
+hint = 'fix the code, or state the known limit and its trigger plainly'
+
+[[rule]]
+id = 'vcs-comment'
+severity = 'WARN'
+hint = 'say why the value is what it is, or delete the comment; git keeps the history'
+
+[[rule]]
+id = 'dead-flag'
+severity = 'FAIL/WARN'
+hint = 'delete the dead branch, flag or commented-out code; git keeps the history'
+
+[[rule]]
+id = 'placeholder'
+severity = 'FAIL/WARN'
+hint = 'write the code, or leave the region unchanged'
+
+[[rule]]
+id = 'needless-abstraction'
+severity = 'WARN'
+hint = 'use the concrete class or call the function directly until a second use exists'
+
+[[rule]]
+id = 'over-configuration'
+severity = 'WARN'
+hint = 'keep the parameters a caller sets today; add one when a caller needs it'
+
+[[rule]]
+id = 'defensive-impossible'
+severity = 'WARN'
+hint = 'delete the check; the value cannot be None or the wrong type here'
+
+[[rule]]
+id = 'print-debug'
+severity = 'WARN'
+hint = '''delete the debug output, or use the module's logger at debug level'''
+
+[[rule]]
+id = 'hollow-test'
+severity = 'WARN'
+hint = 'assert on the behavior, with real collaborators where you can'
+
+[[rule]]
+id = 'silenced-test'
+severity = 'WARN'
+hint = 'fix the cause, or report the failing test plainly'
+
+[[rule]]
+id = 'filler-docstring'
+severity = 'WARN'
+hint = 'say what it takes, returns and raises'
+
+[[rule]]
+id = 'decorated-log'
+severity = 'WARN'
+hint = 'plain text with the numbers: log.info("import started: %d files", n)'
+
+[[rule]]
+id = 'vague-error'
+severity = 'WARN'
+hint = 'say what failed, on which input, and what the reader can do about it'
+
+[[rule]]
+id = 'test-weakening'
+severity = 'FAIL/WARN'
+hint = 'fix the code or the test; a skip, a loosened assert or a step that cannot fail ships the defect'
+
+[[rule]]
+id = 'sleep-in-test'
+severity = 'WARN'
+hint = 'wait for the condition (poll it with a deadline, or await the event), not for a fixed time'
+
+[[rule]]
+id = 'retry-masking'
+severity = 'WARN'
+hint = 'find why the call fails; if a retry stays, cap it, back off and log the cause of each attempt'
+
+[[rule]]
+id = 'silent-fallback'
+severity = 'FAIL/WARN'
+hint = 'fail when the setting or the result is missing; a default belongs in one place, stated'
+
+[[rule]]
+id = 'unpinned-version'
+severity = 'FAIL/WARN'
+hint = 'pin an exact version (==, a tag with a digest, a commit SHA) and update it on purpose'
+
+[[rule]]
+id = 'hardcoded-path'
+severity = 'FAIL'
+hint = '''derive the path (home dir, repo root, an argument or an env var) instead of one machine's'''
+
+[[rule]]
+id = 'env-assumption'
+severity = 'WARN'
+hint = 'use the portable form, or check the platform (uname) before the GNU- or BSD-only flag'
+
+[[rule]]
+id = 'always-ok-check'
+severity = 'WARN'
+hint = 'make the check exercise what it reports on (query the database, call the dependency)'
+
+[[rule]]
+id = 'copied-and-diverged'
+severity = 'WARN'
+hint = 'keep one copy and pass the difference as a parameter, or say why the copies must differ'
+
+[[c_rule]]
+id = 'swallowed-error'
+severity = 'FAIL'
+pattern = '\bcatch\s*(?:\(\s*[\w:. ]*\s*\))?\s*\{\s*\}'
+flags = ''
+label = 'empty catch'
+
+[[c_rule]]
+id = 'swallowed-error'
+severity = 'FAIL'
+pattern = '\.catch\(\s*(?:\(\s*\w*\s*\)|\w+)\s*=>\s*(?:\{\s*\}|null|undefined|void 0)\s*\)'
+flags = ''
+
+[[c_rule]]
+id = 'swallowed-error'
+severity = 'FAIL'
+pattern = '^\s*_\s*=\s*err\b'
+flags = 'm'
+
+[[c_rule]]
+id = 'swallowed-error'
+severity = 'FAIL'
+pattern = 'if\s+err\s*!=\s*nil\s*\{\s*\}'
+flags = ''
+
+[[c_rule]]
+id = 'swallowed-error'
+severity = 'WARN'
+pattern = 'if\s+err\s*!=\s*nil\s*\{\s*return(?:\s+nil)+(?:\s*,\s*nil)*\s*\}'
+flags = ''
+
+[[c_rule]]
+id = 'swallowed-error'
+severity = 'WARN'
+pattern = '\bexcept\s*\{\s*\}|\btry\?\s'
+flags = ''
+
+[[c_rule]]
+id = 'log-and-rethrow'
+severity = 'WARN'
+pattern = 'catch\s*\(\s*(\w+)[^)]*\)\s*\{\s*(?:console\.(?:error|log|warn)|log(?:ger)?\.\w+)\([^;]*\);?\s*throw\s+\1\s*;?\s*\}'
+flags = ''
+
+[[c_rule]]
+id = 'log-and-rethrow'
+severity = 'WARN'
+pattern = 'if\s+err\s*!=\s*nil\s*\{\s*(?:log|logger|slog)\.\w+\([^\n]*err[^\n]*\)\s*return\s+(?:[\w.]+\s*,\s*)*err\s*\}'
+flags = ''
+
+[[c_rule]]
+id = 'dead-flag'
+severity = 'FAIL'
+pattern = '\bif\s*\(?\s*(?:false|0)\s*\)?\s*\{'
+flags = ''
+
+[[c_rule]]
+id = 'placeholder'
+severity = 'FAIL'
+pattern = '''throw new \w*Error\(\s*['\"`]not (?:yet )?implemented|panic\(\s*\"(?:not implemented|todo|unimplemented)|\b(?:todo|unimplemented)!\(\s*\)|TODO\(\)'''
+flags = 'i'
+
+[[c_rule]]
+id = 'print-debug'
+severity = 'WARN'
+pattern = '''\bconsole\.log\(\s*(?:['\"`](?:debug|here|>>>|xxx|===)|\w+\s*\))|^\s*debugger;|\bfmt\.Print\w*\(\s*\"(?:debug|DEBUG|here|>>>)|\bdbg!\('''
+flags = 'im'
+
+# Shell flags that work on only one of GNU and BSD (macOS); skipped when the script checks uname.
+[[gnu_only]]
+pattern = '''\bsed\b[^|;&\n]*?\s-i\s*(?:''|\"\")'''
+flags = ''
+label = '''sed -i '' (BSD sed only)'''
+
+[[gnu_only]]
+pattern = '''\bsed\b[^|;&\n]*?\s-i(?=\s)(?!\s*(?:''|\"\"))'''
+flags = ''
+label = 'sed -i with no suffix (GNU sed only)'
+
+[[gnu_only]]
+pattern = '\breadlink\s+-f\b'
+flags = ''
+label = 'readlink -f'
+
+[[gnu_only]]
+pattern = '\bdate\s+(?:-[a-zA-Z]*\s+)*(?:-d\b|--date\b)'
+flags = ''
+label = 'date -d'
+
+[[gnu_only]]
+pattern = '\bgrep\s+(?:-\w+\s+)*-\w*P'
+flags = ''
+label = 'grep -P'
+
+[[gnu_only]]
+pattern = '\bstat\s+(?:-\w+\s+)*-c\b'
+flags = ''
+label = 'stat -c'
+
+[[gnu_only]]
+pattern = '\bxargs\s+(?:-\w+\s+)*-r\b'
+flags = ''
+label = 'xargs -r'
+
+[[gnu_only]]
+pattern = '\bbase64\s+(?:-\w+\s+)*-w\s*\d'
+flags = ''
+label = 'base64 -w'
+
+[[gnu_only]]
+pattern = '\bfind\b[^|;&\n]*\s-printf\b'
+flags = ''
+label = 'find -printf'
+
+[[gnu_only]]
+pattern = '(?:^|[;&|(]\s*|\$\(\s*)timeout\s+\d'
+flags = ''
+label = 'timeout (not on macOS)'
+
+
+[regex.APOLOGY]
+pattern = '''\b(?:sorry|i apologi[sz]e|hack(?:y|ish)?|kludge|not sure (?:if|whether|why|this|it)|this should work|should work now|hopefully|fingers crossed|temporary fix|quick fix|i think|i guess|i believe|i hope|might not work|for some reason|no idea why|don'?t know why|seems to work|probably works|works for now)\b'''
+flags = 'i'
+
+[regex.SESSION]
+pattern = '\b(?:as discussed|as (?:you )?requested|per (?:the|your|our) (?:review|request|feedback|discussion|conversation|chat)|we (?:settled|agreed|decided)|the approach we|fixed per|as suggested|as mentioned (?:above|earlier)|from the (?:chat|conversation|session)|the user (?:wants|asked)|you asked)\b'
+flags = 'i'
+
+[regex.VCS]
+pattern = '^\s*(?:new|updated|changed|added|fixed|modified|refactored)\s*[:.!]?\s*$|\b(?:changed|updated|bumped|increased|decreased|reduced|raised|lowered) from \S+ to\b|\b(?:on|after|per) (?:code )?review\b|\bpreviously (?:was|used|called|returned)\b|\bold version\b'
+flags = 'i'
+
+[regex.PLACEHOLDER]
+pattern = '\bTODO:?\s*(?:implement|add (?:the )?(?:logic|implementation)|fill (?:this )?in)\b|\.\.\.\s*(?:rest|remaining|existing|other|more)\b|\b(?:rest of (?:the )?(?:code|implementation|function|file|logic)|existing code|your code here|(?:implementation|logic) goes here|add (?:your )?(?:logic|implementation) here)\b'
+flags = 'i'
+
+[regex.FILLER]
+pattern = '\b(?:robust(?:ly)?|seamless(?:ly)?|comprehensive(?:ly)?|elegant(?:ly)?|leverag\w+|powerful|cutting-edge|gracefully handles|efficiently handles|delv\w+|utiliz\w+|state-of-the-art|blazing(?:ly)? fast)\b'
+flags = 'i'
+
+[regex.NARRATE_VERB]
+pattern = '^(?:increment|decrement|set|sets|get|gets|return|returns|loop (?:over|through)|iterate (?:over|through)|call|calls|import|define|initialize|initialise|create|creates|read|load|open|check if|parse|print|append|add|update)\b'
+flags = 'i'
+
+[regex.CODEISH]
+pattern = '''^\s*(?:[\w.\[\]'\"]+\s*(?:=|\+=|-=)\s*\S|return\b|if .*[:{]\s*$|for .*[:{]\s*$|while .*[:{]\s*$|import \w|from [\w.]+ import|def \w+\(|class \w+|[})\]];?\s*$|[\w.]+\(.*\)\s*;?\s*$|(?:const|let|var|func|fn) \w|print\(|elif |else\s*[:{]|try\s*[:{]|except\b)'''
+flags = ''
+
+[regex.DECOR]
+pattern = '[🌀-🫿☀-➿⭐✅]|!!+'
+flags = ''
+
+[regex.VAGUE]
+pattern = '''(?:raise \w+|throw new \w+|errors\.New|fmt\.Errorf|log\.\w+|logger\.\w+|console\.error|print|echo)\s*\(?\s*f?[\"'`](?:error:?\s*)?(?:something went wrong|an? (?:unexpected |unknown )?error (?:has )?occurred|unknown error|oops|failed|error|operation failed)[.!]?[\"'`]'''
+flags = 'i'
+
+[regex.KEYNAME]
+pattern = '(?:^|_)(?:URL|URI|HOST|HOSTNAME|ENDPOINT|KEY|TOKEN|SECRET|PASSWORD|ENV|ENVIRONMENT|REGION|DSN|BUCKET|DATABASE|DB)$'
+flags = ''
+
+[regex.TESTY]
+pattern = '\b(?:tests?|pytest|unittest|jest|vitest|mocha|playwright|cypress|go test|cargo test|tox|nox|lint|eslint|ruff|flake8|pylint|mypy|pyright|tsc|shellcheck|actionlint|checks?|clippy|vet|golangci-lint|rspec|phpunit|ctest|bats|coverage|smoke|e2e|verify|validate|repro|conformance|integration)\b'
+flags = 'i'
+
+[regex.PLATFORM_CHECK]
+pattern = '\buname\b|\$OSTYPE|\bOSTYPE\b|[Dd]arwin|\bgsed\b|\bgdate\b|\bgreadlink\b|\bgstat\b'
+flags = ''
+
+[regex.HOME_PATH]
+pattern = '(?<![\w$.~])(?:/Users/(?!Shared/)|/home/)([A-Za-z0-9_][\w.-]*)/|\b[A-Za-z]:\\{1,2}Users\\{1,2}([A-Za-z0-9_][\w.-]*)\\'
+flags = ''
+
+[regex.SLEEP_C]
+pattern = '\bsetTimeout\(|\bwaitForTimeout\(|(?<![\w.])(?:sleep|delay)\(|\btime\.Sleep\(|\bthread::sleep\(|\bThread\.sleep\('
+flags = ''
+
+[regex.SKIP_C]
+pattern = '\b(?:it|test|describe|context)\.skip\(|(?<![\w.])x(?:it|describe|test)\(|\bt\.Skip(?:Now|f)?\(|#\[ignore(?:\s*=[^\]]*)?\]|@Disabled\b|@Ignore\b'
+flags = ''
+
+[regex.CURL_SH]
+pattern = '\b(?:curl|wget)\b[^|\n]*?(https?://\S+)[^|\n]*\|\s*(?:sudo\s+)?(?:-E\s+)?(?:ba|z|da)?sh\b'
+flags = ''
+
+[regex.LOCAL_HOST]
+pattern = '(?:localhost|127(?:\.\d+){3}|0\.0\.0\.0|\[?::1\]?|host\.docker\.internal|[\w.-]*\.(?:localhost|local|test|example|invalid)|(?:[\w.-]+\.)?example\.(?:com|net|org))$'
+flags = 'i'
+
+[regex.TRIVIAL]
+pattern = '^(?:[\W_]*|else\s*:?|try\s*:|finally\s*:|return|pass|break|continue|end|fi|done|esac|then|do|\}\s*else\s*\{|(?:import|from|#include|use|package|require)\b.*)$'
+flags = ''

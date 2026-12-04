@@ -29,25 +29,56 @@ jobs:
       - name: Rebuild every gallery example from its source
         run: python3 examples/build_gallery.py
 
-      - name: The unschmuckify checkers pass their tests
-        run: for t in skills/unschmuckify-*/scripts/tests/test_*.py; do python3 "$t" || exit 1; done
-
       - name: Landing page numbers match the tree
         run: python3 docs/build.py
 
-      - name: The unschmuckify page is built from the skills and passes its own checkers
-        run: python3 tools/build_unschmuckify_page.py --check
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "22"
 
-      - name: The page's JavaScript checker finds what the Python checkers find
-        run: python3 tools/test_unschmuckify_parity.py
+      - name: Rust toolchain for the unschmuckify checkers
+        run: |
+          rustup toolchain install 1.97.1 --profile minimal --component clippy,rustfmt --target wasm32-unknown-unknown
+          rustup default 1.97.1
+
+      - name: unschmuckify is formatted and clippy-clean (native and wasm)
+        run: |
+          cargo fmt -p unschmuckify --check
+          cargo clippy -p unschmuckify --all-targets --features dev --locked -- -D warnings
+          cargo clippy -p unschmuckify --lib --target wasm32-unknown-unknown --locked -- -D warnings
+
+      - name: unschmuckify tests (every fixture and corpus sample of the six checkers)
+        run: cargo test -p unschmuckify --release --locked
+
+      - name: The wasm builds, and every skill ships its .wasm.gz and run.mjs
+        run: |
+          cargo build -p unschmuckify --release --locked --features dev --bin unschmuckify-dev
+          cargo rustc -p unschmuckify --lib --locked --target wasm32-unknown-unknown --profile release-wasm --crate-type cdylib
+          target/release/unschmuckify-dev wasm --check
+
+      - name: Each skill's shipped .wasm.gz prints what the native checkers print
+        run: target/release/unschmuckify-dev parity
+
+      - name: The unschmuckify page is built from the skills and passes its own checkers
+        run: target/release/unschmuckify-dev site check
+
+  binaries:
+    needs: check
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/unschmuckify.yml
 
   release:
-    needs: check
+    needs: [check, binaries]
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          path: dist/bin
+          merge-multiple: true
 
       - name: Build one zip per skill, and one zip holding them all
         run: |
@@ -61,7 +92,7 @@ jobs:
           done
           cd ../dist/each
           printf 'foremAIn-lite: all skills\n\nEach .zip file here is one skill.\nIn the Claude app, upload them one at a time:\nSettings > Capabilities > Skills > Upload skill.\n' > READ-ME-FIRST.txt
-          zip -q ../foremain-lite-all-skills.zip *.zip READ-ME-FIRST.txt
+          zip -q ../foremain-lite-all-skills.zip ./*.zip READ-ME-FIRST.txt
           cd ..
           cp each/*.zip .
           ls -la
@@ -71,13 +102,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -eu
-          version=$(python3 -c 'import json; print(json.load(open(".claude-plugin/plugin.json"))["version"])')
+          version=$(jq -r .version .claude-plugin/plugin.json)
           tag="v$version"
           if gh release view "$tag" >/dev/null 2>&1; then
             echo "Release $tag exists; bump the version in .claude-plugin/plugin.json to publish a new one."
             exit 0
           fi
-          gh release create "$tag" dist/*.zip \
+          (cd dist/bin && sha256sum -- * > SHA256SUMS)
+          gh release create "$tag" dist/*.zip dist/bin/* \
             --title "foremAIn-lite $tag" \
-            --notes "Download foremain-lite-all-skills.zip for every skill, or one skill's zip. Install steps and a gallery of outputs: https://dfarrel1.github.io/foremain-lite/" \
+            --notes "Download foremain-lite-all-skills.zip for every skill, or one skill's zip. The unschmuckify-* files are the unschmuckify checkers as static binaries (macOS arm64 and x86_64, Linux musl x86_64 and arm64) and as unschmuckify.wasm.gz with run.mjs for Node.js. Install steps and a gallery of outputs: https://dfarrel1.github.io/foremain-lite/" \
             --latest
