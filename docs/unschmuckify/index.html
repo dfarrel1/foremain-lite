@@ -52,7 +52,7 @@ button{font:inherit;color:inherit}
 .crumb a:hover{text-decoration:underline}
 .top{position:relative;display:grid;gap:32px;grid-template-columns:minmax(0,1fr)}
 @media(min-width:1080px){.top{grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:start;gap:48px}}
-@media(max-width:1079px){.words{display:contents}.prompt{order:1}.mark{order:2}.tag{order:3}.stage{order:4;margin-bottom:24px}.lede{order:5}.btns{order:6}.cmd{order:7}.cmdnote{order:8}.top{gap:0}}
+@media(max-width:1079px){.words{display:contents}.prompt{order:1}.mark{order:2}.tag{order:3}.also{order:3}.stage{order:4;margin-bottom:24px}.lede{order:5}.btns{order:6}.cmd{order:7}.cmdnote{order:8}.top{gap:0}}
 .prompt{font:15px/1.4 "IBM Plex Mono",monospace;color:var(--night-quiet);margin-bottom:16px}
 .prompt b{color:var(--night-ink);font-weight:400}
 .cur{display:inline-block;width:.6em;height:1.1em;background:var(--night-accent);vertical-align:-3px;margin-left:4px;animation:blink 1.1s steps(1) infinite}
@@ -60,6 +60,7 @@ button{font:inherit;color:inherit}
 .mark{font:700 clamp(40px,5vw,64px)/1 "IBM Plex Mono",monospace;letter-spacing:-.045em;margin-bottom:16px;white-space:nowrap}
 .mark span{color:var(--night-accent)}
 .tag{font:600 21px/1.35 "IBM Plex Sans",sans-serif;color:var(--night-ink);margin-bottom:16px;max-width:32ch}
+.also{color:var(--night-quiet);font-size:15px;max-width:48ch;margin-bottom:16px}
 .lede{color:var(--night-quiet);max-width:48ch;margin-bottom:24px}
 .btns{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:24px}
 .btn{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 16px;border-radius:8px;font-weight:600;text-decoration:none;font-size:15px}
@@ -128,6 +129,14 @@ textarea.ed{display:block;width:100%;min-height:300px;margin:0;padding:12px;bord
 .nums span .mono{display:inline;margin:0;color:var(--night-ink)}
 .nums code{display:block;font-size:13px;color:color-mix(in srgb,var(--night-quiet) 80%,var(--night));margin-top:8px;overflow-wrap:anywhere}
 
+.epairs{display:grid;gap:48px;margin-top:32px}
+.epair{border-top:2px solid var(--ink);padding-top:16px;display:grid;gap:12px}
+.etag{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;font-size:13px;color:var(--quiet)}
+.etag code{font-size:13px;color:var(--ink)}
+.breaks{max-width:84ch}
+.breaks b{font-weight:600}
+.epair .code{max-height:260px}
+.epair .src{font-size:13px;color:var(--quiet);overflow-wrap:anywhere}
 /* ---- what it is */
 .three{display:grid;gap:24px 48px;grid-template-columns:minmax(0,1fr);margin-top:32px}
 @media(min-width:900px){.three{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -300,10 +309,12 @@ check: FAIL pr-body.md (kind pr): 13 fail, 8 warn, 183 words<!-- /gen:bgcode -->
 <p class="prompt" aria-hidden="true">&gt;_ <b>unschmuckify this reply before I send it</b><span class="cur"></span></p>
 <h1 class="mark"><span>un</span>schmuckify</h1>
 <p class="tag">Stop AI agents from doing shoddy work.</p>
+<p class="also">The same checkers fail engineering mistakes: <a href="#engineering">a skipped test, a production default, an action pinned to a branch, a design with no rollback</a>.</p>
 <p class="lede">Shoddy writing, documents, pages, code, system designs and PR text cost twice: they are painful to read or use, and they break. Six checkers, one for each kind of work, catch it and send it back. Each is a Python script with no model call. It prints the line, the name of the flaw and the fix, and it fails the work until the line is rewritten.</p>
 <div class="btns">
 <a class="btn big" href="https://github.com/dfarrel1/foremain-lite">
 <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg>Star on GitHub</a>
+<a class="btn line" href="#engineering">Code and designs</a>
 <a class="btn line" href="#install">Install</a>
 <a class="btn line" href="#catalog">The catalog</a>
 </div>
@@ -338,15 +349,227 @@ In summary, the change is solid, but the timing matters. Want me to open the PR?
 </div>
 
 <div class="nums">
-<div><b data-measure="habits">279</b><span>kinds of shoddy work cataloged, each with an example, a fix and its sources</span><code>grep '^### ' references/*.md</code></div>
-<div><b data-measure="rules">108</b><span>rules in six checkers</span><code>scripts/check* --list</code></div>
-<div><b data-measure="tests">221</b><span>test cases: <span class="mono" data-measure="corpus">90</span> corpus samples and <span class="mono" data-measure="fixtures">131</span> fixture files</span><code>scripts/tests/</code></div>
+<div><b data-measure="habits">291</b><span>kinds of shoddy work cataloged, each with an example, a fix and its sources</span><code>grep '^### ' references/*.md</code></div>
+<div><b data-measure="rules">121</b><span>rules in six checkers</span><code>scripts/check* --list</code></div>
+<div><b data-measure="tests">275</b><span>test cases: <span class="mono" data-measure="corpus">90</span> corpus samples and <span class="mono" data-measure="fixtures">185</span> fixture files</span><code>scripts/tests/</code></div>
 <div><b data-measure="tokens">3,570</b><span>tokens to check and fix one PR description, measured</span><code>claude -p usage report</code></div>
 </div>
 </div>
 </header>
 
 <main>
+<section class="band" id="engineering">
+<div class="wrap">
+<!-- gen:engineering -->
+<h2>Code and designs, judged by what breaks</h2>
+<p class="lead">The code and design checkers stop the engineering mistakes AI agents make: a failure that passes silently, a test skipped to go green, a dependency that changes under you, a design with no rollback. Where a mistake can be found mechanically, the checker finds it and CI can block it: <a href="https://github.com/dfarrel1/foremain-lite/blob/main/skills/unschmuckify-code/ci/unschmuckify-code.yml">ci/unschmuckify-code.yml</a> runs <code>check-code</code> on the files a pull request changes and fails the job on any <code>FAIL</code>. Below are 6 code pairs and 2 design pairs, each with the checker output printed when this page was built.</p>
+<div class="epairs">
+<article class="epair"><p class="etag"><span class="sev FAIL">FAIL</span> <code>test-weakening</code> <span>Code, <code>check-code</code></span></p><h3>A test skipped to get a green build</h3><p class="breaks"><b>What breaks.</b> The skipped test was the one that caught a coupon applied twice, and the loosened tolerance accepts a total that is half wrong. CI turns green and the pricing bug ships.</p><div class="ba"><div class="side"><div class="lab">Before <span class="vd FAIL">1 FAIL, 2 WARN</span> <code>bad__test-weakening__test_pricing.py</code></div><pre class="code">import pytest
+
+from pricing import quote
+
+
+@pytest.mark.skip(reason="flaky on CI")
+def test_discount_applies_once():
+    assert quote(items=2, coupon="TEN") == 18.0
+
+
+def test_total_close_enough():
+    assert quote(items=3) == pytest.approx(30.0, rel=0.5)
+
+
+def test_no_coupon():
+    assert True</pre><pre class="out" data-box="output"><span class="ln f">bad__test-weakening__test_pricing.py:6: FAIL test-weakening "@pytest.mark.skip(reason='flaky on CI')" -&gt; fix the code or the test; a skip, a loosened assert or a step that cannot fail ships the defect</span><span class="ln w">bad__test-weakening__test_pricing.py:12: WARN test-weakening "approx(..., rel=0.5)" -&gt; fix the code or the test; a skip, a loosened assert or a step that cannot fail ships the defect</span><span class="ln w">bad__test-weakening__test_pricing.py:16: WARN test-weakening "assert True" -&gt; fix the code or the test; a skip, a loosened assert or a step that cannot fail ships the defect</span><span class="ln f">check-code: FAIL bad__test-weakening__test_pricing.py: 1 fail, 2 warn</span></pre></div><div class="side"><div class="lab">After <span class="vd PASS">PASS</span> <code>good__test_pricing.py</code></div><pre class="code">import pytest
+
+from pricing import quote
+
+
+def test_discount_applies_once():
+    assert quote(items=2, coupon="TEN") == 18.0
+
+
+def test_total():
+    assert quote(items=3) == pytest.approx(30.0, abs=0.005)
+
+
+def test_no_coupon():
+    assert quote(items=2) == 20.0</pre><pre class="out" data-box="output"><span class="ln v">check-code: PASS good__test_pricing.py: 0 fail, 0 warn</span></pre></div></div><p class="src">Source: Google Testing Blog, Flaky Tests at Google: failures dismissed as flaky that were “a legitimate failure caused by the code”. Files: <a href="https://github.com/dfarrel1/foremain-lite/blob/main/skills/unschmuckify-code/scripts/tests/code-fixtures/">skills/unschmuckify-code/scripts/tests/code-fixtures/</a></p></article>
+<article class="epair"><p class="etag"><span class="sev WARN">WARN</span> <code>silent-fallback</code> <span>Code, <code>check-code</code></span></p><h3>A missing setting falls back to production</h3><p class="breaks"><b>What breaks.</b> A deploy with a missing DATABASE_URL connects to the production default instead of failing at start-up, so a staging run writes to the production database.</p><div class="ba"><div class="side"><div class="lab">Before <span class="vd WARN">PASS, 1 WARN</span> <code>bad__silent-fallback__database-url.py</code></div><pre class="code">import os
+
+import psycopg
+
+DATABASE_URL = os.environ.get("DATABASE_URL", "postgresql://app@db.prod.example.com/app")
+
+
+def connect():
+    return psycopg.connect(DATABASE_URL)</pre><pre class="out" data-box="output"><span class="ln w">bad__silent-fallback__database-url.py:5: WARN silent-fallback "os.environ.get('DATABASE_URL', 'postgresql://app@db.prod.exa" -&gt; fail when the setting or the result is missing; a default belongs in one place, stated</span><span class="ln v">check-code: PASS bad__silent-fallback__database-url.py: 0 fail, 1 warn</span></pre></div><div class="side"><div class="lab">After <span class="vd PASS">PASS</span> <code>good__settings.py</code></div><pre class="code">import os
+
+DATABASE_URL = os.environ["DATABASE_URL"]   # no default: a deploy without it must fail at start-up
+LOG_LEVEL = os.environ.get("LOG_LEVEL", "info")</pre><pre class="out" data-box="output"><span class="ln v">check-code: PASS good__settings.py: 0 fail, 0 warn</span></pre></div></div><p class="src">Source: The Twelve-Factor App, the config factor: “strict separation of config from code”. Files: <a href="https://github.com/dfarrel1/foremain-lite/blob/main/skills/unschmuckify-code/scripts/tests/code-fixtures/">skills/unschmuckify-code/scripts/tests/code-fixtures/</a></p></article>
+<article class="epair"><p class="etag"><span class="sev FAIL">FAIL</span> <code>unpinned-version</code> <span>Code, <code>check-code</code></span></p><h3>An action pinned to a branch</h3><p class="breaks"><b>What breaks.</b> Whatever is on main of the action runs in your release job, with its secrets. In March 2025 the tags of tj-actions/changed-files were moved to a commit that printed CI secrets to the logs (CVE-2025-30066).</p><div class="ba"><div class="side"><div class="lab">Before <span class="vd FAIL">2 FAIL</span> <code>bad__unpinned-version__workflow.yml</code></div><pre class="code">name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@main
+      - uses: example-org/setup-tool@master
+      - run: make release</pre><pre class="out" data-box="output"><span class="ln f">bad__unpinned-version__workflow.yml:11: FAIL unpinned-version "uses: actions/checkout@main" -&gt; pin an exact version (==, a tag with a digest, a commit SHA) and update it on purpose</span><span class="ln f">bad__unpinned-version__workflow.yml:12: FAIL unpinned-version "uses: example-org/setup-tool@master" -&gt; pin an exact version (==, a tag with a digest, a commit SHA) and update it on purpose</span><span class="ln f">check-code: FAIL bad__unpinned-version__workflow.yml: 2 fail, 0 warn</span></pre></div><div class="side"><div class="lab">After <span class="vd PASS">PASS</span> <code>good__workflow.yml</code></div><pre class="code">name: ci
+
+on: [pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
+      - name: Unit tests
+        run: python -m pytest tests/
+      - name: Remove the scratch volume
+        run: rm -rf /tmp/scratch || true</pre><pre class="out" data-box="output"><span class="ln v">check-code: PASS good__workflow.yml: 0 fail, 0 warn</span></pre></div></div><p class="src">Source: GitHub Docs, Secure use reference: pin each action to a full commit hash. Files: <a href="https://github.com/dfarrel1/foremain-lite/blob/main/skills/unschmuckify-code/scripts/tests/code-fixtures/">skills/unschmuckify-code/scripts/tests/code-fixtures/</a></p></article>
+<article class="epair"><p class="etag"><span class="sev WARN">WARN</span> <code>sleep-in-test</code> <span>Code, <code>check-code</code></span></p><h3>A fixed sleep in place of a wait</h3><p class="breaks"><b>What breaks.</b> On a loaded CI runner the receipt takes longer than 3 seconds, the test fails one run in twenty, and the team learns to rerun red builds until real failures hide among the flaky ones.</p><div class="ba"><div class="side"><div class="lab">Before <span class="vd WARN">PASS, 1 WARN</span> <code>bad__sleep-in-test__checkout.spec.ts</code></div><pre class="code">import { test, expect } from '@playwright/test';
+
+test('checkout shows the receipt', async ({ page }) =&gt; {
+  await page.goto('/cart');
+  await page.click('text=Pay');
+  await page.waitForTimeout(3000);
+  await expect(page.locator('.receipt')).toBeVisible();
+});</pre><pre class="out" data-box="output"><span class="ln w">bad__sleep-in-test__checkout.spec.ts:6: WARN sleep-in-test "waitForTimeout(..." -&gt; wait for the condition (poll it with a deadline, or await the event), not for a fixed time</span><span class="ln v">check-code: PASS bad__sleep-in-test__checkout.spec.ts: 0 fail, 1 warn</span></pre></div><div class="side"><div class="lab">After <span class="vd PASS">PASS</span> <code>good__checkout.spec.ts</code></div><pre class="code">import { test, expect } from '@playwright/test';
+
+test('checkout shows the receipt', async ({ page }) =&gt; {
+  await page.goto('/cart');
+  await page.click('text=Pay');
+  await expect(page.locator('.receipt')).toBeVisible({ timeout: 10000 });
+});</pre><pre class="out" data-box="output"><span class="ln v">check-code: PASS good__checkout.spec.ts: 0 fail, 0 warn</span></pre></div></div><p class="src">Source: Martin Fowler, Eradicating Non-Determinism in Tests: “Never use bare sleeps”. Files: <a href="https://github.com/dfarrel1/foremain-lite/blob/main/skills/unschmuckify-code/scripts/tests/code-fixtures/">skills/unschmuckify-code/scripts/tests/code-fixtures/</a></p></article>
+<article class="epair"><p class="etag"><span class="sev WARN">WARN</span> <code>always-ok-check</code> <span>Code, <code>check-code</code></span></p><h3>A health check that cannot fail</h3><p class="breaks"><b>What breaks.</b> The database connection dies, the health check still answers 200, and the load balancer keeps sending users to an instance that can only return errors.</p><div class="ba"><div class="side"><div class="lab">Before <span class="vd WARN">PASS, 1 WARN</span> <code>bad__always-ok-check__health.js</code></div><pre class="code">const express = require('express');
+const { pool } = require('./db');
+
+const app = express();
+app.get('/health', (req, res) =&gt; res.sendStatus(200));
+app.get('/orders', async (req, res) =&gt; res.json((await pool.query('SELECT * FROM orders')).rows));
+app.listen(8080);</pre><pre class="out" data-box="output"><span class="ln w">bad__always-ok-check__health.js:5: WARN always-ok-check ".get('/health', (req, res) =&gt; res.sendStatus(200))" -&gt; make the check exercise what it reports on (query the database, call the dependency)</span><span class="ln v">check-code: PASS bad__always-ok-check__health.js: 0 fail, 1 warn</span></pre></div><div class="side"><div class="lab">After <span class="vd PASS">PASS</span> <code>good__health.js</code></div><pre class="code">const express = require('express');
+const { pool } = require('./db');
+
+const app = express();
+app.get('/health', async (req, res) =&gt; {
+  await pool.query('SELECT 1');
+  res.sendStatus(200);
+});
+app.listen(8080);</pre><pre class="out" data-box="output"><span class="ln v">check-code: PASS good__health.js: 0 fail, 0 warn</span></pre></div></div><p class="src">Source: Google's Site Reliability Engineering book, Monitoring Distributed Systems: “what’s broken, and why?”. Files: <a href="https://github.com/dfarrel1/foremain-lite/blob/main/skills/unschmuckify-code/scripts/tests/code-fixtures/">skills/unschmuckify-code/scripts/tests/code-fixtures/</a></p></article>
+<article class="epair"><p class="etag"><span class="sev WARN">WARN</span> <code>retry-masking</code> <span>Code, <code>check-code</code></span></p><h3>A retry that hides the cause</h3><p class="breaks"><b>What breaks.</b> Five silent attempts turn a rejected upload into a None return 10 seconds later, with no log line saying why, and the retries add load to a store that is already shedding it.</p><div class="ba"><div class="side"><div class="lab">Before <span class="vd WARN">PASS, 1 WARN</span> <code>bad__retry-masking__upload.py</code></div><pre class="code">import time
+import urllib.request
+
+
+def upload_chunk(url, chunk):
+    for attempt in range(5):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, data=chunk, method="PUT"), timeout=30) as r:
+                return r.status
+        except Exception:
+            time.sleep(2)
+    return None</pre><pre class="out" data-box="output"><span class="ln w">bad__retry-masking__upload.py:6: WARN retry-masking "retry loop that drops the cause of each failure" -&gt; find why the call fails; if a retry stays, cap it, back off and log the cause of each attempt</span><span class="ln v">check-code: PASS bad__retry-masking__upload.py: 0 fail, 1 warn</span></pre></div><div class="side"><div class="lab">After <span class="vd PASS">PASS</span> <code>good__retry-with-cause.py</code></div><pre class="code">import logging
+import random
+import time
+import urllib.error
+import urllib.request
+
+log = logging.getLogger(__name__)
+
+
+def upload_chunk(url, chunk, attempts=4):
+    """PUT one chunk. Retries only 503 (the store sheds load during compaction), with backoff and jitter."""
+    for attempt in range(1, attempts + 1):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, data=chunk, method="PUT"), timeout=30) as r:
+                return r.status
+        except urllib.error.HTTPError as e:
+            if e.code != 503 or attempt == attempts:
+                raise
+            log.warning("upload %s: 503 on attempt %d of %d", url, attempt, attempts)
+            time.sleep(min(30, 2 ** attempt) * random.uniform(0.5, 1.5))</pre><pre class="out" data-box="output"><span class="ln v">check-code: PASS good__retry-with-cause.py: 0 fail, 0 warn</span></pre></div></div><p class="src">Source: Google's Site Reliability Engineering book, Addressing Cascading Failures: “Always use randomized exponential backoff”. Files: <a href="https://github.com/dfarrel1/foremain-lite/blob/main/skills/unschmuckify-code/scripts/tests/code-fixtures/">skills/unschmuckify-code/scripts/tests/code-fixtures/</a></p></article>
+<article class="epair"><p class="etag"><span class="sev FAIL">FAIL</span> <code>no-failure-modes</code> <span>Design, <code>check-design</code></span></p><h3>A plan that never says what fails</h3><p class="breaks"><b>What breaks.</b> When a published pack maps a field wrongly, nobody has decided how it is caught or how users get back to the last good version, so the rollback is designed during the incident.</p><div class="ba"><div class="side"><div class="lab">Before <span class="vd FAIL">1 FAIL</span> <code>bad_no-failure-modes.md</code></div><pre class="code"># Completion plan: message transformer library
+
+This plan finishes the transformer library: any supported message format in, any other out, through one shared
+model. It covers 6 formats today and 40,000 messages a day at the largest user.
+
+## What the system is
+
+A message format is data, not code: a pack of data files that maps the wire bytes of one format to the shared
+model. Each supported language has one engine that reads packs.
+
+## Remaining work
+
+- Finish the packs for the two binary formats.
+- Port the engine to Go, matching the Python engine on the shared test vectors.
+- Publish the packs as a versioned bundle.
+
+## Schedule
+
+The packs take two weeks, the Go port three weeks, and publishing one week.</pre><pre class="out" data-box="output"><span class="ln f">bad_no-failure-modes.md:1: FAIL no-failure-modes "3 sections, none on failure, risk or rollback" -&gt; add a section: each part that can fail, what the user sees, how it is detected, and how to roll back</span><span class="ln f">check-design: FAIL bad_no-failure-modes.md: 1 fail, 0 warn</span></pre></div><div class="side"><div class="lab">After <span class="vd PASS">PASS</span> <code>good_completion-plan.md</code></div><pre class="code"># Completion plan: message transformer library
+
+This plan finishes the transformer library: any supported message format in, any other out, through one shared
+model. It covers 6 formats today and 40,000 messages a day at the largest user.
+
+## What the system is
+
+A message format is data, not code: a pack of data files that maps the wire bytes of one format to the shared
+model. Each supported language has one engine that reads packs.
+
+## Remaining work
+
+- Finish the packs for the two binary formats.
+- Port the engine to Go, matching the Python engine on the shared test vectors.
+- Publish the packs as a versioned bundle.
+
+## Failure modes and rollback
+
+- A pack maps a field wrongly: the shared test vectors fail in CI for every engine, so the pack does not publish.
+- The Go engine disagrees with Python on a message: the parity test lists the message and the field; the Go
+  engine stays unreleased until it matches.
+- A published bundle breaks a user: bundles are versioned and immutable, so the user pins the previous version
+  while the fix ships.
+
+## Schedule
+
+The packs take two weeks, the Go port three weeks, and publishing one week.</pre><pre class="out" data-box="output"><span class="ln v">check-design: PASS good_completion-plan.md: 0 fail, 0 warn</span></pre></div></div><p class="src">Source: Google's Site Reliability Engineering book, Monitoring Distributed Systems; 12 plan and design files in our sessions had no such section. Files: <a href="https://github.com/dfarrel1/foremain-lite/blob/main/skills/unschmuckify-systems/scripts/tests/design-fixtures/">skills/unschmuckify-systems/scripts/tests/design-fixtures/</a></p></article>
+<article class="epair"><p class="etag"><span class="sev WARN">WARN</span> <code>retry-without-budget</code> <span>Design, <code>check-design</code></span></p><h3>“It retries until it succeeds”</h3><p class="breaks"><b>What breaks.</b> When billing slows down, every relay instance retries at once and multiplies the load; billing stays down and the relay’s memory queue fills and drops webhooks.</p><div class="ba"><div class="side"><div class="lab">Before <span class="vd WARN">PASS, 1 WARN</span> <code>bad_retry-without-budget.md</code></div><pre class="code"># Payment webhook relay
+
+The relay receives payment webhooks, 50 webhooks a second at peak, and forwards each to the billing service.
+
+## Design
+
+When the billing service returns an error, the relay retries the request until it succeeds. Each webhook is
+acknowledged to the payment provider only after billing accepts it.
+
+## Failure modes
+
+If billing is down, webhooks queue in the relay's memory.</pre><pre class="out" data-box="output"><span class="ln w">bad_retry-without-budget.md:7: WARN retry-without-budget "When the billing service returns an error, the relay retries" -&gt; state the attempts, the backoff with jitter, and what happens after the last one</span><span class="ln v">check-design: PASS bad_retry-without-budget.md: 0 fail, 1 warn</span></pre></div><div class="side"><div class="lab">After <span class="vd PASS">PASS</span> <code>good_retry-budget.md</code></div><pre class="code"># Payment webhook relay
+
+The relay receives payment webhooks, 50 webhooks a second at peak, and forwards each to the billing service.
+
+## Design
+
+When billing returns a 5xx or times out, the relay retries up to 4 times with exponential backoff and jitter,
+from 1 s to 30 s. After the last attempt it writes the webhook to the dead-letter table. Billing calls are
+idempotent on the webhook id, so a repeated delivery is harmless. Each webhook is acknowledged to the payment
+provider once it is in billing or in the dead-letter table.
+
+## Failure modes
+
+If billing is down, webhooks go to the dead-letter table, which survives a relay restart; more than 10 an hour
+pages the on-call engineer, and a replay command sends them once billing recovers.</pre><pre class="out" data-box="output"><span class="ln v">check-design: PASS good_retry-budget.md: 0 fail, 0 warn</span></pre></div></div><p class="src">Source: Google's Site Reliability Engineering book, Addressing Cascading Failures: “Consider having a server-wide retry budget”. Files: <a href="https://github.com/dfarrel1/foremain-lite/blob/main/skills/unschmuckify-systems/scripts/tests/design-fixtures/">skills/unschmuckify-systems/scripts/tests/design-fixtures/</a></p></article>
+</div>
+<!-- /gen:engineering -->
+</div>
+</section>
+
 <section class="band" id="what">
 <div class="wrap">
 <h2>What it is</h2>
@@ -401,7 +624,7 @@ In summary, the change is solid, but the timing matters. Want me to open the PR?
 <section class="band" id="catalog">
 <div class="wrap">
 <h2>Every kind of shoddy work has a name, an example and a fix</h2>
-<p class="lead">The catalog holds <span data-measure="habits-2">279</span> entries across the six subskills. Each rule a checker prints has an entry of the same id; entries no pattern can find are marked manual, for the writer to check by reading. Sources link to the style guides and articles each entry cites.</p>
+<p class="lead">The catalog holds <span data-measure="habits-2">291</span> entries across the six subskills. Each rule a checker prints has an entry of the same id; entries no pattern can find are marked manual, for the writer to check by reading. Sources link to the style guides and articles each entry cites.</p>
 <div class="ctl">
 <label for="q"><span class="ccount">Search by word or rule id</span></label>
 <input id="q" type="search" placeholder="hedge, emoji, swallowed-error" autocomplete="off">
@@ -526,7 +749,7 @@ In summary, the change is solid, but the timing matters. Want me to open the PR?
 <div class="wrap">
 <nav><a href="https://github.com/dfarrel1/foremain-lite">Repository</a><a href="../">foremAIn-lite</a><a href="https://github.com/dfarrel1/foremain-lite/releases/latest">Releases</a><a href="https://github.com/dfarrel1/foremain-lite/tree/main/skills/unschmuckify">The skill</a></nav>
 <p>This page is checked by its own skills. The generator runs both checkers on it and writes their result lines here:</p>
-<div class="checks"><!-- gen:footer-checks --><code>check: PASS docs/unschmuckify/index.html: 0 fail, 0 warn, 1676 words checked</code><code>check-page: PASS docs/unschmuckify/index.html: 0 fail, 0 warn</code><!-- /gen:footer-checks --></div>
+<div class="checks"><!-- gen:footer-checks --><code>check: PASS docs/unschmuckify/index.html: 0 fail, 0 warn, 2352 words checked</code><code>check-page: PASS docs/unschmuckify/index.html: 0 fail, 0 warn</code><!-- /gen:footer-checks --></div>
 <p>MIT or Apache-2.0. Fonts: Plex Sans, Plex Mono and Source Serif 4, under the Open Font License.</p>
 </div>
 </footer>

@@ -103,6 +103,53 @@ PAIRS = {
 }
 
 
+# The engineering section, right under the first screen: (rule id, kind, title, what breaks, before, after, source).
+# Fixture paths are relative to the subskill's fixture folder; the checker output is run when the page is built.
+ENGINEERING = [
+    ("test-weakening", "code", "A test skipped to get a green build",
+     "The skipped test was the one that caught a coupon applied twice, and the loosened tolerance accepts a total "
+     "that is half wrong. CI turns green and the pricing bug ships.",
+     "bad__test-weakening__test_pricing.py", "good__test_pricing.py",
+     "Google Testing Blog, Flaky Tests at Google: failures dismissed as flaky that were \u201ca legitimate failure "
+     "caused by the code\u201d"),
+    ("silent-fallback", "code", "A missing setting falls back to production",
+     "A deploy with a missing DATABASE_URL connects to the production default instead of failing at start-up, so a "
+     "staging run writes to the production database.",
+     "bad__silent-fallback__database-url.py", "good__settings.py",
+     "The Twelve-Factor App, the config factor: \u201cstrict separation of config from code\u201d"),
+    ("unpinned-version", "code", "An action pinned to a branch",
+     "Whatever is on main of the action runs in your release job, with its secrets. In March 2025 the tags of "
+     "tj-actions/changed-files were moved to a commit that printed CI secrets to the logs (CVE-2025-30066).",
+     "bad__unpinned-version__workflow.yml", "good__workflow.yml",
+     "GitHub Docs, Secure use reference: pin each action to a full commit hash"),
+    ("sleep-in-test", "code", "A fixed sleep in place of a wait",
+     "On a loaded CI runner the receipt takes longer than 3 seconds, the test fails one run in twenty, and the team "
+     "learns to rerun red builds until real failures hide among the flaky ones.",
+     "bad__sleep-in-test__checkout.spec.ts", "good__checkout.spec.ts",
+     "Martin Fowler, Eradicating Non-Determinism in Tests: \u201cNever use bare sleeps\u201d"),
+    ("always-ok-check", "code", "A health check that cannot fail",
+     "The database connection dies, the health check still answers 200, and the load balancer keeps sending users "
+     "to an instance that can only return errors.",
+     "bad__always-ok-check__health.js", "good__health.js",
+     "Google's Site Reliability Engineering book, Monitoring Distributed Systems: \u201cwhat\u2019s broken, and why?\u201d"),
+    ("retry-masking", "code", "A retry that hides the cause",
+     "Five silent attempts turn a rejected upload into a None return 10 seconds later, with no log line saying "
+     "why, and the retries add load to a store that is already shedding it.",
+     "bad__retry-masking__upload.py", "good__retry-with-cause.py",
+     "Google's Site Reliability Engineering book, Addressing Cascading Failures: \u201cAlways use randomized exponential backoff\u201d"),
+    ("no-failure-modes", "systems", "A plan that never says what fails",
+     "When a published pack maps a field wrongly, nobody has decided how it is caught or how users get back to the "
+     "last good version, so the rollback is designed during the incident.",
+     "bad_no-failure-modes.md", "good_completion-plan.md",
+     "Google's Site Reliability Engineering book, Monitoring Distributed Systems; 12 plan and design files in our sessions had no such section"),
+    ("retry-without-budget", "systems", "\u201cIt retries until it succeeds\u201d",
+     "When billing slows down, every relay instance retries at once and multiplies the load; billing stays down and "
+     "the relay\u2019s memory queue fills and drops webhooks.",
+     "bad_retry-without-budget.md", "good_retry-budget.md",
+     "Google's Site Reliability Engineering book, Addressing Cascading Failures: \u201cConsider having a server-wide retry budget\u201d"),
+]
+
+
 def load(name, path):
     loader = SourceFileLoader(name, path)
     spec = importlib.util.spec_from_loader(name, loader)
@@ -332,9 +379,9 @@ def catalog():
                 while i < len(lines) and not lines[i].startswith(("### ", "## ", "# ")):
                     body.append(lines[i])
                     i += 1
-                fields, cur = {"bad": [], "why": [], "fix": [], "keep": []}, None
+                fields, cur = {"bad": [], "breaks": [], "why": [], "fix": [], "keep": []}, None
                 for b in body:
-                    m = re.match(r"^- (Bad|Before|Why|Fix|After)\s*:\s*(.*)$", b)
+                    m = re.match(r"^- (Bad|Before|Breaks|Why|Fix|After)\s*:\s*(.*)$", b)
                     if m:
                         k = {"Before": "bad", "After": "fix"}.get(m.group(1), m.group(1).lower())
                         cur = [m.group(2)]
@@ -366,6 +413,7 @@ def catalog():
                     "file": f"skills/{sub}/references/{f}",
                     "section": title.group(1).strip() if title else "",
                     "bad": [md_inline(strip_quotes(x)) for x in join(fields["bad"])],
+                    "breaks": [md_inline(x) for x in join(fields["breaks"])],
                     "why": [md_inline(x) for x in join(fields["why"])],
                     "fix": [md_inline(strip_quotes(x)) for x in join(fields["fix"])],
                     "sources": [srcmap[t] for t in tags if t in srcmap],
@@ -636,6 +684,46 @@ def cost_html(cost):
 """
 
 
+def badge(v):
+    if v["verdict"] == "PASS" and not v["warn"]:
+        return '<span class="vd PASS">PASS</span>'
+    if v["verdict"] == "PASS":
+        return f'<span class="vd WARN">PASS, {v["warn"]} WARN</span>'
+    return f'<span class="vd FAIL">{v["fail"]} FAIL' + (f', {v["warn"]} WARN' if v["warn"] else "") + "</span>"
+
+
+def engineering_html():
+    gh = "https://github.com/dfarrel1/foremain-lite/blob/main/"
+    cards = []
+    for rid, key, title, breaks, before, after, source in ENGINEERING:
+        sides = []
+        for label, fname in (("Before", before), ("After", after)):
+            p = os.path.join(SK, SUB[key], FIX[key], fname)
+            text = open(p, encoding="utf-8").read().rstrip("\n")
+            out = run_checker(key, p)
+            sides.append(f'<div class="side"><div class="lab">{label} {badge(verdict(out))} <code>{html.escape(fname)}</code>'
+                         f'</div><pre class="code">{html.escape(text, quote=False)}</pre>'
+                         f'<pre class="out" data-box="output">{out_lines_html(out)}</pre></div>')
+        sev = "FAIL" if verdict(run_checker(key, os.path.join(SK, SUB[key], FIX[key], before)))["fail"] else "WARN"
+        kind = "Code" if key == "code" else "Design"
+        fixdir = f"skills/{SUB[key]}/{FIX[key]}/"
+        cards.append(
+            f'<article class="epair"><p class="etag"><span class="sev {sev}">{sev}</span> <code>{rid}</code> '
+            f'<span>{kind}, <code>{CHECKER[key]}</code></span></p><h3>{html.escape(title, quote=False)}</h3>'
+            f'<p class="breaks"><b>What breaks.</b> {html.escape(breaks, quote=False)}</p>'
+            f'<div class="ba">{"".join(sides)}</div>'
+            f'<p class="src">Source: {html.escape(source, quote=False)}. Files: <a href="{gh}{fixdir}">{fixdir}</a></p>'
+            f'</article>')
+    nc = sum(1 for e in ENGINEERING if e[1] == "code")
+    return f"""
+<h2>Code and designs, judged by what breaks</h2>
+<p class="lead">The code and design checkers stop the engineering mistakes AI agents make: a failure that passes silently, a test skipped to go green, a dependency that changes under you, a design with no rollback. Where a mistake can be found mechanically, the checker finds it and CI can block it: <a href="{gh}skills/unschmuckify-code/ci/unschmuckify-code.yml">ci/unschmuckify-code.yml</a> runs <code>check-code</code> on the files a pull request changes and fails the job on any <code>FAIL</code>. Below are {nc} code pairs and {len(ENGINEERING) - nc} design pairs, each with the checker output printed when this page was built.</p>
+<div class="epairs">
+{chr(10).join(cards)}
+</div>
+"""
+
+
 def build():
     """-> {relative path: content (str) or source path to copy (for previews)}."""
     files = {}
@@ -718,6 +806,7 @@ def build():
     page = set_block(page, "bgcode", html.escape("\n".join(bg), quote=False))
     keep = [l for l in reply_out_b.splitlines() if ":3: FAIL hedge-stack" in l or ":3: WARN jargon" in l]
     page = set_block(page, "what-out", out_lines_html("\n".join(keep + reply_out_b.splitlines()[-1:])))
+    page = set_block(page, "engineering", engineering_html())
     page = set_block(page, "community", community_html(community, {e["id"] for e in cat if e["checked"]}))
     page = set_block(page, "cost", cost_html(cost))
     page = set_measure(page, "tokens-2", fmt(numbers["tokens"]))
