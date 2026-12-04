@@ -1,8 +1,10 @@
 /* The page: the live checker on the first screen, the six domain tabs, and the catalog.
-   Data: data.js (built by tools/build_unschmuckify_page.py); checker: checker.js. No network requests. */
+   Data: data.js (built by `unschmuckify-dev site build`). The checkers are the Rust crate compiled to
+   WebAssembly, the same code as the command line: unschmuckify-text.wasm.gz (check, check-generated) at load,
+   unschmuckify-code.wasm.gz (check-code) when the Code tab opens. Only those two files are fetched. */
 (function () {
   "use strict";
-  const D = window.UNSCH_DATA, U = window.Unschmuck;
+  const D = window.UNSCH_DATA;
   const $ = (s, el) => (el || document).querySelector(s);
   const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -47,24 +49,80 @@
   for (const e of D.catalog) if (e.checked) NAME[e.domain + ":" + e.id] = e.name.replace(/<[^>]+>/g, "");
   const ruleName = (rid, doc) => {
     const r = rid.replace(/^prose:/, "");
-    const dom = rid.startsWith("prose:") || doc === "reply" ? "writing" : "generated";
+    const dom = rid.startsWith("prose:") || doc === "reply" ? "writing" : doc === "code" ? "code" : "generated";
     return NAME[dom + ":" + r] || NAME["writing:" + r] || NAME["generated:" + r] || "";
   };
 
+  // ---------------------------------------------------------------- the checkers, as WebAssembly
+  // us_run(request JSON) -> {stdout, exit}; files are passed in, so the host imports report "not found".
+  async function loadEngine(file) {
+    const buf = new Uint8Array(await (await fetch(file)).arrayBuffer());
+    let bytes = buf;
+    if (buf[0] === 0x1f && buf[1] === 0x8b) {
+      const stream = new Blob([buf]).stream().pipeThrough(new DecompressionStream("gzip"));
+      bytes = new Uint8Array(await new Response(stream).arrayBuffer());
+    }
+    const none = () => -1n;
+    const env = { host_read: none, host_stat: () => 0, host_list: none, host_cwd: none, host_stdin: none, host_env: none };
+    const { instance } = await WebAssembly.instantiate(bytes, { env });
+    const ex = instance.exports, enc = new TextEncoder(), dec = new TextDecoder();
+    return (checker, args, files) => {
+      const req = enc.encode(JSON.stringify({ checker, args, files, env: {}, cwd: "/" }));
+      const p = ex.us_alloc(req.length);
+      new Uint8Array(ex.memory.buffer).set(req, p);
+      const r = ex.us_run(p, req.length);
+      const rp = Number(r >> 32n), rl = Number(r & 0xffffffffn);
+      const res = JSON.parse(dec.decode(new Uint8Array(ex.memory.buffer, rp, rl)));
+      ex.us_free(rp, rl);
+      return res;
+    };
+  }
+  const engines = { text: null, code: null }, loading = {};
+  function engine(name, file) {
+    if (!loading[name]) {
+      loading[name] = loadEngine(file).then(f => { engines[name] = f; refresh(); }, () => { loading[name] = null; });
+    }
+    return engines[name];
+  }
+
+  // A report as printed -> hits [line, severity, rule, match, hint] and the tallies.
+  function parse(stdout) {
+    const lines = stdout.replace(/\n$/, "").split("\n");
+    const hits = [];
+    for (const l of lines) {
+      const m = l.match(/^.+?:(\d+): (FAIL|WARN) (\S+) "(.*)" -> (.*)$/);
+      if (m) hits.push([Number(m[1]), m[2], m[3], m[4], m[5]]);
+    }
+    const last = lines[lines.length - 1] || "";
+    const n = re => Number((last.match(re) || [0, 0])[1]);
+    return { res: { hits }, rep: { lines, fails: n(/(\d+) fail/), warns: n(/(\d+) warn/) } };
+  }
+
   // ---------------------------------------------------------------- the stage
   const stage = $("#stage"), docEl = $("#doc"), term = $("#term"), tip = $("#tip"), ed = $("#ed");
-  const state = { doc: "reply", ver: "before", editing: false, text: { reply: {}, pr: {} } };
-  for (const k of ["reply", "pr"]) { state.text[k].before = D.demo[k].before; state.text[k].after = D.demo[k].after; }
+  const state = { doc: "reply", ver: "before", editing: false, text: { reply: {}, pr: {}, code: {} } };
+  for (const k of ["reply", "pr", "code"]) { state.text[k].before = D.demo[k].before; state.text[k].after = D.demo[k].after; }
 
+  // The command a person would type, and the run; until a .wasm has loaded, the output printed at build time.
   function run(text) {
+    const d = D.demo[state.doc], name = d.name;
+    let checker, args, eng, cmd;
     if (state.doc === "reply") {
-      const res = U.checkText(text);
-      return { res, rep: U.report("reply.md", res, false), cmd: "python3 skills/unschmuckify-writing/scripts/check reply.md" };
+      checker = "check"; args = [name]; eng = engine("text", "unschmuckify-text.wasm.gz");
+      cmd = `skills/unschmuckify-writing/scripts/check ${name}`;
+    } else if (state.doc === "pr") {
+      checker = "check-generated"; args = ["--kind", d.kind, "--diff-lines", String(d.diff), name];
+      eng = engine("text", "unschmuckify-text.wasm.gz");
+      cmd = `skills/unschmuckify-generated/scripts/check-generated --kind ${d.kind} --diff-lines ${d.diff} ${name}`;
+    } else {
+      checker = "check-code"; args = [name]; eng = engine("code", "unschmuckify-code.wasm.gz");
+      cmd = `skills/unschmuckify-code/scripts/check-code ${name}`;
     }
-    const d = D.demo.pr;
-    const res = U.checkGenerated(text, d.kind, d.diff);
-    return { res, rep: U.reportGenerated("pr-body.md", res, false),
-      cmd: `python3 skills/unschmuckify-generated/scripts/check-generated --kind ${d.kind} --diff-lines ${d.diff} pr-body.md` };
+    const unchanged = text === d[state.ver];
+    let stdout;
+    if (eng) stdout = eng(checker, args, { [name]: text }).stdout;
+    else stdout = unchanged ? d[state.ver === "before" ? "outBefore" : "outAfter"] + "\n" : `${checker}: loading the checker...\n`;
+    return { ...parse(stdout), cmd };
   }
 
   // Place each hit in the source: its span on its line if found, else a mark on the line number.
@@ -118,17 +176,12 @@
 
   function renderTerm(cmd, rep, hits) {
     let k = 0;
-    // the report lists FAIL and the first WARN lines in hit order; map each printed hit line to its hit
-    const fails = [], warns = [];
-    hits.forEach((h, i) => (h[1] === "FAIL" ? fails : warns).push(i));
-    const printed = state.doc === "reply"
-      ? hits.map((h, i) => i).filter(i => hits[i][1] === "FAIL" || warns.indexOf(i) < 10)
-      : fails.concat(warns.slice(0, 10)).sort((x, y) => hits[x][0] - hits[y][0] || (hits[x][1] === "FAIL" ? 0 : 1) - (hits[y][1] === "FAIL" ? 0 : 1) || x - y);
+    // hits are parsed from the printed lines, so the k-th hit line is hit k
     let out = `<span class="ln ps">$ ${esc(cmd)}</span>`;
     for (const line of rep.lines) {
       const cls = / FAIL /.test(line) && /:\d+: /.test(line) ? "f" : / WARN /.test(line) && /:\d+: /.test(line) ? "w" : line.startsWith("check") ? "v" : "";
       if (cls === "f" || cls === "w") {
-        const hi = printed[k++];
+        const hi = k++;
         out += `<button type="button" class="ln ${cls}" data-h="${hi}">${esc(line)}</button>`;
       } else out += `<span class="ln ${cls}">${esc(line)}</span>`;
     }
@@ -145,7 +198,7 @@
     t.innerHTML = rep.fails || rep.warns
       ? `<b class="nf">${rep.fails} FAIL</b><b class="nw">${rep.warns} WARN</b>`
       : `<b class="np">PASS: 0 FAIL, 0 WARN</b>`;
-    docEl.classList.toggle("mono", state.doc === "pr");
+    docEl.classList.toggle("mono", state.doc !== "reply");
     if (!state.editing) renderDoc(text, res.hits);
     renderTerm(cmd, rep, res.hits);
   }

@@ -258,7 +258,7 @@ footer nav{display:flex;flex-wrap:wrap;gap:8px 24px}
 <body>
 
 <header class="band hero">
-<pre class="bgcode" aria-hidden="true"><!-- gen:bgcode -->$ python3 skills/unschmuckify-writing/scripts/check --list
+<pre class="bgcode" aria-hidden="true"><!-- gen:bgcode -->$ skills/unschmuckify-writing/scripts/check --list
 agree-then-push-back    FAIL/WARN  drop the concession; state your position and the fact behind it
 apology-loop            FAIL       state the correction: "Corrected: X, not Y"
 bold-lead-in            WARN       write the item as a sentence; keep bold for a term the reader must find again
@@ -300,7 +300,7 @@ weak-words              WARN       delete it; Google and Microsoft both list the
 whether-youre           WARN       name the reader the text is for, or drop the clause
 wordy-phrase            WARN       use the short form: to, because, now, if, can, some, before, use, decide, analyze, help, about
 
-$ python3 skills/unschmuckify-generated/scripts/check-generated pr-body.md
+$ skills/unschmuckify-generated/scripts/check-generated pr-body.md
 check: FAIL pr-body.md (kind pr): 13 fail, 8 warn, 183 words<!-- /gen:bgcode --></pre>
 <div class="wrap">
 <nav class="crumb" aria-label="Breadcrumb"><a href="../">foremAIn-lite</a> / unschmuckify</nav>
@@ -310,7 +310,7 @@ check: FAIL pr-body.md (kind pr): 13 fail, 8 warn, 183 words<!-- /gen:bgcode -->
 <h1 class="mark"><span>un</span>schmuckify</h1>
 <p class="tag">Stop AI agents from doing shoddy work.</p>
 <p class="also">The same checkers fail engineering mistakes: <a href="#engineering">a skipped test, a production default, an action pinned to a branch, a design with no rollback</a>.</p>
-<p class="lede">Shoddy writing, documents, pages, code, system designs and PR text cost twice: they are painful to read or use, and they break. Six checkers, one for each kind of work, catch it and send it back. Each is a Python script with no model call. It prints the line, the name of the flaw and the fix, and it fails the work until the line is rewritten.</p>
+<p class="lede">Shoddy writing, documents, pages, code, system designs and PR text cost twice: they are painful to read or use, and they break. Six checkers, one for each kind of work, catch it and send it back. Each is a small program with no model call, run as a native binary or as WebAssembly in Node.js. It prints the line, the name of the flaw and the fix, and it fails the work until the line is rewritten.</p>
 <div class="btns">
 <a class="btn big" href="https://github.com/dfarrel1/foremain-lite">
 <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg>Star on GitHub</a>
@@ -318,14 +318,14 @@ check: FAIL pr-body.md (kind pr): 13 fail, 8 warn, 183 words<!-- /gen:bgcode -->
 <a class="btn line" href="#install">Install</a>
 <a class="btn line" href="#catalog">The catalog</a>
 </div>
-<div class="cmd"><pre data-box="command" id="cmd1"><span class="ln">git clone https://github.com/dfarrel1/foremain-lite</span><span class="ln">python3 foremain-lite/skills/unschmuckify-writing/scripts/check reply.md</span></pre><button type="button" data-copy="cmd1">Copy</button></div>
-<p class="cmdnote">Python 3.8 or later, standard library only. Exit status 1 on any <code>FAIL</code>.</p>
+<div class="cmd"><pre data-box="command" id="cmd1"><span class="ln">git clone https://github.com/dfarrel1/foremain-lite</span><span class="ln">foremain-lite/skills/unschmuckify-writing/scripts/check reply.md</span></pre><button type="button" data-copy="cmd1">Copy</button></div>
+<p class="cmdnote">Node.js 18 or later, or the <code>unschmuckify</code> binary on your PATH (static builds for macOS and Linux are on the <a href="https://github.com/dfarrel1/foremain-lite/releases">releases page</a>). Exit status 1 on any <code>FAIL</code>.</p>
 </div>
 
 <div class="stage" id="stage" role="region" aria-label="The writing checker, running in this page on a sample chat reply written by an AI model. The checker marks each flaw it finds: flattery, a concession before the objection, a wind-up, a denial nobody made, stacked hedges, vague caution, announced precision, self-praise, a choice handed back to the reader, a restating summary and a needless question. The After button shows the rewritten reply, which passes.">
 <div class="sbar">
 <div class="seg" role="tablist" aria-label="Text to check">
-<button type="button" role="tab" id="st-reply" aria-selected="true" aria-controls="stage-body" data-doc="reply">Chat reply</button><button type="button" role="tab" id="st-pr" aria-selected="false" aria-controls="stage-body" data-doc="pr" tabindex="-1">PR description</button>
+<button type="button" role="tab" id="st-reply" aria-selected="true" aria-controls="stage-body" data-doc="reply">Chat reply</button><button type="button" role="tab" id="st-pr" aria-selected="false" aria-controls="stage-body" data-doc="pr" tabindex="-1">PR description</button><button type="button" role="tab" id="st-code" aria-selected="false" aria-controls="stage-body" data-doc="code" tabindex="-1">Code</button>
 </div>
 <div class="seg" role="group" aria-label="Version">
 <button type="button" aria-pressed="true" data-ver="before">Before</button><button type="button" aria-pressed="false" data-ver="after">After</button>
@@ -341,9 +341,9 @@ Two options: (a) merge now, (b) wait for Monday. (b) recommended. Your call.
 
 In summary, the change is solid, but the timing matters. Want me to open the PR?<!-- /gen:stage-text --></span></div></div>
 <textarea class="ed" id="ed" hidden aria-label="Text to check; the checker runs as you type" spellcheck="false"></textarea>
-<pre class="term" id="term" data-box="output" aria-live="polite" aria-label="Checker output"><span class="ln ps">$ python3 skills/unschmuckify-writing/scripts/check reply.md</span><!-- gen:stage-out --><span class="ln f">reply.md:1: FAIL sycophancy "Great question" -&gt; delete it and answer</span><span class="ln f">reply.md:1: FAIL agree-then-push-back "I agree the retry change is useful, but" -&gt; drop the concession; state your position and the fact behind it</span><span class="ln f">reply.md:1: FAIL agree-then-push-back "I have to push back" -&gt; say what is wrong and why, in one sentence</span><span class="ln w">reply.md:1: WARN exclamation "n!" -&gt; end the sentence with a period; let the fact carry the weight</span><span class="ln f">reply.md:3: FAIL heres-the-thing "Here's the thing" -&gt; state the fact; no wind-up</span><span class="ln f">reply.md:3: FAIL not-x-but-y "the problem isn't the code, it's" -&gt; state the question or problem itself</span><span class="ln f">reply.md:3: FAIL hedge-stack "could, potentially" -&gt; keep at most one qualifier; say what would settle the uncertainty</span><span class="ln f">reply.md:3: FAIL safety-theater "Out of an abundance of caution" -&gt; name the specific failure, what it breaks and how likely it is; then act or ask the one question that settles it</span><span class="ln f">reply.md:3: FAIL safety-theater "I didn't want to risk touching the live config, since tha..." -&gt; name the specific failure, what it breaks and how likely it is; then act or ask the one question that settles it</span><span class="ln f">reply.md:3: FAIL em-dash "To be precise, I carefully reviewed every file — and the tes" -&gt; two dashes in one sentence: split it, or use commas or parentheses</span><span class="ln f">reply.md:3: FAIL performed-rigor "To be precise" -&gt; delete the announcement; show precision with a number, a source or a file:line</span><span class="ln f">reply.md:3: FAIL self-praise "I carefully" -&gt; replace the adjective with what was checked and the result</span><span class="ln w">reply.md:3: WARN jargon "potentially" -&gt; (delete; or say when)</span><span class="ln f">reply.md:5: FAIL decision-theater "b) recommended" -&gt; decide, do it, report it; ask only what the reader alone can answer (money, people, policy, an irreversible act)</span><span class="ln f">reply.md:5: FAIL decision-theater "Your call" -&gt; decide, do it, report it; ask only what the reader alone can answer (money, people, policy, an irreversible act)</span><span class="ln f">reply.md:7: FAIL restating-summary "In summary" -&gt; delete the restatement; if the first version was unclear, rewrite it</span><span class="ln f">reply.md:7: FAIL needless-question "Want me to" -&gt; if it is part of the task, do it; if not, say in one line that it is not done</span><span class="ln f">check: FAIL reply.md: 15 fail, 2 warn, 101 words checked</span><!-- /gen:stage-out --></pre>
+<pre class="term" id="term" data-box="output" aria-live="polite" aria-label="Checker output"><span class="ln ps">$ skills/unschmuckify-writing/scripts/check reply.md</span><!-- gen:stage-out --><span class="ln f">reply.md:1: FAIL sycophancy "Great question" -&gt; delete it and answer</span><span class="ln f">reply.md:1: FAIL agree-then-push-back "I agree the retry change is useful, but" -&gt; drop the concession; state your position and the fact behind it</span><span class="ln f">reply.md:1: FAIL agree-then-push-back "I have to push back" -&gt; say what is wrong and why, in one sentence</span><span class="ln w">reply.md:1: WARN exclamation "n!" -&gt; end the sentence with a period; let the fact carry the weight</span><span class="ln f">reply.md:3: FAIL heres-the-thing "Here's the thing" -&gt; state the fact; no wind-up</span><span class="ln f">reply.md:3: FAIL not-x-but-y "the problem isn't the code, it's" -&gt; state the question or problem itself</span><span class="ln f">reply.md:3: FAIL hedge-stack "could, potentially" -&gt; keep at most one qualifier; say what would settle the uncertainty</span><span class="ln f">reply.md:3: FAIL safety-theater "Out of an abundance of caution" -&gt; name the specific failure, what it breaks and how likely it is; then act or ask the one question that settles it</span><span class="ln f">reply.md:3: FAIL safety-theater "I didn't want to risk touching the live config, since tha..." -&gt; name the specific failure, what it breaks and how likely it is; then act or ask the one question that settles it</span><span class="ln f">reply.md:3: FAIL em-dash "To be precise, I carefully reviewed every file — and the tes" -&gt; two dashes in one sentence: split it, or use commas or parentheses</span><span class="ln f">reply.md:3: FAIL performed-rigor "To be precise" -&gt; delete the announcement; show precision with a number, a source or a file:line</span><span class="ln f">reply.md:3: FAIL self-praise "I carefully" -&gt; replace the adjective with what was checked and the result</span><span class="ln w">reply.md:3: WARN jargon "potentially" -&gt; (delete; or say when)</span><span class="ln f">reply.md:5: FAIL decision-theater "b) recommended" -&gt; decide, do it, report it; ask only what the reader alone can answer (money, people, policy, an irreversible act)</span><span class="ln f">reply.md:5: FAIL decision-theater "Your call" -&gt; decide, do it, report it; ask only what the reader alone can answer (money, people, policy, an irreversible act)</span><span class="ln f">reply.md:7: FAIL restating-summary "In summary" -&gt; delete the restatement; if the first version was unclear, rewrite it</span><span class="ln f">reply.md:7: FAIL needless-question "Want me to" -&gt; if it is part of the task, do it; if not, say in one line that it is not done</span><span class="ln f">check: FAIL reply.md: 15 fail, 2 warn, 101 words checked</span><!-- /gen:stage-out --></pre>
 </div>
-<p class="stagenote">The checker runs in this page: <a href="checker.js">checker.js</a> is a port of the Python script, tested against it on every sample. Nothing you type leaves the browser.</p>
+<p class="stagenote">The checkers run in this page as WebAssembly built from the same Rust code as the command line: <a href="unschmuckify-text.wasm.gz">unschmuckify-text.wasm.gz</a> for the reply and the PR, and <a href="unschmuckify-code.wasm.gz">unschmuckify-code.wasm.gz</a>, fetched when you open Code. Nothing you type leaves the browser.</p>
 <div class="tip" id="tip" role="tooltip" hidden></div>
 </div>
 </div>
@@ -574,7 +574,7 @@ pages the on-call engineer, and a replay command sends them once billing recover
 <div class="wrap">
 <h2>What it is</h2>
 <div class="three">
-<div><h3>Six checkers with no model call</h3><p>Each subskill carries one script that reads the finished file and prints only its hits, one per line: the path, the line, <code>FAIL</code> or <code>WARN</code>, the rule id, the matched text and the fix. It runs in milliseconds and needs nothing beyond Python.</p></div>
+<div><h3>Six checkers with no model call</h3><p>Each subskill carries one script that reads the finished file and prints only its hits, one per line: the path, the line, <code>FAIL</code> or <code>WARN</code>, the rule id, the matched text and the fix. It runs in milliseconds, as a native binary or in Node.js, and calls no model.</p></div>
 <div><h3>One pass over the finished work</h3><p>Claude runs the checker once on the finished work, edits only the flagged lines, and runs it once more. The work does not ship while a <code>FAIL</code> remains. The switch <code>UNSCHMUCKIFY=off</code> skips the check for trusted agents and bulk edits.</p></div>
 <div><h3>A router picks the checkers</h3><p>The <code>unschmuckify</code> skill names a subskill for each part of a deliverable. A design doc gets the systems, documents and writing checkers; a PR description gets the generated-text checker, which runs the writing checker too.</p></div>
 </div>
@@ -585,7 +585,7 @@ pages the on-call engineer, and a replay command sends them once billing recover
 <section class="band alt" id="domains">
 <div class="wrap">
 <h2>Each kind of work has its own checker</h2>
-<p class="lead">Every pair below comes from a subskill's test fixtures or demo files. The output under each side is what its Python checker printed when this page was built.</p>
+<p class="lead">Every pair below comes from a subskill's test fixtures or demo files. The output under each side is what its checker printed when this page was built.</p>
 <div class="tabs" role="tablist" aria-label="Kind of work">
 <button type="button" role="tab" id="tab-writing" aria-controls="panel-writing" aria-selected="true">Writing</button>
 <button type="button" role="tab" id="tab-documents" aria-controls="panel-documents" aria-selected="false" tabindex="-1">Documents</button>
@@ -749,13 +749,11 @@ pages the on-call engineer, and a replay command sends them once billing recover
 <div class="wrap">
 <nav><a href="https://github.com/dfarrel1/foremain-lite">Repository</a><a href="../">foremAIn-lite</a><a href="https://github.com/dfarrel1/foremain-lite/releases/latest">Releases</a><a href="https://github.com/dfarrel1/foremain-lite/tree/main/skills/unschmuckify">The skill</a></nav>
 <p>This page is checked by its own skills. The generator runs both checkers on it and writes their result lines here:</p>
-<div class="checks"><!-- gen:footer-checks --><code>check: PASS docs/unschmuckify/index.html: 0 fail, 0 warn, 2351 words checked</code><code>check-page: PASS docs/unschmuckify/index.html: 0 fail, 0 warn</code><!-- /gen:footer-checks --></div>
+<div class="checks"><!-- gen:footer-checks --><code>check: PASS docs/unschmuckify/index.html: 0 fail, 0 warn, 2400 words checked</code><code>check-page: PASS docs/unschmuckify/index.html: 0 fail, 0 warn</code><!-- /gen:footer-checks --></div>
 <p>MIT or Apache-2.0. Fonts: Plex Sans, Plex Mono and Source Serif 4, under the Open Font License.</p>
 </div>
 </footer>
 
-<script src="rules.js"></script>
-<script src="checker.js"></script>
 <script src="data.js"></script>
 <script src="app.js"></script>
 </body>

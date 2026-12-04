@@ -1,0 +1,232 @@
+# The PR, commit, changelog, release-note and status checker (check-generated). It also runs check.
+# Regex flags: i (ignore case), m (^ and $ at each line), s (. matches newline). See ../README.md.
+
+help = '''
+Check a generated PR description, commit message, changelog, release note or status report.
+
+The rule: a reader who was not there can orient in the first two sentences (what changed, why it matters to
+them, what to do). Detail follows for those who need it. Each rule is described in references/catalog.md.
+
+Usage:
+  check-generated [options] FILE|- ...
+  --kind pr|commit|changelog|release|status   guessed from the file name and content when omitted
+  --diff-lines N    lines changed (additions + deletions), for length-mismatch; also read from $DIFF_LINES
+  --strict          warnings fail too
+  --all             print every WARN (default: at most 10)
+  --no-prose        do not run the prose checker of unschmuckify-writing on the same text
+  --list            print every rule with its severity, threshold and fix hint
+
+Each hit prints  path:line: FAIL|WARN rule-id "match" -> hint   (match cut to 60 characters).
+The last line is  check: PASS|FAIL ...   Exit 0 on PASS, 1 on FAIL, 2 on a usage error.
+UNSCHMUCKIFY=off skips the check and exits 0 without reading any file.
+Not checked: fenced code, `inline code` (except for file-dump), "> " quotations, lines starting "Bad:".
+A line carrying  unschmuck-ok: <rule-id>  is exempt from that rule.'''
+
+[settings]
+MAX_WARN = 10
+KINDS = ['pr', 'commit', 'changelog', 'release', 'status']
+KNOWN = ['A4', 'B2B', 'F1', 'H1', 'H2', 'H3', 'HTTP-2', 'ISO-8601', 'L1', 'L2', 'L3', 'MD5', 'P2P', 'S3', 'SHA-1', 'SHA-256', 'SHA-512', 'UTF-16', 'UTF-8', 'X11']
+
+# Thresholds the logic uses. The threshold text of each rule quotes them; change both together.
+[thresholds]
+file_dump_share = 0.4
+file_dump_min = 3
+restate_warn = 8
+restate_fail = 15
+insider_warn = 2
+insider_fail = 5
+length_per_line = 30
+length_base = 80
+commits_share = 0.5
+commits_min = 3
+breaking_sentences = 2
+
+[[rule]]
+id = 'no-orientation'
+severity = 'FAIL/WARN'
+threshold = 'FAIL: no prose sentence, or the first starts with This PR/This commit/Summary; WARN: first 2 sentences name no effect, action or reason (because, so that, fixes, now, no longer, must, you, users, breaking ...)'
+hint = 'open with what changed for the reader, why it matters and what they must do'
+
+[[rule]]
+id = 'file-dump'
+severity = 'FAIL'
+threshold = 'over 40% of at least 3 bullets start with a path'
+hint = 'say what the change does and why; the diff already lists the files'
+
+[[rule]]
+id = 'line-restatement'
+severity = 'WARN/FAIL'
+threshold = 'over 8 (FAIL: over 15) bullets start with added/updated/changed/removed/renamed/modified/refactored and carry no because/so'
+hint = 'group the bullets by effect and give the reason; drop what the diff shows'
+
+[[rule]]
+id = 'insider-reference'
+severity = 'WARN/FAIL'
+threshold = 'over 2 (FAIL: over 5) unexpanded shas, ticket codes (ABC-123), finding/lane codes (T3, P2, M1, group-J, phase 2)'
+hint = 'say what each one is in words beside it, or drop it'
+
+[[rule]]
+id = 'emoji-headers'
+severity = 'FAIL'
+threshold = 'an emoji in a heading, a bold label line or a commit subject'
+hint = 'use a plain heading'
+
+[[rule]]
+id = 'this-pr-boilerplate'
+severity = 'FAIL/WARN'
+threshold = 'FAIL: a template heading (Summary, Changes, Test plan ...) with nothing under it, or only N/A/None/TBD; WARN: "This PR/commit/change ..." after the opening'
+hint = 'delete empty sections; state the change itself'
+
+[[rule]]
+id = 'test-plan-theater'
+severity = 'FAIL'
+threshold = '"[x] Tested", "All tests pass", "Tested locally", "Validated." with no `command` or result number on the line or the next'
+hint = 'give the command that ran and its result: `make test`: 48 passed'
+
+[[rule]]
+id = 'length-mismatch'
+severity = 'WARN'
+threshold = 'words > 30 x diff-lines + 80 (needs --diff-lines)'
+hint = 'cut to what a reviewer needs for a change this size'
+
+[[rule]]
+id = 'commits-not-effects'
+severity = 'FAIL'
+threshold = 'changelog/release: over 50% of at least 3 entries carry a sha, a conventional-commit prefix (feat:, fix(x):) or "Merge pull request"'
+hint = 'write what changed for the user, one entry per effect'
+
+[[rule]]
+id = 'vague-improvements'
+severity = 'FAIL'
+threshold = '"various fixes", "minor updates", "refactored for clarity", a one-word subject'
+hint = 'name the fix and what it changes for the reader'
+
+[[rule]]
+id = 'inflated-verbs'
+severity = 'WARN'
+threshold = 'enhance, streamline, robust, seamless, leverage, comprehensive ...'
+hint = 'say what it does now that it did not before'
+
+[[rule]]
+id = 'generated-footer'
+severity = 'WARN'
+threshold = 'Co-Authored-By an AI model, "Generated with ..."'
+hint = 'remove it from user-facing notes unless the project asks for it'
+
+[[rule]]
+id = 'buried-breaking'
+severity = 'FAIL'
+threshold = '"breaking change" or BREAKING CHANGE appears, but not in the title or first 2 sentences'
+hint = 'put the breaking change and the action it needs in the first sentence'
+
+[[rule]]
+id = 'changelog-no-version'
+severity = 'WARN'
+threshold = 'changelog: no version heading, or a version heading with no date'
+hint = 'head each entry ## [1.4.0] - 2026-12-03 (or ## [Unreleased])'
+
+[[rule]]
+id = 'status-no-word'
+severity = 'WARN'
+threshold = 'status: none of done, blocked, failed, merged, waiting, passed, shipped, stopped, in progress, open'
+hint = 'start with the state (done, blocked, waiting on X) and the next step'
+
+[regex.EMOJI]
+pattern = '[🌀-🫿☀-➿⭐⬆⬇⤴⤵‼⁉〰〽©®🀀-🋿]'
+flags = ''
+
+[regex.TEMPLATE_HEADS]
+pattern = '^(?:summary|changes|changes made|what changed|description|test plan|testing|tests|how to test|screenshots|notes|additional (?:context|notes)|context|related issues?|type of change|checklist|motivation|breaking changes?|what|why|how|impact|risks?|rollback|follow-?ups?)\s*:?$'
+flags = 'i'
+
+[regex.EMPTY_BODY]
+pattern = '^(?:n/?a|none\.?|-|tbd|todo|\.\.\.|nothing|no|not applicable|<!--.*-->)$'
+flags = 'i'
+
+[regex.OPENER_FAIL]
+pattern = '^(?:this (?:pr|pull request|commit|change|patch|diff|mr)\b|summary\b|## summary)'
+flags = 'i'
+
+[regex.EFFECT]
+pattern = '''\b(?:because|so that|so|fix(?:es)?|now|no longer|must|you|your|users?|breaking|instead|stops?|prevents?|fails?|failed|crash(?:es|ed)?|cannot|can't|need(?:s|ed)?|required?|never|wrong|broke|broken|refuses?)\b'''
+flags = 'i'
+
+[regex.RESTATE]
+pattern = '^(?:\*\*)?(?:add(?:ed|s)?|updat(?:e|ed|es)|chang(?:e|ed|es)|remov(?:e|ed|es)|renam(?:e|ed|es)|modif(?:y|ied|ies)|refactor(?:ed|s)?)\b'
+flags = 'i'
+
+[regex.REASON]
+pattern = '\b(?:because|so|so that|since|to (?:fix|stop|avoid|let|allow|make)|which (?:fixes|stops))\b'
+flags = 'i'
+
+[regex.PATH]
+pattern = '^(?:\*\*)?`?(?:\.{0,2}/)?(?:[\w.@-]+/)+[\w.@*-]*`?|^(?:\*\*)?`?[\w.-]+\.(?:py|sh|rs|go|ts|tsx|js|jsx|md|ya?ml|json|toml|txt|cfg|ini|lock|sql|rb|java|kt|swift|c|h|cpp|css|html|tf|plist)`?(?=[\s:,(*]|$)'
+flags = ''
+
+[regex.SHA]
+pattern = '(?<![\w/#.-])(?=[0-9a-f]*[0-9])(?=[0-9a-f]*[a-f])[0-9a-f]{7,40}(?![\w-])'
+flags = ''
+
+[regex.TICKET]
+pattern = '(?<![\w-])[A-Z][A-Z0-9]{1,9}-\d{1,6}(?![\w-])'
+flags = ''
+
+[regex.SHORT]
+pattern = '(?<![\w#-])[A-Z]\d{1,2}(?![\w-])|(?<![\w-])(?:lane|track|wave|phase|group|row)[- ][A-Z0-9]{1,3}(?![\w-])'
+flags = 'i'
+
+[regex.SHORT_CASE]
+pattern = '[A-Z]\d{1,2}$'
+flags = ''
+
+[regex.VAGUE]
+pattern = '\b(?:various|several|misc(?:ellaneous)?|general|assorted|some) (?:fix(?:es)?|improvements?|changes|updates|tweaks|enhancements|cleanups?|bug ?fixes)\b|\bminor (?:updates?|fix(?:es)?|changes|tweaks|improvements|cleanups?)\b|\bbug ?fixes and (?:performance )?improvements\b|\brefactor(?:ed|s|ing)? (?:for|to improve) (?:clarity|readability|maintainability|consistency)\b|\b(?:code|general) clean-?up\b|\bimproved stability\b|\bsmall (?:fix(?:es)?|tweaks|changes)\b|\bmore [\w./-]+ (?:updates|changes|fixes|tweaks)\b|\band more\b'
+flags = 'i'
+
+[regex.VAGUE_SUBJECT]
+pattern = '^(?:again|wip|updates?|fix(?:es)?|changes|stuff|misc|tweaks?|clean-?up|more|work|progress|save|tmp|(?:revamp|update|improve|fix|clean ?up|tweak|rework)s? (?:the )?(?:docs?|code|stuff|things|it|readme|files?))\.?$'
+flags = 'i'
+
+[regex.INFLATED]
+pattern = '\b(?:enhanc(?:e|es|ed|ing|ement|ements)|streamlin(?:e|es|ed|ing)|robust(?:ness)?|seamless(?:ly)?|leverag(?:e|es|ed|ing)|comprehensive|elevat(?:e|es|ed|ing)|empower(?:s|ed|ing)?|supercharg(?:e|es|ed|ing)|revolutioni[sz](?:e|es|ed|ing)|cutting-edge|best-in-class|world-class|significantly improv(?:e|es|ed)|greatly improv(?:e|es|ed)|bulletproof|battle-tested|production-ready)\b'
+flags = 'i'
+
+[regex.FOOTER]
+pattern = 'co-authored-by:.*\b(?:claude|anthropic|copilot|openai|gpt|gemini|cursor|codex|devin)\b|generated (?:with|by) (?:\[)?(?:claude|copilot|chatgpt|ai|cursor|codex|gemini)|\U0001F916\s*generated'
+flags = 'i'
+
+[regex.THEATER]
+pattern = '\[[xX ]\]\s*(?:tested|verified|validated|all tests|tests pass|unit tests|works|manually tested|ran |checked|lint)|\ball (?:tests|checks|specs) (?:pass(?:ed|es|ing)?|green)\b|\btested (?:locally|manually|thoroughly|and working)\b|\bworks (?:as expected|on my machine)\b|(?:^|[.;]\s+|^[-*]\s+)(?:validated|verified|tested)(?:\s+(?:locally|manually|and working))?\s*(?:[.;]|$)'
+flags = 'im'
+
+[regex.EVIDENCE]
+pattern = 'CODE|`|\b\d+\s*(?:passed|pass|tests?|checks?|failed|ok|of \d+|cases?|specs?|s\b|ms\b)|\brc ?0\b|\bexit (?:status |code )?\d\b'
+flags = 'i'
+
+[regex.COMMIT_ENTRY]
+pattern = '^(?:feat|fix|chore|docs|refactor|perf|test|build|ci|style|revert)(?:\([^)]*\))?!?:\s|^merge (?:pull request|branch)\b'
+flags = 'i'
+
+[regex.VERSION_HEAD]
+pattern = '^#{1,3}\s*\[?v?\d+\.\d+(?:\.\d+)?|^#{1,3}\s*\[?unreleased'
+flags = 'i'
+
+[regex.DATE]
+pattern = '\b\d{4}-\d{2}-\d{2}\b|\b\d{1,2} (?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]* \d{4}\b'
+flags = 'i'
+
+[regex.STATUS]
+pattern = '\b(?:done|blocked|fail(?:ed|ing|s)?|merged|waiting|passed|pass(?:es)?|shipped|stopped|in progress|open|green|red|deployed|landed|holding|complete[d]?|finished|not started)\b'
+flags = 'i'
+
+[regex.BREAKING]
+pattern = '\bbreaking changes?\b|\bBREAKING[ -]CHANGE\b|^\w+(?:\([^)]*\))?!:'
+flags = 'im'
+
+[regex.SENT_END]
+pattern = '''(?<=[.!?])[\"')\]]*\s+(?=[A-Z0-9`\"'(\[])'''
+flags = ''
+
+[regex.BULLET]
+pattern = '^\s*(?:[-*+]|\d+[.)])\s+(?:\[[ xX]\]\s+)?'
+flags = ''

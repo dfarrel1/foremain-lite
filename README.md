@@ -63,9 +63,12 @@ What to ask for, for example:
   folder and a short brief about a made-up subject. `examples/build_gallery.py` rebuilds every one from
   its source; CI runs it on every change.
 - `docs/` - the landing page; `docs/build.py` checks its numbers against the tree.
+- `crates/unschmuckify/` - the six unschmuckify checkers in Rust: one binary, and per-skill WebAssembly
+  builds that each skill ships as `scripts/unschmuckify.wasm.gz`. See its README.
 
-The tools need Python with `reportlab`, `python-pptx`, `pymupdf` and `pillow` (present in the Claude app's
-code sandbox; elsewhere `pip install reportlab python-pptx pymupdf pillow`).
+The layout tools need Python with `reportlab`, `python-pptx`, `pymupdf` and `pillow` (present in the
+Claude app's code sandbox; elsewhere `pip install reportlab python-pptx pymupdf pillow`). The unschmuckify
+checkers need Node.js 18 or later, or the `unschmuckify` binary from the releases page on your PATH.
 
 ## License
 
