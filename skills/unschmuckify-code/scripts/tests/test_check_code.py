@@ -197,6 +197,18 @@ if os.path.isfile(CI):
         r = subprocess.run(["actionlint", CI], capture_output=True, text=True)
         expect(r.returncode == 0, "actionlint fails on the CI template:\n" + r.stdout + r.stderr)
 
+# 10. silent-fallback: a default that can reach a real system FAILs; a local or placeholder default WARNs.
+def sev_of(name, rid):
+    return {h[1] for h in hits_of(os.path.join(FIXTURES, name)) if h[2] == rid}
+expect(sev_of("bad__silent-fallback__database-url.py", "silent-fallback") == {cc.FAIL}, "a prod default did not FAIL")
+expect(sev_of("bad__silent-fallback__registry.sh", "silent-fallback") == {cc.FAIL}, "a non-local URL default did not FAIL")
+expect(sev_of("bad__silent-fallback__local-default.py", "silent-fallback") == {cc.WARN}, "a localhost default did not WARN")
+for v, want in (("postgresql://app@db.prod.example.com/app", True), ("https://registry.acme-cloud.io", True),
+                ("production", True), ("eu-prod-1", True), ("postgresql://localhost/app_dev", False),
+                ("http://127.0.0.1:8080", False), ("https://api.example.com", False), ("http://db.test:5432", False),
+                ("redis://[::1]:6379", False), ("us-east-1", False), ("products", False), ("10.0.0.1", False)):
+    expect(cc.prod_default(v) is want, f"prod_default({v!r}) is not {want}")
+
 if failures:
     print("\n".join("FAIL " + f for f in failures))
     print(f"test_check_code: {len(failures)} failure(s), {len(bad) + len(good)} fixtures")

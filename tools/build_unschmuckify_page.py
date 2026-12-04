@@ -106,17 +106,17 @@ PAIRS = {
 # The engineering section, right under the first screen: (rule id, kind, title, what breaks, before, after, source).
 # Fixture paths are relative to the subskill's fixture folder; the checker output is run when the page is built.
 ENGINEERING = [
+    ("silent-fallback", "code", "A missing setting falls back to production",
+     "A deploy with a missing DATABASE_URL connects to the production default instead of failing at start-up, so a "
+     "staging run writes to the production database.",
+     "bad__silent-fallback__database-url.py", "good__settings.py",
+     "The Twelve-Factor App, the config factor: \u201cstrict separation of config from code\u201d"),
     ("test-weakening", "code", "A test skipped to get a green build",
      "The skipped test was the one that caught a coupon applied twice, and the loosened tolerance accepts a total "
      "that is half wrong. CI turns green and the pricing bug ships.",
      "bad__test-weakening__test_pricing.py", "good__test_pricing.py",
      "Google Testing Blog, Flaky Tests at Google: failures dismissed as flaky that were \u201ca legitimate failure "
      "caused by the code\u201d"),
-    ("silent-fallback", "code", "A missing setting falls back to production",
-     "A deploy with a missing DATABASE_URL connects to the production default instead of failing at start-up, so a "
-     "staging run writes to the production database.",
-     "bad__silent-fallback__database-url.py", "good__settings.py",
-     "The Twelve-Factor App, the config factor: \u201cstrict separation of config from code\u201d"),
     ("unpinned-version", "code", "An action pinned to a branch",
      "Whatever is on main of the action runs in your release job, with its secrets. In March 2025 the tags of "
      "tj-actions/changed-files were moved to a commit that printed CI secrets to the logs (CVE-2025-30066).",
@@ -694,8 +694,11 @@ def badge(v):
 
 def engineering_html():
     gh = "https://github.com/dfarrel1/foremain-lite/blob/main/"
+    def before_fails(e):
+        p = os.path.join(SK, SUB[e[1]], FIX[e[1]], e[4])
+        return verdict(run_checker(e[1], p))["fail"] > 0
     cards = []
-    for rid, key, title, breaks, before, after, source in ENGINEERING:
+    for rid, key, title, breaks, before, after, source in sorted(ENGINEERING, key=lambda e: not before_fails(e)):
         sides = []
         for label, fname in (("Before", before), ("After", after)):
             p = os.path.join(SK, SUB[key], FIX[key], fname)

@@ -630,6 +630,23 @@ CURL_SH = re.compile(r"\b(?:curl|wget)\b[^|\n]*?(https?://\S+)[^|\n]*\|\s*(?:sud
 UNPINNED_REF = r"(?:main|master|HEAD|head|dev|develop|development|trunk|latest|nightly|edge)"
 
 
+LOCAL_HOST = re.compile(r"(?:localhost|127(?:\.\d+){3}|0\.0\.0\.0|\[?::1\]?|host\.docker\.internal|"
+                        r"[\w.-]*\.(?:localhost|local|test|example|invalid)|(?:[\w.-]+\.)?example\.(?:com|net|org))$", re.I)
+
+
+def prod_default(value):
+    """A default that can reach a real system: it names prod or production, or it is a URL or DSN whose host is not
+    localhost, a loopback address, or a reserved placeholder (.example, .test, .local, .invalid, example.com)."""
+    if re.search(r"(?<![a-z])prod(?:uction)?(?![a-z])", value, re.I):
+        return True
+    m = re.match(r"[a-z][\w+.-]*://(?:[^@/\s]*@)?(\[[^\]]+\]|[^:/?#\s]+)", value.strip(), re.I)
+    return bool(m) and not LOCAL_HOST.match(m.group(1))
+
+
+def fallback_sev(value):
+    return FAIL if prod_default(value) else WARN
+
+
 def is_test_path(path):
     """A test file: named like one (test_x.py, x_test.go, x.test.ts, x.spec.js, test-x.sh), or a source file whose
     own folder is tests/, test/, __tests__/ or spec/."""
@@ -716,7 +733,7 @@ def check_python_eng(path, text, tree, hit):
             key = _env_key(node)
             if key and KEYNAME.search(key.upper()) and len(node.args) >= 2 and isinstance(node.args[1], ast.Constant) \
                     and isinstance(node.args[1].value, str) and node.args[1].value.strip():
-                hit(node.lineno, WARN, "silent-fallback", ast.unparse(node)[:60])
+                hit(node.lineno, fallback_sev(node.args[1].value), "silent-fallback", ast.unparse(node)[:60])
             if test and fname == "sleep" and not (node.args and isinstance(node.args[0], ast.Constant)
                                                   and node.args[0].value == 0):
                 hit(node.lineno, WARN, "sleep-in-test", ast.unparse(node)[:40])
@@ -733,7 +750,7 @@ def check_python_eng(path, text, tree, hit):
             a, b = node.values
             if isinstance(a, ast.Call) and _env_key(a) and KEYNAME.search(_env_key(a).upper()) and \
                     isinstance(b, ast.Constant) and isinstance(b.value, str) and b.value.strip():
-                hit(node.lineno, WARN, "silent-fallback", ast.unparse(node)[:60])
+                hit(node.lineno, fallback_sev(b.value), "silent-fallback", ast.unparse(node)[:60])
         elif isinstance(node, ast.ExceptHandler):
             t = node.type
             names = [_name(e) for e in t.elts] if isinstance(t, ast.Tuple) else [_name(t)] if t else []
@@ -858,10 +875,10 @@ def check_patterns_eng(path, text, lang, hit):
             for m in re.finditer(r"process\.env(?:\.([A-Z][A-Z0-9_]*)|\[\s*['\"]([A-Z][A-Z0-9_]*)['\"]\s*\])\s*"
                                  r"(?:\|\||\?\?)\s*(['\"`])([^'\"`]+)\3", code):
                 if KEYNAME.search(m.group(1) or m.group(2)):
-                    hit(n, WARN, "silent-fallback", m.group(0))
-            m = re.search(r"env::var\(\s*\"([A-Z][A-Z0-9_]*)\"\s*\)\s*\.unwrap_or(?:_else)?\(", code)
+                    hit(n, fallback_sev(m.group(4)), "silent-fallback", m.group(0))
+            m = re.search(r"env::var\(\s*\"([A-Z][A-Z0-9_]*)\"\s*\)\s*\.unwrap_or(?:_else)?\((?:[^\"\n]*\"([^\"\n]*)\")?", code)
             if m and KEYNAME.search(m.group(1)):
-                hit(n, WARN, "silent-fallback", m.group(0))
+                hit(n, fallback_sev(m.group(2) or ""), "silent-fallback", m.group(0)[:60])
         # multi-line patterns
         lit = r"(?:\[\s*\]|\{\s*\}|\(\s*\{\s*\}\s*\)|['\"`][^'\"`\n]*['\"`]|-?\d+(?:\.\d+)?|true|false|null|undefined)"
         for m in re.finditer(r"\bcatch\s*(?:\(\s*\w*(?:\s*:\s*\w+)?\s*\))?\s*\{\s*return\s+" + lit + r"\s*;?\s*\}", text):
@@ -909,7 +926,7 @@ def check_patterns_eng(path, text, lang, hit):
                 hit(n, WARN, "sleep-in-test", code.strip()[:40])
             for m in re.finditer(r"\$\{([A-Z][A-Z0-9_]*):?-([^}]+)\}", code):
                 if KEYNAME.search(m.group(1)) and m.group(2).strip() not in ('""', "''"):
-                    hit(n, WARN, "silent-fallback", m.group(0))
+                    hit(n, fallback_sev(m.group(2).strip("\"'")), "silent-fallback", m.group(0))
             m = CURL_SH.search(code)
             if m and not re.search(r"/v?\d+\.\d+|[0-9a-f]{40}", m.group(1)):
                 hit(n, WARN, "unpinned-version", m.group(0))

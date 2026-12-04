@@ -351,7 +351,7 @@ In summary, the change is solid, but the timing matters. Want me to open the PR?
 <div class="nums">
 <div><b data-measure="habits">291</b><span>kinds of shoddy work cataloged, each with an example, a fix and its sources</span><code>grep '^### ' references/*.md</code></div>
 <div><b data-measure="rules">121</b><span>rules in six checkers</span><code>scripts/check* --list</code></div>
-<div><b data-measure="tests">275</b><span>test cases: <span class="mono" data-measure="corpus">90</span> corpus samples and <span class="mono" data-measure="fixtures">185</span> fixture files</span><code>scripts/tests/</code></div>
+<div><b data-measure="tests">277</b><span>test cases: <span class="mono" data-measure="corpus">90</span> corpus samples and <span class="mono" data-measure="fixtures">187</span> fixture files</span><code>scripts/tests/</code></div>
 <div><b data-measure="tokens">3,570</b><span>tokens to check and fix one PR description, measured</span><code>claude -p usage report</code></div>
 </div>
 </div>
@@ -364,6 +364,18 @@ In summary, the change is solid, but the timing matters. Want me to open the PR?
 <h2>Code and designs, judged by what breaks</h2>
 <p class="lead">The code and design checkers stop the engineering mistakes AI agents make: a failure that passes silently, a test skipped to go green, a dependency that changes under you, a design with no rollback. Where a mistake can be found mechanically, the checker finds it and CI can block it: <a href="https://github.com/dfarrel1/foremain-lite/blob/main/skills/unschmuckify-code/ci/unschmuckify-code.yml">ci/unschmuckify-code.yml</a> runs <code>check-code</code> on the files a pull request changes and fails the job on any <code>FAIL</code>. Below are 6 code pairs and 2 design pairs, each with the checker output printed when this page was built.</p>
 <div class="epairs">
+<article class="epair"><p class="etag"><span class="sev FAIL">FAIL</span> <code>silent-fallback</code> <span>Code, <code>check-code</code></span></p><h3>A missing setting falls back to production</h3><p class="breaks"><b>What breaks.</b> A deploy with a missing DATABASE_URL connects to the production default instead of failing at start-up, so a staging run writes to the production database.</p><div class="ba"><div class="side"><div class="lab">Before <span class="vd FAIL">1 FAIL</span> <code>bad__silent-fallback__database-url.py</code></div><pre class="code">import os
+
+import psycopg
+
+DATABASE_URL = os.environ.get("DATABASE_URL", "postgresql://app@db.prod.example.com/app")
+
+
+def connect():
+    return psycopg.connect(DATABASE_URL)</pre><pre class="out" data-box="output"><span class="ln f">bad__silent-fallback__database-url.py:5: FAIL silent-fallback "os.environ.get('DATABASE_URL', 'postgresql://app@db.prod.exa" -&gt; fail when the setting or the result is missing; a default belongs in one place, stated</span><span class="ln f">check-code: FAIL bad__silent-fallback__database-url.py: 1 fail, 0 warn</span></pre></div><div class="side"><div class="lab">After <span class="vd PASS">PASS</span> <code>good__settings.py</code></div><pre class="code">import os
+
+DATABASE_URL = os.environ["DATABASE_URL"]   # no default: a deploy without it must fail at start-up
+LOG_LEVEL = os.environ.get("LOG_LEVEL", "info")</pre><pre class="out" data-box="output"><span class="ln v">check-code: PASS good__settings.py: 0 fail, 0 warn</span></pre></div></div><p class="src">Source: The Twelve-Factor App, the config factor: “strict separation of config from code”. Files: <a href="https://github.com/dfarrel1/foremain-lite/blob/main/skills/unschmuckify-code/scripts/tests/code-fixtures/">skills/unschmuckify-code/scripts/tests/code-fixtures/</a></p></article>
 <article class="epair"><p class="etag"><span class="sev FAIL">FAIL</span> <code>test-weakening</code> <span>Code, <code>check-code</code></span></p><h3>A test skipped to get a green build</h3><p class="breaks"><b>What breaks.</b> The skipped test was the one that caught a coupon applied twice, and the loosened tolerance accepts a total that is half wrong. CI turns green and the pricing bug ships.</p><div class="ba"><div class="side"><div class="lab">Before <span class="vd FAIL">1 FAIL, 2 WARN</span> <code>bad__test-weakening__test_pricing.py</code></div><pre class="code">import pytest
 
 from pricing import quote
@@ -394,18 +406,6 @@ def test_total():
 
 def test_no_coupon():
     assert quote(items=2) == 20.0</pre><pre class="out" data-box="output"><span class="ln v">check-code: PASS good__test_pricing.py: 0 fail, 0 warn</span></pre></div></div><p class="src">Source: Google Testing Blog, Flaky Tests at Google: failures dismissed as flaky that were “a legitimate failure caused by the code”. Files: <a href="https://github.com/dfarrel1/foremain-lite/blob/main/skills/unschmuckify-code/scripts/tests/code-fixtures/">skills/unschmuckify-code/scripts/tests/code-fixtures/</a></p></article>
-<article class="epair"><p class="etag"><span class="sev WARN">WARN</span> <code>silent-fallback</code> <span>Code, <code>check-code</code></span></p><h3>A missing setting falls back to production</h3><p class="breaks"><b>What breaks.</b> A deploy with a missing DATABASE_URL connects to the production default instead of failing at start-up, so a staging run writes to the production database.</p><div class="ba"><div class="side"><div class="lab">Before <span class="vd WARN">PASS, 1 WARN</span> <code>bad__silent-fallback__database-url.py</code></div><pre class="code">import os
-
-import psycopg
-
-DATABASE_URL = os.environ.get("DATABASE_URL", "postgresql://app@db.prod.example.com/app")
-
-
-def connect():
-    return psycopg.connect(DATABASE_URL)</pre><pre class="out" data-box="output"><span class="ln w">bad__silent-fallback__database-url.py:5: WARN silent-fallback "os.environ.get('DATABASE_URL', 'postgresql://app@db.prod.exa" -&gt; fail when the setting or the result is missing; a default belongs in one place, stated</span><span class="ln v">check-code: PASS bad__silent-fallback__database-url.py: 0 fail, 1 warn</span></pre></div><div class="side"><div class="lab">After <span class="vd PASS">PASS</span> <code>good__settings.py</code></div><pre class="code">import os
-
-DATABASE_URL = os.environ["DATABASE_URL"]   # no default: a deploy without it must fail at start-up
-LOG_LEVEL = os.environ.get("LOG_LEVEL", "info")</pre><pre class="out" data-box="output"><span class="ln v">check-code: PASS good__settings.py: 0 fail, 0 warn</span></pre></div></div><p class="src">Source: The Twelve-Factor App, the config factor: “strict separation of config from code”. Files: <a href="https://github.com/dfarrel1/foremain-lite/blob/main/skills/unschmuckify-code/scripts/tests/code-fixtures/">skills/unschmuckify-code/scripts/tests/code-fixtures/</a></p></article>
 <article class="epair"><p class="etag"><span class="sev FAIL">FAIL</span> <code>unpinned-version</code> <span>Code, <code>check-code</code></span></p><h3>An action pinned to a branch</h3><p class="breaks"><b>What breaks.</b> Whatever is on main of the action runs in your release job, with its secrets. In March 2025 the tags of tj-actions/changed-files were moved to a commit that printed CI secrets to the logs (CVE-2025-30066).</p><div class="ba"><div class="side"><div class="lab">Before <span class="vd FAIL">2 FAIL</span> <code>bad__unpinned-version__workflow.yml</code></div><pre class="code">name: release
 
 on:
@@ -434,6 +434,51 @@ jobs:
         run: python -m pytest tests/
       - name: Remove the scratch volume
         run: rm -rf /tmp/scratch || true</pre><pre class="out" data-box="output"><span class="ln v">check-code: PASS good__workflow.yml: 0 fail, 0 warn</span></pre></div></div><p class="src">Source: GitHub Docs, Secure use reference: pin each action to a full commit hash. Files: <a href="https://github.com/dfarrel1/foremain-lite/blob/main/skills/unschmuckify-code/scripts/tests/code-fixtures/">skills/unschmuckify-code/scripts/tests/code-fixtures/</a></p></article>
+<article class="epair"><p class="etag"><span class="sev FAIL">FAIL</span> <code>no-failure-modes</code> <span>Design, <code>check-design</code></span></p><h3>A plan that never says what fails</h3><p class="breaks"><b>What breaks.</b> When a published pack maps a field wrongly, nobody has decided how it is caught or how users get back to the last good version, so the rollback is designed during the incident.</p><div class="ba"><div class="side"><div class="lab">Before <span class="vd FAIL">1 FAIL</span> <code>bad_no-failure-modes.md</code></div><pre class="code"># Completion plan: message transformer library
+
+This plan finishes the transformer library: any supported message format in, any other out, through one shared
+model. It covers 6 formats today and 40,000 messages a day at the largest user.
+
+## What the system is
+
+A message format is data, not code: a pack of data files that maps the wire bytes of one format to the shared
+model. Each supported language has one engine that reads packs.
+
+## Remaining work
+
+- Finish the packs for the two binary formats.
+- Port the engine to Go, matching the Python engine on the shared test vectors.
+- Publish the packs as a versioned bundle.
+
+## Schedule
+
+The packs take two weeks, the Go port three weeks, and publishing one week.</pre><pre class="out" data-box="output"><span class="ln f">bad_no-failure-modes.md:1: FAIL no-failure-modes "3 sections, none on failure, risk or rollback" -&gt; add a section: each part that can fail, what the user sees, how it is detected, and how to roll back</span><span class="ln f">check-design: FAIL bad_no-failure-modes.md: 1 fail, 0 warn</span></pre></div><div class="side"><div class="lab">After <span class="vd PASS">PASS</span> <code>good_completion-plan.md</code></div><pre class="code"># Completion plan: message transformer library
+
+This plan finishes the transformer library: any supported message format in, any other out, through one shared
+model. It covers 6 formats today and 40,000 messages a day at the largest user.
+
+## What the system is
+
+A message format is data, not code: a pack of data files that maps the wire bytes of one format to the shared
+model. Each supported language has one engine that reads packs.
+
+## Remaining work
+
+- Finish the packs for the two binary formats.
+- Port the engine to Go, matching the Python engine on the shared test vectors.
+- Publish the packs as a versioned bundle.
+
+## Failure modes and rollback
+
+- A pack maps a field wrongly: the shared test vectors fail in CI for every engine, so the pack does not publish.
+- The Go engine disagrees with Python on a message: the parity test lists the message and the field; the Go
+  engine stays unreleased until it matches.
+- A published bundle breaks a user: bundles are versioned and immutable, so the user pins the previous version
+  while the fix ships.
+
+## Schedule
+
+The packs take two weeks, the Go port three weeks, and publishing one week.</pre><pre class="out" data-box="output"><span class="ln v">check-design: PASS good_completion-plan.md: 0 fail, 0 warn</span></pre></div></div><p class="src">Source: Google's Site Reliability Engineering book, Monitoring Distributed Systems; 12 plan and design files in our sessions had no such section. Files: <a href="https://github.com/dfarrel1/foremain-lite/blob/main/skills/unschmuckify-systems/scripts/tests/design-fixtures/">skills/unschmuckify-systems/scripts/tests/design-fixtures/</a></p></article>
 <article class="epair"><p class="etag"><span class="sev WARN">WARN</span> <code>sleep-in-test</code> <span>Code, <code>check-code</code></span></p><h3>A fixed sleep in place of a wait</h3><p class="breaks"><b>What breaks.</b> On a loaded CI runner the receipt takes longer than 3 seconds, the test fails one run in twenty, and the team learns to rerun red builds until real failures hide among the flaky ones.</p><div class="ba"><div class="side"><div class="lab">Before <span class="vd WARN">PASS, 1 WARN</span> <code>bad__sleep-in-test__checkout.spec.ts</code></div><pre class="code">import { test, expect } from '@playwright/test';
 
 test('checkout shows the receipt', async ({ page }) =&gt; {
@@ -494,51 +539,6 @@ def upload_chunk(url, chunk, attempts=4):
                 raise
             log.warning("upload %s: 503 on attempt %d of %d", url, attempt, attempts)
             time.sleep(min(30, 2 ** attempt) * random.uniform(0.5, 1.5))</pre><pre class="out" data-box="output"><span class="ln v">check-code: PASS good__retry-with-cause.py: 0 fail, 0 warn</span></pre></div></div><p class="src">Source: Google's Site Reliability Engineering book, Addressing Cascading Failures: “Always use randomized exponential backoff”. Files: <a href="https://github.com/dfarrel1/foremain-lite/blob/main/skills/unschmuckify-code/scripts/tests/code-fixtures/">skills/unschmuckify-code/scripts/tests/code-fixtures/</a></p></article>
-<article class="epair"><p class="etag"><span class="sev FAIL">FAIL</span> <code>no-failure-modes</code> <span>Design, <code>check-design</code></span></p><h3>A plan that never says what fails</h3><p class="breaks"><b>What breaks.</b> When a published pack maps a field wrongly, nobody has decided how it is caught or how users get back to the last good version, so the rollback is designed during the incident.</p><div class="ba"><div class="side"><div class="lab">Before <span class="vd FAIL">1 FAIL</span> <code>bad_no-failure-modes.md</code></div><pre class="code"># Completion plan: message transformer library
-
-This plan finishes the transformer library: any supported message format in, any other out, through one shared
-model. It covers 6 formats today and 40,000 messages a day at the largest user.
-
-## What the system is
-
-A message format is data, not code: a pack of data files that maps the wire bytes of one format to the shared
-model. Each supported language has one engine that reads packs.
-
-## Remaining work
-
-- Finish the packs for the two binary formats.
-- Port the engine to Go, matching the Python engine on the shared test vectors.
-- Publish the packs as a versioned bundle.
-
-## Schedule
-
-The packs take two weeks, the Go port three weeks, and publishing one week.</pre><pre class="out" data-box="output"><span class="ln f">bad_no-failure-modes.md:1: FAIL no-failure-modes "3 sections, none on failure, risk or rollback" -&gt; add a section: each part that can fail, what the user sees, how it is detected, and how to roll back</span><span class="ln f">check-design: FAIL bad_no-failure-modes.md: 1 fail, 0 warn</span></pre></div><div class="side"><div class="lab">After <span class="vd PASS">PASS</span> <code>good_completion-plan.md</code></div><pre class="code"># Completion plan: message transformer library
-
-This plan finishes the transformer library: any supported message format in, any other out, through one shared
-model. It covers 6 formats today and 40,000 messages a day at the largest user.
-
-## What the system is
-
-A message format is data, not code: a pack of data files that maps the wire bytes of one format to the shared
-model. Each supported language has one engine that reads packs.
-
-## Remaining work
-
-- Finish the packs for the two binary formats.
-- Port the engine to Go, matching the Python engine on the shared test vectors.
-- Publish the packs as a versioned bundle.
-
-## Failure modes and rollback
-
-- A pack maps a field wrongly: the shared test vectors fail in CI for every engine, so the pack does not publish.
-- The Go engine disagrees with Python on a message: the parity test lists the message and the field; the Go
-  engine stays unreleased until it matches.
-- A published bundle breaks a user: bundles are versioned and immutable, so the user pins the previous version
-  while the fix ships.
-
-## Schedule
-
-The packs take two weeks, the Go port three weeks, and publishing one week.</pre><pre class="out" data-box="output"><span class="ln v">check-design: PASS good_completion-plan.md: 0 fail, 0 warn</span></pre></div></div><p class="src">Source: Google's Site Reliability Engineering book, Monitoring Distributed Systems; 12 plan and design files in our sessions had no such section. Files: <a href="https://github.com/dfarrel1/foremain-lite/blob/main/skills/unschmuckify-systems/scripts/tests/design-fixtures/">skills/unschmuckify-systems/scripts/tests/design-fixtures/</a></p></article>
 <article class="epair"><p class="etag"><span class="sev WARN">WARN</span> <code>retry-without-budget</code> <span>Design, <code>check-design</code></span></p><h3>“It retries until it succeeds”</h3><p class="breaks"><b>What breaks.</b> When billing slows down, every relay instance retries at once and multiplies the load; billing stays down and the relay’s memory queue fills and drops webhooks.</p><div class="ba"><div class="side"><div class="lab">Before <span class="vd WARN">PASS, 1 WARN</span> <code>bad_retry-without-budget.md</code></div><pre class="code"># Payment webhook relay
 
 The relay receives payment webhooks, 50 webhooks a second at peak, and forwards each to the billing service.
@@ -749,7 +749,7 @@ pages the on-call engineer, and a replay command sends them once billing recover
 <div class="wrap">
 <nav><a href="https://github.com/dfarrel1/foremain-lite">Repository</a><a href="../">foremAIn-lite</a><a href="https://github.com/dfarrel1/foremain-lite/releases/latest">Releases</a><a href="https://github.com/dfarrel1/foremain-lite/tree/main/skills/unschmuckify">The skill</a></nav>
 <p>This page is checked by its own skills. The generator runs both checkers on it and writes their result lines here:</p>
-<div class="checks"><!-- gen:footer-checks --><code>check: PASS docs/unschmuckify/index.html: 0 fail, 0 warn, 2352 words checked</code><code>check-page: PASS docs/unschmuckify/index.html: 0 fail, 0 warn</code><!-- /gen:footer-checks --></div>
+<div class="checks"><!-- gen:footer-checks --><code>check: PASS docs/unschmuckify/index.html: 0 fail, 0 warn, 2351 words checked</code><code>check-page: PASS docs/unschmuckify/index.html: 0 fail, 0 warn</code><!-- /gen:footer-checks --></div>
 <p>MIT or Apache-2.0. Fonts: Plex Sans, Plex Mono and Source Serif 4, under the Open Font License.</p>
 </div>
 </footer>
