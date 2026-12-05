@@ -26,6 +26,9 @@ jobs:
       - name: Every skill carries the current kit
         run: python3 tools/sync_kit.py --check
 
+      - name: ascii-art checker passes its good pictures and fails its bad ones
+        run: python3 skills/ascii-art/scripts/tests/run.py
+
       - name: Rebuild every gallery example from its source
         run: python3 examples/build_gallery.py
 

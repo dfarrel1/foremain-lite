@@ -41,6 +41,7 @@ page. Then Claude looks at the rendered pages and fixes what it sees.
 | `planning-timelines` | Gantt, swimlane, milestones, a single day or a roadmap from a table | `scripts/make_timeline.py` |
 | `visualization` | The right chart for the question: the finding as title, one highlight, direct labels | `scripts/make_chart.py` |
 | `write-for-the-reader` | Plans any document so it does what was asked and a newcomer can follow it | |
+| `ascii-art` | Card art and box-and-arrow diagrams as text (Markdown, READMEs, PR text, chat) that line up in every terminal; a picture that still fails after real effort is reported FAILED | `scripts/check_ascii_art.py` |
 | `unschmuckify` | Stops AI agents from doing shoddy work, the kind that is painful to read or use and the kind that breaks; a router over six subskills: writing, documents, UI and figures, code, systems design, generated PR and changelog text | one checker per subskill |
 
 What to ask for, for example:
@@ -54,7 +55,7 @@ What to ask for, for example:
 
 ## What is in this repository
 
-- `skills/` - the eight skills. Each folder has a short `SKILL.md`, `references/` with the detail and
+- `skills/` - the nine skills. Each folder has a short `SKILL.md`, `references/` with the detail and
   `scripts/` with the tools. Each works uploaded on its own.
 - `kit/house/` - the shared layout and checking kit (`tokens`, `scene`, `figures`, `timeline`, `iso`,
   `deck`, `doc`, `pdfcheck`) and `kit/cli/` - the command-line tools. `tools/sync_kit.py` copies them into
