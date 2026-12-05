@@ -1,7 +1,10 @@
 //! Build docs/unschmuckify/ from the unschmuckify skills, so the page matches the tree.
 //!
-//!   unschmuckify-dev site build   write data.js, previews/ and the generated parts of index.html
-//!   unschmuckify-dev site check   change nothing; exit 1 if any of them is out of date or the page fails its checkers
+//!   unschmuckify-dev site build [--foremain DIR]   write data.js, previews/ and the generated parts of index.html
+//!   unschmuckify-dev site check [--foremain DIR]   change nothing; exit 1 if any of them is out of date or the page fails its checkers
+//!
+//! With --foremain DIR (a checkout of dfarrel1/foremain), the same generated parts are written into foremAIn's
+//! page too, site/unschmuckify/index.html, so the two pages never drift: see `foremain_page`.
 //!
 //! data.js holds the catalog (every ### entry in the six subskills' references/), the before/after pairs with the
 //! checker output for each side, the demo texts, the token cost and the community scan. index.html gets the
@@ -594,13 +597,12 @@ fn out_lines_html(out: &str) -> String {
 }
 
 /// check and check-page on the page as it would be written: (check line, check-page line, outputs).
-fn page_checks(page: &str) -> (String, String, String, String) {
+fn page_checks(page: &str, name: &str) -> (String, String, String, String) {
     let d = tmp();
     std::fs::write(d.join("index.html"), page).unwrap();
     let (a, _) = run_in(&d, "check", &["index.html"]);
     let (b, _) = run_in(&d, "check-page", &["index.html"]);
     let _ = std::fs::remove_dir_all(&d);
-    let name = "docs/unschmuckify/index.html";
     let la = a.trim().lines().last().unwrap_or("").replace("index.html", name);
     let lb = b.trim().lines().last().unwrap_or("").replace("index.html", name);
     (la, lb, a, b)
@@ -796,7 +798,13 @@ enum Content {
     Copy(PathBuf),
 }
 
-fn build() -> Vec<(String, Content)> {
+/// The generated parts both pages carry: gen blocks by name, and the numbers by key.
+pub struct Shared {
+    blocks: Vec<(&'static str, String)>,
+    numbers: Vec<(&'static str, String)>,
+}
+
+fn build() -> (Vec<(String, Content)>, Shared) {
     let out_dir = root().join("docs/unschmuckify");
     let mut files: Vec<(String, Content)> = vec![];
     let mut previews = vec![];
@@ -868,11 +876,12 @@ fn build() -> Vec<(String, Content)> {
     page = set_measure(&page, "habits-2", &fmt(habits));
     page = set_measure(&page, "corpus", &fmt(corpus));
     page = set_measure(&page, "fixtures", &fmt(fixtures));
-    page = set_block(&page, "stage-out", &out_lines_html(&reply_out_b));
+    let stage_out = out_lines_html(&reply_out_b);
+    page = set_block(&page, "stage-out", &stage_out);
     page = set_block(&page, "stage-text", &esc(reply_b.trim()));
     let vb = verdict(&reply_out_b);
-    page =
-        set_block(&page, "stage-tally", &format!("<b class=\"nf\">{} FAIL</b><b class=\"nw\">{} WARN</b>", vb.1, vb.2));
+    let stage_tally = format!("<b class=\"nf\">{} FAIL</b><b class=\"nw\">{} WARN</b>", vb.1, vb.2);
+    page = set_block(&page, "stage-tally", &stage_tally);
     let (lst, _) = run_in(&root(), "check", &["--list"]);
     let mut bg = vec!["$ skills/unschmuckify-writing/scripts/check --list".to_string()];
     for l in lst.lines() {
@@ -888,15 +897,19 @@ fn build() -> Vec<(String, Content)> {
     let mut what = keep.join("\n");
     what.push('\n');
     what.push_str(reply_out_b.lines().last().unwrap());
-    page = set_block(&page, "what-out", &out_lines_html(&what));
-    page = set_block(&page, "engineering", &engineering_html());
+    let what_out = out_lines_html(&what);
+    page = set_block(&page, "what-out", &what_out);
+    let engineering = engineering_html();
+    page = set_block(&page, "engineering", &engineering);
     let ids: Vec<String> =
         cat.iter().filter(|e| e["checked"] == true).map(|e| e["id"].as_str().unwrap().to_string()).collect();
-    page = set_block(&page, "community", &community_html(&community, &ids));
-    page = set_block(&page, "cost", &cost_html(&cost, total));
+    let community_block = community_html(&community, &ids);
+    page = set_block(&page, "community", &community_block);
+    let cost_block = cost_html(&cost, total);
+    page = set_block(&page, "cost", &cost_block);
     page = set_measure(&page, "tokens-2", &fmt(total));
     for _ in 0..3 {
-        let (la, lb, _, _) = page_checks(&page);
+        let (la, lb, _, _) = page_checks(&page, "docs/unschmuckify/index.html");
         let new = set_block(&page, "footer-checks", &format!("<code>{}</code><code>{}</code>", esc(&la), esc(&lb)));
         if new == page {
             break;
@@ -904,12 +917,89 @@ fn build() -> Vec<(String, Content)> {
         page = new;
     }
     files.push(("docs/unschmuckify/index.html".into(), Content::Text(page)));
-    files
+    let shared = Shared {
+        blocks: vec![
+            ("stage-out", stage_out),
+            ("stage-tally", stage_tally),
+            ("what-out", what_out),
+            ("engineering", engineering),
+            ("community", community_block),
+            ("cost", cost_block),
+        ],
+        numbers: vec![
+            ("habits", fmt(habits)),
+            ("habits-2", fmt(habits)),
+            ("rules", fmt(rules_total)),
+            ("tests", fmt(corpus + fixtures)),
+            ("corpus", fmt(corpus)),
+            ("fixtures", fmt(fixtures)),
+            ("tokens", fmt(total)),
+            ("tokens-2", fmt(total)),
+        ],
+    };
+    (files, shared)
 }
 
-pub fn main(check: bool) -> i32 {
+/// foremAIn's page on the same skills, site/unschmuckify/index.html in dfarrel1/foremain, with this page's
+/// generated parts in it. Each `<!-- gen:NAME -->` block it holds gets the content this page gets, and each
+/// element marked `data-unsch="KEY"` the same number (foremAIn's own site check owns `data-measure`, so the
+/// marks inside the blocks are renamed, it wants every `<pre>` marked as a command or output box, and its
+/// `ci no-personal` scan takes a marker on the lines in `FOREMAIN_ALLOW`). A part it does not hold is left out; its footer-checks block gets
+/// check and check-page run on foremAIn's page itself.
+fn foremain_page(page: &str, sh: &Shared) -> String {
+    let mut page = page.to_string();
+    for (name, content) in &sh.blocks {
+        if page.contains(&format!("<!-- gen:{name} -->")) {
+            let content = content
+                .replace("data-measure=\"", "data-unsch=\"")
+                .replace("<pre class=\"code\">", "<pre class=\"code\" data-box=\"output\">");
+            let content: Vec<String> = content
+                .split('\n')
+                .map(|line| match FOREMAIN_ALLOW.iter().find(|(needle, _)| line.contains(needle)) {
+                    Some((_, why)) => format!("{line}<!-- no-personal: allow ({why}) -->"),
+                    None => line.to_string(),
+                })
+                .collect();
+            page = set_block(&page, name, &content.join("\n"));
+        }
+    }
+    for (key, value) in &sh.numbers {
+        let rx = re(&format!(r#"(data-unsch="{}"[^>]*>)[^<]*(<)"#, unschmuckify_escape(key)));
+        page = rx.sub_with(&page, 0, |c| format!("{}{value}{}", c.str(1), c.str(2)));
+    }
+    if page.contains("<!-- gen:footer-checks -->") {
+        for _ in 0..3 {
+            let (la, lb, _, _) = page_checks(&page, FOREMAIN_PAGE);
+            let new = set_block(&page, "footer-checks", &format!("<code>{}</code><code>{}</code>", esc(&la), esc(&lb)));
+            if new == page {
+                break;
+            }
+            page = new;
+        }
+    }
+    page
+}
+
+const FOREMAIN_PAGE: &str = "site/unschmuckify/index.html";
+
+/// Lines foremAIn's `ci no-personal` scan would flag that must keep their text: (what the line holds, why).
+/// The marker is the scan's own, one per line.
+const FOREMAIN_ALLOW: [(&str, &str); 2] = [
+    ("https://news.ycombinator.com/", "a public Hacker News thread, cited as the source"),
+    ("app@db.prod.exa", "the fixture's address at example.com, cut short in the checker output"),
+];
+
+pub fn main(check: bool, foremain: Option<&Path>) -> i32 {
     let r = root();
-    let files = build();
+    let (mut files, shared) = build();
+    if let Some(fm) = foremain {
+        let path = fm.join(FOREMAIN_PAGE);
+        let Ok(old) = std::fs::read_to_string(&path) else {
+            println!("FAIL --foremain: no {}", path.display());
+            return 1;
+        };
+        files.push((path.to_string_lossy().into_owned(), Content::Text(foremain_page(&old, &shared))));
+    }
     let mut stale = vec![];
     for (rel, content) in &files {
         let path = r.join(rel);
@@ -941,8 +1031,21 @@ pub fn main(check: bool) -> i32 {
         Content::Text(t) => t.clone(),
         Content::Copy(_) => unreachable!(),
     };
-    let (la, lb, a, b) = page_checks(&page);
+    let (la, lb, a, b) = page_checks(&page, "docs/unschmuckify/index.html");
     let mut bad = vec![];
+    if let Some(fm) = foremain {
+        let path = fm.join(FOREMAIN_PAGE).to_string_lossy().into_owned();
+        if let Some((_, Content::Text(t))) = files.iter().find(|(p, _)| *p == path) {
+            let (fa, fb, a, b) = page_checks(t, FOREMAIN_PAGE);
+            for (line, out, what) in [(&fa, &a, "check"), (&fb, &b, "check-page")] {
+                if !format!("{line} ").contains(" PASS ") {
+                    bad.push(format!("{what} fails on foremAIn's page:\n{out}"));
+                }
+            }
+            println!("{fa}");
+            println!("{fb}");
+        }
+    }
     if !format!("{la} ").contains(" PASS ") {
         bad.push(format!("check fails on the page:\n{a}"));
     }

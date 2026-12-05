@@ -1,7 +1,8 @@
 //! `unschmuckify-dev`: the commands that build and check what ships, with no Python.
 //!
 //!   unschmuckify-dev wasm [--check]        build each skill's scripts/unschmuckify.wasm.gz (and the page's), copy run.mjs
-//!   unschmuckify-dev site build|check      build docs/unschmuckify/ from the skills, or check it is current and passes
+//!   unschmuckify-dev site build|check [--foremain DIR]   build docs/unschmuckify/ from the skills, or check it is
+//!                                          current and passes; with --foremain, foremAIn's page in DIR too
 //!   unschmuckify-dev parity                every skill's shipped .wasm.gz (through node) against the native checkers
 //!   unschmuckify-dev trigger-test [--model sonnet] [--runs 1]   which skill a model picks per task (needs claude)
 //!
@@ -35,12 +36,14 @@ fn main() {
     let a: Vec<&str> = args.iter().map(|s| s.as_str()).collect();
     let code = match a.as_slice() {
         ["wasm", rest @ ..] => wasm::main(rest),
-        ["site", "build"] => site::main(false),
-        ["site", "check"] => site::main(true),
+        ["site", "build"] => site::main(false, None),
+        ["site", "check"] => site::main(true, None),
+        ["site", "build", "--foremain", dir] => site::main(false, Some(std::path::Path::new(dir))),
+        ["site", "check", "--foremain", dir] => site::main(true, Some(std::path::Path::new(dir))),
         ["parity", rest @ ..] => parity::main(rest),
         ["trigger-test", rest @ ..] => trigger::main(rest),
         _ => {
-            println!("usage: unschmuckify-dev wasm [--check] | site build|check | parity | trigger-test [--model M] [--runs N]");
+            println!("usage: unschmuckify-dev wasm [--check] | site build|check [--foremain DIR] | parity | trigger-test [--model M] [--runs N]");
             2
         }
     };
