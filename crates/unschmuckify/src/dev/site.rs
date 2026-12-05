@@ -943,7 +943,8 @@ fn build() -> (Vec<(String, Content)>, Shared) {
 /// foremAIn's page on the same skills, site/unschmuckify/index.html in dfarrel1/foremain, with this page's
 /// generated parts in it. Each `<!-- gen:NAME -->` block it holds gets the content this page gets, and each
 /// element marked `data-unsch="KEY"` the same number (foremAIn's own site check owns `data-measure`, so the
-/// marks inside the blocks are renamed, and it wants every `<pre>` marked as a command or output box). A part it does not hold is left out; its footer-checks block gets
+/// marks inside the blocks are renamed, it wants every `<pre>` marked as a command or output box, and its
+/// `ci no-personal` scan takes a marker on the lines in `FOREMAIN_ALLOW`). A part it does not hold is left out; its footer-checks block gets
 /// check and check-page run on foremAIn's page itself.
 fn foremain_page(page: &str, sh: &Shared) -> String {
     let mut page = page.to_string();
@@ -952,7 +953,14 @@ fn foremain_page(page: &str, sh: &Shared) -> String {
             let content = content
                 .replace("data-measure=\"", "data-unsch=\"")
                 .replace("<pre class=\"code\">", "<pre class=\"code\" data-box=\"output\">");
-            page = set_block(&page, name, &content);
+            let content: Vec<String> = content
+                .split('\n')
+                .map(|line| match FOREMAIN_ALLOW.iter().find(|(needle, _)| line.contains(needle)) {
+                    Some((_, why)) => format!("{line}<!-- no-personal: allow ({why}) -->"),
+                    None => line.to_string(),
+                })
+                .collect();
+            page = set_block(&page, name, &content.join("\n"));
         }
     }
     for (key, value) in &sh.numbers {
@@ -973,6 +981,13 @@ fn foremain_page(page: &str, sh: &Shared) -> String {
 }
 
 const FOREMAIN_PAGE: &str = "site/unschmuckify/index.html";
+
+/// Lines foremAIn's `ci no-personal` scan would flag that must keep their text: (what the line holds, why).
+/// The marker is the scan's own, one per line.
+const FOREMAIN_ALLOW: [(&str, &str); 2] = [
+    ("https://news.ycombinator.com/", "a public Hacker News thread, cited as the source"),
+    ("app@db.prod.exa", "the fixture's address at example.com, cut short in the checker output"),
+];
 
 pub fn main(check: bool, foremain: Option<&Path>) -> i32 {
     let r = root();
