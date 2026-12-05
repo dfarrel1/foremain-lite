@@ -878,7 +878,8 @@ fn build() -> (Vec<(String, Content)>, Shared) {
     page = set_measure(&page, "fixtures", &fmt(fixtures));
     let stage_out = out_lines_html(&reply_out_b);
     page = set_block(&page, "stage-out", &stage_out);
-    page = set_block(&page, "stage-text", &esc(reply_b.trim()));
+    let stage_text = esc(reply_b.trim());
+    page = set_block(&page, "stage-text", &stage_text);
     let vb = verdict(&reply_out_b);
     let stage_tally = format!("<b class=\"nf\">{} FAIL</b><b class=\"nw\">{} WARN</b>", vb.1, vb.2);
     page = set_block(&page, "stage-tally", &stage_tally);
@@ -920,6 +921,7 @@ fn build() -> (Vec<(String, Content)>, Shared) {
     let shared = Shared {
         blocks: vec![
             ("stage-out", stage_out),
+            ("stage-text", stage_text),
             ("stage-tally", stage_tally),
             ("what-out", what_out),
             ("engineering", engineering),
@@ -941,7 +943,7 @@ fn build() -> (Vec<(String, Content)>, Shared) {
 }
 
 /// foremAIn's page on the same skills, site/unschmuckify/index.html in dfarrel1/foremain, with this page's
-/// generated parts in it. Each `<!-- gen:NAME -->` block it holds gets the content this page gets, and each
+/// generated parts in it (`main` also copies the live checker's files beside it). Each `<!-- gen:NAME -->` block it holds gets the content this page gets, and each
 /// element marked `data-unsch="KEY"` the same number (foremAIn's own site check owns `data-measure`, so the
 /// marks inside the blocks are renamed, it wants every `<pre>` marked as a command or output box, and its
 /// `ci no-personal` scan takes a marker on the lines in `FOREMAIN_ALLOW`). A part it does not hold is left out; its footer-checks block gets
@@ -999,6 +1001,45 @@ pub fn main(check: bool, foremain: Option<&Path>) -> i32 {
             return 1;
         };
         files.push((path.to_string_lossy().into_owned(), Content::Text(foremain_page(&old, &shared))));
+        // The live checker runs on foremAIn's page from the same files: the data, the script, the two
+        // checkers compiled to WebAssembly and the rendered previews.
+        let dir = fm.join(FOREMAIN_PAGE).parent().unwrap().to_path_buf();
+        let mut mirror: Vec<(String, Content)> = vec![];
+        for (rel, content) in &files {
+            if let Some(name) = rel.strip_prefix("docs/unschmuckify/") {
+                // The previews are fixture pages built to fail; foremAIn's site check skips a vendor/ folder.
+                if name == "data.js" {
+                    let Content::Text(t) = content else { unreachable!() };
+                    // data.js is one line of JSON holding the catalog's cited public sources and its fixtures'
+                    // example paths, which foremAIn's `ci no-personal` scan flags, so the line carries its marker.
+                    let t = t.replace("\"previews/", "\"vendor/previews/").replacen(
+                        ";\n",
+                        "; // no-personal: allow (the catalog's cited public sources and its fixtures' example paths)\n",
+                        1,
+                    );
+                    mirror.push((dir.join(name).to_string_lossy().into_owned(), Content::Text(t)));
+                } else if name.starts_with("previews/") {
+                    let Content::Copy(p) = content else { unreachable!() };
+                    let to = dir.join("vendor").join(name).to_string_lossy().into_owned();
+                    let text = read(p);
+                    if name.ends_with(".svg") && text.lines().next().is_some_and(|l| l.contains("www.w3.org")) {
+                        // the scan reads the SVG namespace URL on the first line as a host name
+                        let text = text.replacen('\n', "<!-- no-personal: allow (the SVG namespace) -->\n", 1);
+                        mirror.push((to, Content::Text(text)));
+                    } else {
+                        mirror.push((to, Content::Copy(p.clone())));
+                    }
+                }
+            }
+        }
+        let names = ["app.js"].into_iter().chain(crate::wasm::PAGE.iter().map(|(n, _)| *n));
+        for name in names {
+            mirror.push((
+                dir.join(name).to_string_lossy().into_owned(),
+                Content::Copy(r.join("docs/unschmuckify").join(name)),
+            ));
+        }
+        files.extend(mirror);
     }
     let mut stale = vec![];
     for (rel, content) in &files {
