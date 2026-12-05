@@ -61,6 +61,14 @@ cargo run -p unschmuckify --release --features dev --bin unschmuckify-dev -- sit
 `.wasm.gz` through Node against the native checkers on every fixture; `site build` rebuilds
 `docs/unschmuckify/` and fails if the page no longer passes its own checkers.
 
+foremAIn's page on these skills (`site/unschmuckify/index.html` in dfarrel1/foremain) carries the same
+generated parts: the reply's checker output, the code and design pairs, the Hacker News complaints and the token
+cost. After a change here, write them into a foremAIn checkout as well, so the two pages stay in step:
+
+```
+cargo run -p unschmuckify --release --features dev --bin unschmuckify-dev -- site build --foremain ../foremain
+```
+
 ## Release builds
 
 `.github/workflows/unschmuckify.yml` builds static binaries for macOS (arm64, x86_64) and Linux musl (x86_64,
