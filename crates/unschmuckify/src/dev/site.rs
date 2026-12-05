@@ -943,13 +943,16 @@ fn build() -> (Vec<(String, Content)>, Shared) {
 /// foremAIn's page on the same skills, site/unschmuckify/index.html in dfarrel1/foremain, with this page's
 /// generated parts in it. Each `<!-- gen:NAME -->` block it holds gets the content this page gets, and each
 /// element marked `data-unsch="KEY"` the same number (foremAIn's own site check owns `data-measure`, so the
-/// marks inside the blocks are renamed). A part it does not hold is left out; its footer-checks block gets
+/// marks inside the blocks are renamed, and it wants every `<pre>` marked as a command or output box). A part it does not hold is left out; its footer-checks block gets
 /// check and check-page run on foremAIn's page itself.
 fn foremain_page(page: &str, sh: &Shared) -> String {
     let mut page = page.to_string();
     for (name, content) in &sh.blocks {
         if page.contains(&format!("<!-- gen:{name} -->")) {
-            page = set_block(&page, name, &content.replace("data-measure=\"", "data-unsch=\""));
+            let content = content
+                .replace("data-measure=\"", "data-unsch=\"")
+                .replace("<pre class=\"code\">", "<pre class=\"code\" data-box=\"output\">");
+            page = set_block(&page, name, &content);
         }
     }
     for (key, value) in &sh.numbers {
