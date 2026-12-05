@@ -101,6 +101,15 @@ code,pre,.mono{font-family:"IBM Plex Mono",Menlo,Consolas,monospace}
 .zoom{display:grid;gap:24px 40px;margin-top:40px;align-items:center;grid-template-columns:minmax(0,1fr)}
 @media(min-width:760px){.zoom{grid-template-columns:minmax(0,360px) minmax(0,1fr)}}
 .zoom img{border:1px solid var(--rule);border-radius:4px;background:#fff;width:100%}
+.zoom{margin-left:0;margin-right:0}
+.zoom figcaption{color:var(--quiet);max-width:60ch}
+.zoom figcaption b{color:var(--ink)}
+.defect{position:relative}
+@media(min-width:760px){.pair .defect{grid-column:1;grid-row:2}.pair .defect + img{grid-column:2;grid-row:2}}
+@media(max-width:759px){.pair .defect{order:2}.pair .defect + img{order:4}}
+.defect img{display:block;width:100%}
+.defect .mk{position:absolute;left:50.5%;top:44%;width:21%;height:15%;border:3px solid var(--fail,#c0392b);border-radius:4px}
+.defect .tg{position:absolute;left:50.5%;top:61%;font:600 13px "IBM Plex Mono",monospace;color:#fff;background:var(--fail,#c0392b);padding:2px 8px;border-radius:4px;white-space:nowrap}
 .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:18px 24px}
 .facts div{border-top:2px solid var(--ink);padding-top:10px}
 .facts b{display:block;font:600 28px/1.1 "Source Serif 4",Georgia,serif}
@@ -204,14 +213,12 @@ RESULT: PASS - now look at every page image before handing it over</pre>
 <p>Each was made by a new Claude session given only one skill's folder and a two-line brief about a made-up subject: a community garden, a bakery's second shop, a school science fair, a water bottle launch. Nothing was retouched. The sources are in <a href="https://github.com/dfarrel1/foremain-lite/tree/main/examples/gallery">examples/gallery</a>, and CI rebuilds them all on every change.</p>
 </div>
 <div class="gal">
-<figure class="w8"><a href="assets/slide-garden-chart.webp"><img src="assets/slide-garden-chart.webp" width="1600" height="900" alt="Slide: The new drip lines cut the water bill from $910 to $640, with last year's bar grey and this year's in the accent."></a><figcaption><b>decks</b> - the headline is the finding; only the bar that proves it is coloured.</figcaption></figure>
+<figure class="w8"><a href="assets/fig-hall.webp"><img src="assets/fig-hall.webp" width="1300" height="877" alt="Isometric hall: three rows of tables, grade 8 in the accent, a planned power strip dashed along the back wall."></a><figcaption><b>illustrations</b> - isometric, accent on the subject, planned things dashed.</figcaption></figure>
 <figure class="w4"><a href="assets/page-proposal-1.webp"><img src="assets/page-proposal-1.webp" width="1100" height="1424" alt="Page one of a bakery proposal: the title states the payback, an Ask callout, three big numbers and a bar chart."></a><figcaption><b>document-style</b> - answer, ask and proof on page one.</figcaption></figure>
 <figure class="w6"><a href="assets/fig-seed-process.webp"><img src="assets/fig-seed-process.webp" width="1300" height="416" alt="Six numbered steps in two rows: take packets, grow plants, save seeds, return seeds, volunteers sort, back in cabinet."></a><figcaption><b>illustrations</b> - a process that wraps onto two rows by itself.</figcaption></figure>
 <figure class="w6"><a href="assets/fig-bakery-line.webp"><img src="assets/fig-bakery-line.webp" width="1300" height="702" alt="Line chart: bread rises past pastry in April when a new oven arrived; lines labelled at their ends."></a><figcaption><b>visualization</b> - end labels, no legend, the event marked.</figcaption></figure>
 <figure class="w4"><a href="assets/page-judges-brief.webp"><img src="assets/page-judges-brief.webp" width="1100" height="1424" alt="One-page brief asking parents to volunteer as science fair judges."></a><figcaption><b>one-pager</b> - exactly one page, or the build fails.</figcaption></figure>
-<figure class="w8"><a href="assets/fig-hall.webp"><img src="assets/fig-hall.webp" width="1300" height="877" alt="Isometric hall: three rows of tables, grade 8 in the accent, a planned power strip dashed along the back wall."></a><figcaption><b>illustrations</b> - isometric, accent on the subject, planned things dashed.</figcaption></figure>
-<figure class="w6"><a href="assets/slide-tidewater-plan.webp"><img src="assets/slide-tidewater-plan.webp" width="1600" height="900" alt="Slide: milestones from photo shoot to launch event placed to scale."></a><figcaption><b>decks</b> - dates placed to scale, done and planned told apart.</figcaption></figure>
-<figure class="w6"><a href="assets/slide-tidewater-decisions.webp"><img src="assets/slide-tidewater-decisions.webp" width="1600" height="900" alt="Dark slide: Two decisions today, numbered."></a><figcaption><b>decks</b> - the last slide asks for something specific.</figcaption></figure>
+<figure class="w8"><a href="assets/slide-tidewater-plan.webp"><img src="assets/slide-tidewater-plan.webp" width="1600" height="900" alt="Slide: milestones from photo shoot to launch event placed to scale."></a><figcaption><b>decks</b> - dates placed to scale, done and planned told apart.</figcaption></figure>
 <figure class="w6"><a href="assets/fig-signup.webp"><img src="assets/fig-signup.webp" width="1300" height="622" alt="Before and after: four paper steps over two weeks against two online steps the same day."></a><figcaption><b>illustrations</b> - before and after, with the count on each side.</figcaption></figure>
 <figure class="w6"><a href="assets/fig-garden-roadmap.webp"><img src="assets/fig-garden-roadmap.webp" width="1300" height="375" alt="Roadmap with Now, Next and Later columns of garden ideas."></a><figcaption><b>planning-timelines</b> - a roadmap when no date is promised.</figcaption></figure>
 </div>
@@ -230,21 +237,13 @@ RESULT: PASS - now look at every page image before handing it over</pre>
 <img src="assets/ba-skill-title.webp" width="1200" height="675" alt="Skill title slide: A bigger garden, a fuller shed, a lower water bill, with an isometric drawing of the beds and shed.">
 <p class="cap">The title says what the year was, beside a drawing of the garden, instead of the meeting's name.</p></div>
 <div class="pair"><p class="lab">Without the skill</p><p class="lab on">With decks</p>
-<img src="assets/ba-plain-numbers.webp" width="1200" height="676" alt="Plain slide: The year in numbers, four stat cards; in the third card two lines of text print over each other.">
+<div class="defect"><img src="assets/ba-plain-numbers.webp" width="1200" height="676" alt="Plain slide: The year in numbers, four stat cards; in the third card two lines of text print over each other."><span class="mk" aria-hidden="true"></span><span class="tg">defect: text on text</span></div>
 <img src="assets/ba-skill-numbers.webp" width="1200" height="675" alt="Skill slide: Membership grew by 24 and all 24 planned beds are built, two big numbers on top rules.">
-<p class="cap">In the left .pptx, "vegetables harvested" wraps onto "310 kg to the food bank" (zoom below). The right deck's builder measures every line and refuses a slide where text touches text.</p></div>
-<div class="pair"><p class="lab">Without the skill</p><p class="lab on">With decks</p>
-<img src="assets/ba-plain-chart.webp" width="1200" height="676" alt="Plain slide: two drawn rectangles for last year and this year's water bill.">
-<img src="assets/ba-skill-chart.webp" width="1200" height="675" alt="Skill slide: a native bar chart of last year against this year, the saving highlighted.">
-<p class="cap">The left bars are rectangles drawn as shapes; the right one is a native PowerPoint chart you can edit, with its source line.</p></div>
+<p class="cap">The marked defect is in the deck made without the skill: in its .pptx, "vegetables harvested" wraps onto "310 kg to the food bank" and the two lines print over each other (close-up below). The right deck's builder measures every line and refuses a slide where text touches text.</p></div>
+
 </div>
-<div class="zoom"><img src="assets/ba-plain-zoom.webp" width="492" height="459" alt="Close-up of the plain deck's third stat card: the label 'vegetables harvested' overprints '310 kg to the food bank'.">
-<div class="facts">
-<div><b>0 against 2</b><span>native charts in the .pptx</span></div>
-<div><b>0 against 1</b><span>native tables</span></div>
-<div><b>0 against 2</b><span>slides with speaker notes</span></div>
-<div><b>1 against 0</b><span>slides with overlapping text</span></div>
-</div></div>
+<figure class="zoom"><img src="assets/ba-plain-zoom.webp" width="492" height="459" alt="Close-up of the plain deck's third stat card: the label 'vegetables harvested' overprints '310 kg to the food bank'.">
+<figcaption><b>The defect, close up.</b> The stat card from the deck made without the skill, as its .pptx renders: the wrapped label prints over the line under it. Nothing in that session measured the text before writing the slide; the <code>decks</code> builder does, and stops.</figcaption></figure>
 </div>
 </section>
 
