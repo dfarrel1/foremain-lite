@@ -82,3 +82,25 @@ fn the_skill_files_pass() {
         );
     }
 }
+
+#[test]
+fn brief_echo_on_headings_and_copied_brief() {
+    let d = skill("unschmuckify-writing/scripts/tests/brief-fixtures");
+    let (brief, bad, good) =
+        (format!("{d}/brief.txt"), format!("{d}/bad_brief-echo.txt"), format!("{d}/good_brief-echo.txt"));
+    // without --brief: the labels alone FAIL on headings and WARN in body text
+    let (out, code) = run("check", &[&bad], None, &[]);
+    assert_eq!(code, 1, "{out}");
+    assert!(out.contains(":5: FAIL brief-echo \"For the enthusiast\""), "{out}");
+    assert!(out.contains(":7: FAIL brief-echo \"The long version\""), "{out}");
+    assert!(out.contains(":9: WARN brief-echo \"for readers who\""), "{out}");
+    // with --brief: runs of six or more words copied from the brief FAIL too
+    let (out, _) = run("check", &["--brief", &brief, &bad], None, &[]);
+    assert!(out.contains("7 words copied from the brief"), "{out}");
+    assert!(out.contains(":9: FAIL brief-echo \"walks through Shor's algorithm and error correction\""), "{out}");
+    let (out, code) = run("check", &[&format!("--brief={brief}"), &good], None, &[]);
+    assert_eq!(code, 0, "{out}");
+    assert!(!out.contains(" brief-echo "), "{out}");
+    assert_eq!(run("check", &[&good, "--brief"], None, &[]).1, 2);
+    assert_eq!(run("check", &["--brief", "/nonexistent/brief.txt", &good], None, &[]).1, 2);
+}

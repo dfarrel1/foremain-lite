@@ -21,6 +21,7 @@ pub struct Rule {
 pub fn rules() -> Vec<Rule> {
     data::rules(N)
         .iter()
+        .filter(|r| !data::field(r, "pattern").is_empty())
         .map(|r| Rule {
             id: data::field(r, "id"),
             sev: data::field(r, "severity"),
@@ -34,7 +35,7 @@ pub fn rules() -> Vec<Rule> {
 pub type Hit = (usize, &'static str, String, String, String);
 
 pub fn rule_ids() -> Vec<String> {
-    let mut ids: Vec<String> = rules().iter().map(|r| r.id.to_string()).collect();
+    let mut ids: Vec<String> = data::rules(N).iter().map(|r| data::field(r, "id").to_string()).collect();
     for x in ["hedge-stack", "em-dash", "staccato", "listicle", "jargon", "undefined-acronym", "unexplained-code"] {
         ids.push(x.into());
     }
@@ -462,7 +463,103 @@ fn listicle(paras: &[(usize, String)]) -> Vec<Hit> {
     hits
 }
 
+fn words_of(text: &str) -> Vec<(usize, usize, String)> {
+    re(r"[A-Za-z0-9][A-Za-z0-9']*")
+        .finditer(text)
+        .into_iter()
+        .map(|c| {
+            let m = c.m0();
+            (m.start, m.end, m.text.to_lowercase())
+        })
+        .collect()
+}
+
+fn line_of(para: &str, off: usize) -> usize {
+    para.as_bytes()[..off.min(para.len())].iter().filter(|&&b| b == b'\n').count()
+}
+
+/// brief-echo: headings, kickers and short standalone lines that name their reader or the brief (FAIL); the
+/// same words in body text (WARN).
+fn brief_echo(paras: &[(usize, String)]) -> Vec<Hit> {
+    let short = konst(N, "BRIEF_ECHO_SHORT").as_u64().unwrap_or(12) as usize;
+    let word = re(r"[A-Za-z']+");
+    let bold_line = re(r"^\s*(?:[-*+]\s+)?(?:\*\*|__)[^*_\n]+(?:\*\*|__)\s*:?\s*$");
+    let mut hits = vec![];
+    for (line, para) in paras {
+        let standalone = strip(para).starts_with('#') || word.count(para) <= short;
+        for c in rx(N, "BRIEF_ECHO").finditer(para) {
+            let m = c.m0();
+            if exempt(para, m.start, "brief-echo") {
+                continue;
+            }
+            let ls = para[..m.start].rfind('\n').map(|i| i + 1).unwrap_or(0);
+            let le = para[m.start..].find('\n').map(|i| i + m.start).unwrap_or(para.len());
+            let fail = standalone || bold_line.matches(&para[ls..le]).is_some();
+            let sev = if fail { FAIL } else { WARN };
+            hits.push((
+                line + line_of(para, m.start),
+                sev,
+                "brief-echo".into(),
+                m.text.to_string(),
+                data::rules(N)
+                    .iter()
+                    .find(|r| data::field(r, "id") == "brief-echo" && data::field(r, "severity") == sev)
+                    .map(|r| data::field(r, "hint").to_string())
+                    .unwrap_or_default(),
+            ));
+        }
+    }
+    hits
+}
+
+/// brief-echo with --brief: every run of BRIEF_COPY_RUN or more consecutive words the output shares with the
+/// brief, once per run.
+pub fn brief_copies(paras: &[(usize, String)], brief: &str) -> Vec<Hit> {
+    let n = konst(N, "BRIEF_COPY_RUN").as_u64().unwrap_or(6) as usize;
+    let bw: Vec<String> = words_of(brief).into_iter().map(|w| w.2).collect();
+    let grams: std::collections::HashSet<String> = bw.windows(n).map(|w| w.join(" ")).collect();
+    let mut hits = vec![];
+    if grams.is_empty() {
+        return hits;
+    }
+    for (line, para) in paras {
+        let ws = words_of(para);
+        let mut i = 0;
+        while i + n <= ws.len() {
+            let key = ws[i..i + n].iter().map(|w| w.2.as_str()).collect::<Vec<_>>().join(" ");
+            if !grams.contains(&key) {
+                i += 1;
+                continue;
+            }
+            let mut j = i + n;
+            while j < ws.len() {
+                let k = ws[j + 1 - n..=j].iter().map(|w| w.2.as_str()).collect::<Vec<_>>().join(" ");
+                if !grams.contains(&k) {
+                    break;
+                }
+                j += 1;
+            }
+            let (s, e) = (ws[i].0, ws[j - 1].1);
+            if !exempt(para, s, "brief-echo") {
+                hits.push((
+                    line + line_of(para, s),
+                    FAIL,
+                    "brief-echo".into(),
+                    re(r"\s+").sub(" ", &para[s..e], 0),
+                    format!("{} words copied from the brief; write what the content says, not the request", j - i),
+                ));
+            }
+            i = j;
+        }
+    }
+    hits
+}
+
 pub fn check_text(text: &str, is_html: bool, words: &Words) -> (Vec<Hit>, usize) {
+    check_text_brief(text, is_html, words, None)
+}
+
+pub fn check_text_brief(text: &str, is_html: bool, words: &Words, brief: Option<&str>) -> (Vec<Hit>, usize) {
     let rules = rules();
     let paras = if is_html { html_paragraphs(text) } else { text_paragraphs(text) };
     let mut hits: Vec<Hit> = vec![];
@@ -473,6 +570,10 @@ pub fn check_text(text: &str, is_html: bool, words: &Words) -> (Vec<Hit>, usize)
         }
     }
     hits.extend(check_references(&paras, &words.known));
+    hits.extend(brief_echo(&paras));
+    if let Some(b) = brief {
+        hits.extend(brief_copies(&paras, b));
+    }
     if !is_html {
         hits.extend(listicle(&paras));
     }
@@ -527,9 +628,39 @@ pub fn main(args: &[String], host: &mut dyn Host, out: &mut Out) -> i32 {
     }
     let strict = args.iter().any(|a| a == "--strict");
     let show_all = args.iter().any(|a| a == "--all");
+    let mut brief_path: Option<String> = None;
+    let mut paths: Vec<&String> = vec![];
+    let mut it = args.iter();
+    while let Some(a) = it.next() {
+        if a == "--strict" || a == "--all" {
+            continue;
+        } else if a == "--brief" {
+            match it.next() {
+                Some(p) => brief_path = Some(p.clone()),
+                None => {
+                    out.line("check: --brief needs a file (the ask or prompt the text was written from)");
+                    return 2;
+                }
+            }
+        } else if let Some(p) = a.strip_prefix("--brief=") {
+            brief_path = Some(p.to_string());
+        } else {
+            paths.push(a);
+        }
+    }
+    let brief = match &brief_path {
+        Some(p) => match host.read(p) {
+            Ok(t) => Some(t),
+            Err(e) => {
+                out.line(&format!("check: cannot read brief {p}: {e}"));
+                return 2;
+            }
+        },
+        None => None,
+    };
     let words = load_words();
     let mut ok = true;
-    for path in args.iter().filter(|a| *a != "--strict" && *a != "--all") {
+    for path in paths {
         let text = if path == "-" {
             host.stdin()
         } else {
@@ -542,7 +673,7 @@ pub fn main(args: &[String], host: &mut dyn Host, out: &mut Out) -> i32 {
             }
         };
         let is_html = looks_html(path, &text);
-        let (hits, n) = check_text(&text, is_html, &words);
+        let (hits, n) = check_text_brief(&text, is_html, &words, brief.as_deref());
         ok = report(out, path, &hits, n, strict, show_all) && ok;
     }
     if ok {
