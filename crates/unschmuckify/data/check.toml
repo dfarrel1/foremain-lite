@@ -10,6 +10,7 @@ Usage:
   check -                    read standard input
   check --strict FILE        treat warnings as failures too
   check --all FILE           show every WARN (the default shows the first 10 and a count)
+  check --brief BRIEF FILE   also FAIL any run of 6 or more words copied from BRIEF (the ask or prompt)
   UNSCHMUCKIFY=off check ... skip: prints one line and exits 0 (for trusted or throughput work)
   check --list               print every rule: id, severity, catalog entry, fix hint
 
@@ -28,6 +29,8 @@ Not checked (so that examples and quotations can be shown):
 
 [settings]
 WARN_CAP = 10
+BRIEF_ECHO_SHORT = 12
+BRIEF_COPY_RUN = 6
 
 # Tags the HTML reader skips (their text is not checked), treats as blocks, or knows are empty.
 [html]
@@ -351,6 +354,20 @@ severity = 'WARN'
 pattern = '''\w!(?=[\s\"')\]]|$)'''
 hint = 'end the sentence with a period; let the fact carry the weight'
 
+# brief-echo has logic (src/writing.rs): FAIL on a heading, kicker or short standalone line, WARN in body text,
+# and with --brief FILE, FAIL on a run of COPY_RUN or more words copied from the brief. No pattern here.
+[[rule]]
+id = 'brief-echo'
+severity = 'FAIL'
+threshold = 'a heading, a bold line or a paragraph of 12 words or fewer; --brief: 6 consecutive words'
+hint = 'the heading names its reader or the brief; state what the section says'
+
+[[rule]]
+id = 'brief-echo'
+severity = 'WARN'
+threshold = 'the same words in body text'
+hint = 'names the reader type or the brief; say the content instead'
+
 [regex.HEDGES]
 pattern = '''\b(?:might|could|possibly|potentially|perhaps|arguably|somewhat|probably|likely|seems?|seemingly|appears? to|in some cases|to some (?:extent|degree)|generally|typically|i think|i believe|i suspect|it'?s possible that|sort of|kind of|more or less|in a sense|in some sense|may)\b'''
 flags = ''
@@ -366,3 +383,8 @@ flags = ''
 [regex.CODE]
 pattern = '^[A-Za-z]{1,2}-?[0-9]{1,4}$'
 flags = ''
+
+# Labels that address the reader or the brief instead of the content (brief-echo).
+[regex.BRIEF_ECHO]
+pattern = '''\b(?:for (?:the )?(?:enthusiasts?|deep[- ]divers?|skimmers?|lay(?:man|men|person|people)|busy (?:readers?|people)|expert readers?|experts|executives)|enthusiasts?|deep[- ]divers?|skimmers?|lay(?:man|men|person|people)|busy readers?|expert readers?|executives|for readers who|the (?:long|short) version|deep[- ]dives?|tl;?dr for [a-z]+|as requested|per your (?:brief|request|instructions)|this (?:section|page|part) is for)\b'''
+flags = 'i'

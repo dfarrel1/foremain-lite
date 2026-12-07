@@ -262,6 +262,7 @@ footer nav{display:flex;flex-wrap:wrap;gap:8px 24px}
 agree-then-push-back    FAIL/WARN  drop the concession; state your position and the fact behind it
 apology-loop            FAIL       state the correction: "Corrected: X, not Y"
 bold-lead-in            WARN       write the item as a sentence; keep bold for a term the reader must find again
+brief-echo              FAIL/WARN  see references/catalog.md
 chatbot-disclaimer      FAIL       delete the disclaimer; state what was checked and what was not
 claude-tics             WARN       delete the word, or replace it with the fact it stands for
 closing-offer           FAIL       stop after the last fact
@@ -349,9 +350,9 @@ In summary, the change is solid, but the timing matters. Want me to open the PR?
 </div>
 
 <div class="nums">
-<div><b data-measure="habits">293</b><span>kinds of shoddy work cataloged, each with an example, a fix and its sources</span><code>grep '^### ' references/*.md</code></div>
-<div><b data-measure="rules">121</b><span>rules in six checkers</span><code>scripts/check* --list</code></div>
-<div><b data-measure="tests">277</b><span>test cases: <span class="mono" data-measure="corpus">90</span> corpus samples and <span class="mono" data-measure="fixtures">187</span> fixture files</span><code>scripts/tests/</code></div>
+<div><b data-measure="habits">294</b><span>kinds of shoddy work cataloged, each with an example, a fix and its sources</span><code>grep '^### ' references/*.md</code></div>
+<div><b data-measure="rules">122</b><span>rules in six checkers</span><code>scripts/check* --list</code></div>
+<div><b data-measure="tests">292</b><span>test cases: <span class="mono" data-measure="corpus">102</span> corpus samples and <span class="mono" data-measure="fixtures">190</span> fixture files</span><code>scripts/tests/</code></div>
 <div><b data-measure="tokens">3,570</b><span>tokens to check and fix one PR description, measured</span><code>claude -p usage report</code></div>
 </div>
 </div>
@@ -624,7 +625,7 @@ pages the on-call engineer, and a replay command sends them once billing recover
 <section class="band" id="catalog">
 <div class="wrap">
 <h2>Every kind of shoddy work has a name, an example and a fix</h2>
-<p class="lead">The catalog holds <span data-measure="habits-2">293</span> entries across the six subskills. Each rule a checker prints has an entry of the same id; entries no pattern can find are marked manual, for the writer to check by reading. Sources link to the style guides and articles each entry cites.</p>
+<p class="lead">The catalog holds <span data-measure="habits-2">294</span> entries across the six subskills. Each rule a checker prints has an entry of the same id; entries no pattern can find are marked manual, for the writer to check by reading. Sources link to the style guides and articles each entry cites.</p>
 <div class="ctl">
 <label for="q"><span class="ccount">Search by word or rule id</span></label>
 <input id="q" type="search" placeholder="hedge, emoji, swallowed-error" autocomplete="off">
